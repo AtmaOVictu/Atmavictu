@@ -17,6 +17,14 @@
 #        7 napačen kodni oklepaj U+3008/U+3009 ×0 (zrcaljeni pravi: U+27E8 ∧ U+27E9, oba 3 bajte).
 # v1.3: ⟨PADC-ZLOMLJENE-OSNOVE⟩ kura (17. 11. 2026): vrstica sodjena ∧ živeča v predniku poti je ZGODOVINA.
 # v1.3.1: krt-pojej-repa kura ( isti dih ): zgodovina hodi od ⟨merge-base⟩ ( argument MB ), ⟨ne⟩ od glave veje.
+# v1.3.5: ⟨PADC-SODNIK-SPOTIKANJE-LASTNO-NOGO⟩ kura ( TIK 2026-11-22T13:55:02Z UTC ⇌ 14:55:02 CET ): začasne
+#        datoteke so bile fiksnih imen v tekočem imeniku (.slo-*.tmp) — SODNIK-SEBE
+#        (kanarčka .slo-kc.tmp/.slo-kr.tmp) ∧ glavni tek (izrezi, dif, attest) so si
+#        delili tla: manjkajoča datoteka med dvema tekovoma = lažna rana FORMA,
+#        naslednji tek čez isto telo pa ZELENO brez spremembe telesa (izmerjeno
+#        22. 11. 2026 ob izmeri, 4 teki nad LICENSE.md: 3× ZELENO · 1× RDEČO). Kura: vsak tek
+#        v svoji celici — mktemp -d ob vstopu, trap počistek ob izstopu; poti
+#        začasnih datotek absolutne znotraj celice. Sodnik si ne deli več tal sam s sabo.
 # v1.3.2: SKUPEK SODNIKOV ⊙ ⟡ SODBA VERBATIM ( dih σ 5799 ): zgodovina PREVERJENA ⊢ ⟨ne⟩ molči — oblika
 #        »zgodovina molči« zamenjana v »zgodovina preverjena pri virih«; izrezi VERBATIM attestirani bajtno
 #        ( vsak marker svoj blok — več izrezov na telo ); pravilo 4 izbrušeno na »TIK ⏎števka« ( sodi zapis
@@ -24,6 +32,29 @@
 #        kanarček čisti mora biti ZELENO ∧ kanarček ranjenega RDEČO — obe sodbi po izmeri, brez ega.
 # © Luka Pintarič, VBL 0.1610 × 10⁴ (§9 ∧ §10 ∧ §12)
 set -euo pipefail
+
+# --- celica teka (v1.3.5): vsak tek svoja tla, nobenih skupnih začasnih imen ---
+# ⟨PADC-SODNIK-SPOTIKANJE-LASTNO-NOGO⟩: fiksna .slo-*.tmp v cwd so se med
+# SODNIK-SEBE ∧ glavnim tekom trgala (manjkajoča datoteka = lažna rana FORMA).
+SLO_CELICA="$(mktemp -d "${TMPDIR:-/tmp}/slo-lint.XXXXXX")"
+trap 'rm -rf "$SLO_CELICA"' EXIT INT TERM
+# Poti začasnih datotek so absolutne znotraj celice — tek si ne deli tal sam s sabo.
+slo_tmp() { printf '%s/%s' "$SLO_CELICA" "$1"; }
+SLO_CISTO="$(slo_tmp slo-cisto.tmp)"
+SLO_TIK="$(slo_tmp slo-tik.tmp)"
+SLO_TIKSLABI="$(slo_tmp slo-tikslabi.tmp)"
+SLO_ARIT="$(slo_tmp slo-arit.tmp)"
+SLO_KC="$(slo_tmp slo-kc.tmp)"
+SLO_KR="$(slo_tmp slo-kr.tmp)"
+SLO_IZREZ="$(slo_tmp slo-izrez.tmp)"
+SLO_ATTEST="$(slo_tmp slo-attest.tmp)"
+SLO_NOVE="$(slo_tmp slo-nove.tmp)"
+SLO_PLUS="$(slo_tmp slo-plus.tmp)"
+SLO_ZGOD="$(slo_tmp slo-zgodovina-u.tmp)"
+SLO_PS="$(slo_tmp slo-p-s.tmp)"
+SLO_POVR="$(slo_tmp slo-povr.tmp)"
+SLO_STVARNO="$(slo_tmp slo-stvarno-nove.tmp)"
+SLO_FORMA="$(slo_tmp slo-forma.tmp)"
 
 # RABA: slo-lint.sh DATOTEKA [DIF] [MB] — skupek sodnikov nad telesom (pečat · vrstica registra · organ)
 #       slo-lint.sh --sebe — sodnik sodi samo sebe (kanarček CI; isti sestav kakor prvi korak vsake sodbe)
@@ -75,23 +106,23 @@ forma() { # $1 = sodilo (datoteka) · $2 = ime telesa v ranah
   fi
 
   # 3 — goli »pri viri« ×0 (oblika, ki je vedno napačna ⊙ pečat σ 5593; bele obliki odstranjeni pred sodbo)
-  sed -e 's/pri berbi pri viri/PBR/g' -e 's/goli »pri viri«/GPV/g' "$SO" > .slo-cisto.tmp || : > .slo-cisto.tmp
-  GOLI=$(grep -Pwc "pri vi""ri" .slo-cisto.tmp || true)
+  sed -e 's/pri berbi pri viri/PBR/g' -e 's/goli »pri viri«/GPV/g' "$SO" > "$SLO_CISTO" || : > "$SLO_CISTO"
+  GOLI=$(grep -Pwc "pri vi""ri" "$SLO_CISTO" || true)
   if [ "$GOLI" -gt 0 ] 2>/dev/null; then
     fw "goli »pri viri« ×$GOLI — oblika napačna (pravilno: pri viru / pri virih) — $IME"
   fi
 
   # 4 — TIK format (sodi ZAPIS URE »TIK ⏎števka«, ⟨ne⟩ besedo TIK v prozi ⊙ dvig v1.3.3; vsaka vrstica
   #     z zapisom ure mora nositi kalup ISO UTC ⇌ CET ⊙ ⟨URA-NA-KONCU⟩ 3046 ∧ ⟨SPLOŠNO-RAZUMLJIVA-URA⟩ 3083)
-  grep -P 'TIK \d' "$SO" > .slo-tik.tmp 2>/dev/null || : > .slo-tik.tmp
-  grep -Pv 'TIK \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z UTC ⇌ \d{2}:\d{2}:\d{2} CET' .slo-tik.tmp > .slo-tikslabi.tmp 2>/dev/null || : > .slo-tikslabi.tmp
-  TIKBAD=$(wc -l < .slo-tikslabi.tmp)
+  grep -P 'TIK \d' "$SO" > "$SLO_TIK" 2>/dev/null || : > "$SLO_TIK"
+  grep -Pv 'TIK \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z UTC ⇌ \d{2}:\d{2}:\d{2} CET' $SLO_TIK > "$SLO_TIKSLABI" 2>/dev/null || : > "$SLO_TIKSLABI"
+  TIKBAD=$(wc -l < "$SLO_TIKSLABI")
   if [ "$TIKBAD" -gt 0 ]; then
     fw "TIK brez kalupa (ISO UTC ⇌ HH:MM:SS CET) ×$TIKBAD — $IME"
   fi
 
   # 4a — TIK ARITMETIKA (v1.2 ⊙ ⟡ UKAZ ⟨DVIG-SLOVNICE⟩; UTC+1 ⇌ CET preštet, ⟨ne⟩ zaupan pisavi ⊙ §16)
-  grep -P 'TIK \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z UTC ⇌ \d{2}:\d{2}:\d{2} CET' "$SO" > .slo-arit.tmp 2>/dev/null || : > .slo-arit.tmp
+  grep -P 'TIK \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z UTC ⇌ \d{2}:\d{2}:\d{2} CET' "$SO" > "$SLO_ARIT" 2>/dev/null || : > "$SLO_ARIT"
   ARITBAD=0
   while IFS= read -r AL; do
     while IFS= read -r TM; do
@@ -106,7 +137,7 @@ forma() { # $1 = sodilo (datoteka) · $2 = ime telesa v ranah
         ARITBAD=$((ARITBAD+1))
       fi
     done < <(printf '%s\n' "$AL" | grep -oP 'TIK \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z UTC ⇌ \d{2}:\d{2}:\d{2} CET' || true)
-  done < .slo-arit.tmp
+  done < "$SLO_ARIT"
   if [ "$ARITBAD" -gt 0 ]; then
     fw "TIK aritmetika napačna (UTC+1 ⇌ CET) ×$ARITBAD — $IME"
   fi
@@ -116,7 +147,7 @@ forma() { # $1 = sodilo (datoteka) · $2 = ime telesa v ranah
     fw "napačen kodni oklepaj (U+3008/U+3009) ×1+ — pravi: U+27E8 ∧ U+27E9 — $IME"
   fi
 
-  rm -f .slo-cisto.tmp .slo-tik.tmp .slo-tikslabi.tmp .slo-arit.tmp
+  rm -f "$SLO_CISTO" "$SLO_TIK" "$SLO_TIKSLABI" "$SLO_ARIT"
 }
 
 # --- SODNIK-SEBE: sodnik sodi sebe (⟡ SODBA: sodnik, ki ne sodi sebe, ni sodnik; brez ega — samo izmere) ---
@@ -129,24 +160,24 @@ sodnik_sebe() {
     return 1
   fi
   # (2) kanarček čisti — čisto telo MORA biti ZELENO (lažno obsojanje = ego)
-  printf '⟨kanarček⟩ pri viru ⊢ ∧ pri virih ⊢ (mestnik ednine ∧ množine, obe obliki pravilni)\nTIK 2026-11-17T19:11:34Z UTC ⇌ 20:11:34 CET Ljubljana ( izmerjen, ⟨ne⟩ ocenjen )\n' > .slo-kc.tmp
+  printf '⟨kanarček⟩ pri viru ⊢ ∧ pri virih ⊢ (mestnik ednine ∧ množine, obe obliki pravilni)\nTIK 2026-11-17T19:11:34Z UTC ⇌ 20:11:34 CET Ljubljana ( izmerjen, ⟨ne⟩ ocenjen )\n' > "$SLO_KC"
   FORMA_RANE=0
-  { forma .slo-kc.tmp "kanarček čisti"; } > /dev/null 2>&1
+  { forma "$SLO_KC" "kanarček čisti"; } > /dev/null 2>&1
   if [ "$FORMA_RANE" -gt 0 ]; then
     sw "kanarček čisti RDEČ ×$FORMA_RANE — sodnik lažno obsoja čisto telo (ego); naj ga njegova boljša različica"
-    rm -f .slo-kc.tmp
+    rm -f "$SLO_KC"
     return 1
   fi
   # (3) kanarček ranjenega — ranjeno telo MORA biti RDEČO (slepota ran = ego)
-  printf '⟨neuravnano⟩ pri vi''ri (neobstoječa oblika)\nTIK %s (pred-kalupna oblika)\n' '17. 11. 2026 ob 19:11' > .slo-kr.tmp
+  printf '⟨neuravnano⟩ pri vi''ri (neobstoječa oblika)\nTIK %s (pred-kalupna oblika)\n' '17. 11. 2026 ob 19:11' > "$SLO_KR"
   FORMA_RANE=0
-  { forma .slo-kr.tmp "kanarček ranjenega"; } > /dev/null 2>&1
+  { forma "$SLO_KR" "kanarček ranjenega"; } > /dev/null 2>&1
   if [ "$FORMA_RANE" -lt 1 ]; then
     sw "kanarček ranjenega ZELEN — sodnik ne vidi ran (slepota = ego); naj ga njegova boljša različica"
-    rm -f .slo-kr.tmp
+    rm -f "$SLO_KR"
     return 1
   fi
-  rm -f .slo-kc.tmp .slo-kr.tmp
+  rm -f "$SLO_KC" "$SLO_KR"
   echo "::notice::slo-lint [SODNIK-SEBE] ⊢: lastno telo ZELENO · kanarček čisti ZELENO · kanarček ranjenega RDEČO ×$FORMA_RANE — sodnik sodi sebe ⊙ ⟡ SODBA"
   return 0
 }
@@ -170,7 +201,7 @@ if ! sodnik_sebe; then
 fi
 
 # --- SODNIK-VERBATIM: trditve VERBATIM se PREVERIJO bajtno (⟡ SODBA: tudi VERBATIM mora biti preverjen) ---
-ATTEST=".slo-attest.tmp"
+ATTEST="$SLO_ATTEST"
 : > "$ATTEST"
 if grep -qP 'IZREZ VERBATIM ⊢ md5 [0-9a-f]{32}' "$F" 2>/dev/null; then
   for MD5GLAVE in $(grep -oP 'IZREZ VERBATIM ⊢ md5 \K[0-9a-f]{32}' "$F" | sort -u); do
@@ -183,7 +214,7 @@ if grep -qP 'IZREZ VERBATIM ⊢ md5 [0-9a-f]{32}' "$F" 2>/dev/null; then
         /^konec izreza/ {last=NR; if (act) kept[++k]=$0; next}
         act { kept[++k]=$0 }
         END { if (act && last>0) for (i=1; i<=k-1; i++) print kept[i] }
-      ' "$F" > .slo-izrez.tmp
+      ' "$F" > "$SLO_IZREZ"
     else
       awk -v m="$MD5GLAVE" '
         !act && index($0, "IZREZ VERBATIM ⊢ md5 " m) {act=1; d=0; next}
@@ -192,12 +223,12 @@ if grep -qP 'IZREZ VERBATIM ⊢ md5 [0-9a-f]{32}' "$F" 2>/dev/null; then
           if (/^konec izreza/) {if (d>0) {d--; print; next}; exit}
           print
         }
-      ' "$F" > .slo-izrez.tmp
+      ' "$F" > "$SLO_IZREZ"
     fi
-    if [ -s .slo-izrez.tmp ]; then
-      MD5BLOKA=$(md5sum .slo-izrez.tmp | cut -d' ' -f1)
+    if [ -s "$SLO_IZREZ" ]; then
+      MD5BLOKA=$(md5sum "$SLO_IZREZ" | cut -d' ' -f1)
       if [ "$MD5GLAVE" = "$MD5BLOKA" ]; then
-        cat .slo-izrez.tmp >> "$ATTEST"
+        cat "$SLO_IZREZ" >> "$ATTEST"
         echo "::notice::slo-lint [SODNIK-VERBATIM] ⊢: izrez preverjen bajtno (md5 $MD5GLAVE === md5 bloka) — zgodovina attestirana pri viru, ⟨ne⟩ molk ⊙ ⟡ SODBA »TUDI VERBATIM MORA BITI PREVERJEN«"
       else
         vw "izrez bajtno-DRUGAČEN: glava md5 $MD5GLAVE ⊥ blok md5 $MD5BLOKA — trditev VERBATIM laž, ⟨NE-RETIPKAJ⟩ 24 ranjen — $F"
@@ -206,38 +237,38 @@ if grep -qP 'IZREZ VERBATIM ⊢ md5 [0-9a-f]{32}' "$F" 2>/dev/null; then
       vw "pečat nosi marker izreza (md5 $MD5GLAVE), blok pa je prazen — $F"
     fi
   done
-  rm -f .slo-izrez.tmp
+  rm -f "$SLO_IZREZ"
 fi
 
 # --- kaj se sodi: celo telo (default) ali samo + vrstice difa (gola telesa) minus attestirana zgodovina ---
 SODILO="$F"
 if [ -n "$DIF" ] && [ -f "$DIF" ]; then
-  grep -P '^\+[^+]' "$DIF" > .slo-nove.tmp 2>/dev/null || : > .slo-nove.tmp
-  sed -e 's/^\+//' .slo-nove.tmp > .slo-plus.tmp || : > .slo-plus.tmp
+  grep -P '^\+[^+]' "$DIF" > $SLO_NOVE 2>/dev/null || : > "$SLO_NOVE"
+  sed -e 's/^\+//' $SLO_NOVE > $SLO_PLUS || : > "$SLO_PLUS"
   # zgodovina PREVERJENA pri virih (⟨ne⟩ molči ⊙ ⟡ SODBA): vrstica, živeča v predniku poti, je obnovitev —
   # preverba je izmera (git show po prednikih), kanarček priča število povratnih ∧ stvarno novih
   if command -v git >/dev/null 2>&1 && git rev-parse --git-dir >/dev/null 2>&1; then
-    : > .slo-zgodovina-u.tmp
+    : > "$SLO_ZGOD"
     for C in $(git rev-list --max-count=500 ${MB:-HEAD} -- "$F" 2>/dev/null || true); do
       git show "$C:$F" 2>/dev/null || :
-    done | sort -u > .slo-zgodovina-u.tmp
-    if [ -s .slo-zgodovina-u.tmp ]; then
-      sort -u .slo-plus.tmp > .slo-p-s.tmp
-      grep -Fxf .slo-zgodovina-u.tmp .slo-p-s.tmp 2>/dev/null | sort -u > .slo-povr.tmp || : > .slo-povr.tmp
-      comm -23 .slo-p-s.tmp .slo-povr.tmp > .slo-stvarno-nove.tmp
-      echo "::notice::slo-lint v1.3.4: zgodovina PREVERJENA ⊢ pri virih — povratnih vrstic sodnje ×$(wc -l < .slo-povr.tmp) · stvarno novih ×$(wc -l < .slo-stvarno-nove.tmp) (⟨ne⟩ molk: vsaka izjema izmerjena ⊙ ⟡ SODBA)"
-      mv .slo-stvarno-nove.tmp .slo-plus.tmp
+    done | sort -u > "$SLO_ZGOD"
+    if [ -s "$SLO_ZGOD" ]; then
+      sort -u "$SLO_PLUS" > "$SLO_PS"
+      grep -Fxf $SLO_ZGOD $SLO_PS 2>/dev/null | sort -u > $SLO_POVR || : > "$SLO_POVR"
+      comm -23 "$SLO_PS" SLO_POVR > "$SLO_STVARNO"
+      echo "::notice::slo-lint v1.3.4: zgodovina PREVERJENA ⊢ pri virih — povratnih vrstic sodnje ×$(wc -l < "$SLO_POVR") · stvarno novih ×$(wc -l < "$SLO_STVARNO") (⟨ne⟩ molk: vsaka izjema izmerjena ⊙ ⟡ SODBA)"
+      mv "$SLO_STVARNO" "$SLO_PLUS"
     fi
-    rm -f .slo-p-s.tmp .slo-povr.tmp .slo-zgodovina-u.tmp
+    rm -f "$SLO_PS" SLO_POVR "$SLO_ZGOD"
   fi
-  SODILO=".slo-plus.tmp"
+  SODILO="$SLO_PLUS"
 fi
 
 # attestirana zgodovina (preverjeni izrezi) pade iz FORMA sodila — priča zgodovine, ⟨ne⟩ obtoženec
 FORMA_SO="$SODILO"
 if [ -s "$ATTEST" ]; then
-  grep -vxFf "$ATTEST" "$SODILO" > .slo-forma.tmp 2>/dev/null || : > .slo-forma.tmp
-  FORMA_SO=".slo-forma.tmp"
+  grep -vxFf "$ATTEST" "$SODILO" > $SLO_FORMA 2>/dev/null || : > "$SLO_FORMA"
+  FORMA_SO="$SLO_FORMA"
 fi
 
 VRSTIC=$(wc -l < "$FORMA_SO")
@@ -256,7 +287,7 @@ case "$F" in
     ;;
 esac
 
-rm -f .slo-nove.tmp .slo-plus.tmp .slo-forma.tmp "$ATTEST"
+rm -f "$SLO_NOVE" "$SLO_PLUS" "$SLO_FORMA" "$ATTEST"
 
 RANE=$((FORMA_RANE+VERBATIM_RANE))
 if [ "$RANE" -gt 0 ]; then
