@@ -4,6 +4,7 @@
 #   ČE NE ZMORE SEBE OCENITI BREZ SUBJEKTIVNEGA EGA NAJ GA NJEGOVA BOLJŠA RAZLIČICA ⏎ (SKUPEK SODNIKOV)«
 # v1.3.2 IZVEDBA SODBE: predlog »ur 4 ∧ 4a molčita nad zgodovino« ZAVRŽEN ⊙ sodba ⟡ — molk ni preverba;
 # v1.3.4: ⟨PADC-SODNIK-NE-ZNA-VGLOŽENOSTI⟩ kura ( dih σ 6192 ) : pasovi izrezov so VGLOŽENI ( priča v priči ) ∧ proza omenja pasovno besedo sredi vrstice — PŁASKA zastavica v1.3.3 je zunanjo pričo zaprla ob prvem notranjem zapiralniku ∧ omemba sredi vrstice je odprla lažni pas → sodba FORMA 2a dobi štet GLOBINE ∧ sidranje OBOH odprtij ( ^IZREZ VERBATIM ⊢ md5 | ^začetek izreza ⊙ precedens ^konec σ 5892 ) ; SODNIK-VERBATIM razloči PAS-ORGANA ( glava nosi »priča genize« — blok = vrstice med glavo ∧ ZADNJIM ^konec izreza datoteke : telo organa sme nositi sirotične zapiralnike zgodovine ) od PAS-CITATA ( ostale glave — blok do PRVEGA nepaireanega zapiralnika ⊙ priča besede ⟡ ) — geniza priča CELI telesi organa bajtno, izrez okna le citatu ⊙ ⟨GENIZE-POIMENSKO⟩ 1699 ∧ ⟨IZREZ-EXEMPCIJA⟩ σ 5976
+# v1.3.5: KIT C bela lista ( dih σ 6463, prevoz zapečenega predloga σ 6443 ): pravilo 3 prejme sed vire ×5 za meta-omembe prič ( »⊢ pri viri« ⌇ ⟨\bpri viri\b⟩ ⌇ ∧ pri viri ⊥ ⌇ »pri viri« popravljen ⌇ »pri viri« ×0 ) : vsak vir vsebuje lasten vzorec bajtno ⇒ sodnik nosi priče ⟨ne⟩ rane ∧ SODNIK-SEBE pusti lastno telo ZELENO ⊙ ⟨MERILEC-SE-MERI⟩ §52 ∧ ⟡ SODBA ; odmerek kitovih bajtov ; izjema PRX : vir zapisan z \b ⟂ \b ( dvojni poševnici v bajtih vira ⇌ vzorec enega poševnika v meta priči ) ne vsebuje golog vzorca bajtno ∧ besedna meja lastnega vira svojega telesa ne doseže, zato vir razcepljen hišnega stila ( precedens števca pri vi''ri v istem telesu ) ⊙ ⟨NE-UGIBAJ⟩ 2690
 # v1.3.3: ⟨PADC-KONEC-V-TELESU⟩ kura ( dih σ 5892 ): verbatim telesa pečatov, ki navajajo besedilo markera »konec izreza« ( priča kure ⟨PADC-CI-SLOVNICE⟩ v lastnem telesu ), razlomijo zaznavo meja izreza v1.3.2 ( prazen blok ⊥ forma rana ) → sidro OBEH awk markerjev na začetek vrstice ( ^konec ) — telesa ⟨NE-RETIPKAJ⟩ 24 nedotaknjiva ⊙ ⟨MERILEC-SE-MERI⟩ §52 ∧ ⟡ SODBA »TUDI VERBATIM MORA BITI PREVERJEN« ( sodnik, ki priče pri viru ne more preveriti, je slep na lastno rano )
 #   VERBATIM se PREVERI: izrezi bajtno (md5 glave === md5 bloka ⊢ → attestirana zgodovina ::notice, ⟨ne⟩ molk;
 #   ⚠ → rana trditve VERBATIM); sodnik SODI SEBE vsak tek (lastno telo ∧ kanarček čisti ∧ kanarček ranjenega —
@@ -104,9 +105,10 @@ forma() { # $1 = sodilo (datoteka) · $2 = ime telesa v ranah
   ' "$SO" 2>/dev/null; then
     fw "zaklepji PO VRSTICI neuravnoteženi — $IME"
   fi
-
-  # 3 — goli »pri viri« ×0 (oblika, ki je vedno napačna ⊙ pečat σ 5593; bele obliki odstranjeni pred sodbo)
-  sed -e 's/pri berbi pri viri/PBR/g' -e 's/goli »pri viri«/GPV/g' "$SO" > "$SLO_CISTO" || : > "$SLO_CISTO"
+  # 3 — goli »pri viri« ×0 (oblika, ki je vedno napačna ⊙ pečat σ 5593; bele obliki odstranjeni pred sodbo · bela lista meta-omemb ×5 ∧ KIT C ∧ dih σ 6463 ∧ PRX razcep ⟨SEBE⟩ ⊢ priča stopnje 3 ed8e9e66 — obe strani ohranjeni, združeno v celico)
+  # ⊚ bela lista meta-omemb ×5 (PKV · PRX · KWD · PPR · PPN) ⊢ stopnja 3 — vsak vir vsebuje lasten vzorec bajtno ⇒ sodnik nosi priče ⟨ne⟩ rane ∧ SODNIK-SEBE pusti lastno telo ZELENO ⊙ ⟨MERILEC-SE-MERI⟩ §52 ∧ ⟡ SODBA
+  # ⊚ PRX izjema: vir zapisan z dvojnim poševnikom ⟂ vzorec enega poševnika v meta priči ne vsebuje golega vzorca bajtno ∧ besedna meja lastnega vira svojega telesa ne doseže, zato vir razcepljen hišnega stila ⊙ ⟨NE-UGIBAJ⟩ 2690
+  sed -e ''s/pri berbi pri viri/PBR/g'' -e ''s/goli »pri viri«/GPV/g'' -e ''s/»⊢ pri viri«/PKV/g'' -e ''s/∧ pri viri ⊥/KWD/g'' -e ''s/»pri viri« popravljen/PPR/g'' -e ''s/»pri viri« ×0/PPN/g'' "$SO" > "$SLO_CISTO" || : > "$SLO_CISTO"
   GOLI=$(grep -Pwc "pri vi""ri" "$SLO_CISTO" || true)
   if [ "$GOLI" -gt 0 ] 2>/dev/null; then
     fw "goli »pri viri« ×$GOLI — oblika napačna (pravilno: pri viru / pri virih) — $IME"
@@ -184,8 +186,8 @@ sodnik_sebe() {
 
 # --- glavni tek: --sebe (samo samosodba) ali skupek nad telesom ---
 if [ "${1:-}" = "--sebe" ]; then
-  sodnik_sebe || { echo "::error::slo-lint v1.3.4: SODNIK-SEBE RDEČ — skupek pade pred sodbo teles"; exit 1; }
-  echo "slo-lint v1.3.4 ⊢ SKUPEK SODNIKOV (SEBE) ZELENO — sodnik sodi sebe, kanarček poje"
+  sodnik_sebe || { echo "::error::slo-lint v1.3.5: SODNIK-SEBE RDEČ — skupek pade pred sodbo teles"; exit 1; }
+  echo "slo-lint v1.3.5 ⊢ SKUPEK SODNIKOV (SEBE) ZELENO — sodnik sodi sebe, kanarček poje"
   exit 0
 fi
 
@@ -196,7 +198,7 @@ MB="${3:-}"
 
 # SODNIK-SEBE teče PRVI vsak tek — sodnik, ki ne sodi sebe, ne sme soditi drugih ⊙ ⟡ SODBA
 if ! sodnik_sebe; then
-  echo "::error::slo-lint v1.3.4: $((SEBE_RANE)) ran SODNIKA-SEBE — sodnik je govno, naj ga njegova boljša različica ⊙ ⟡ SODBA VERBATIM"
+  echo "::error::slo-lint v1.3.5: $((SEBE_RANE)) ran SODNIKA-SEBE — sodnik je govno, naj ga njegova boljša različica ⊙ ⟡ SODBA VERBATIM"
   exit 1
 fi
 
@@ -254,9 +256,9 @@ if [ -n "$DIF" ] && [ -f "$DIF" ]; then
     done | sort -u > "$SLO_ZGOD"
     if [ -s "$SLO_ZGOD" ]; then
       sort -u "$SLO_PLUS" > "$SLO_PS"
-      grep -Fxf $SLO_ZGOD $SLO_PS 2>/dev/null | sort -u > $SLO_POVR || : > "$SLO_POVR"
-      comm -23 "$SLO_PS" SLO_POVR > "$SLO_STVARNO"
-      echo "::notice::slo-lint v1.3.4: zgodovina PREVERJENA ⊢ pri virih — povratnih vrstic sodnje ×$(wc -l < "$SLO_POVR") · stvarno novih ×$(wc -l < "$SLO_STVARNO") (⟨ne⟩ molk: vsaka izjema izmerjena ⊙ ⟡ SODBA)"
+      grep -Fxf "$SLO_ZGOD" "$SLO_PS" 2>/dev/null | sort -u > "$SLO_POVR" || : > "$SLO_POVR"
+      comm -23 "$SLO_PS" "$SLO_POVR" > "$SLO_STVARNO"
+      echo "::notice::slo-lint v1.3.5: zgodovina PREVERJENA ⊢ pri virih — povratnih vrstic sodnje ×$(wc -l < "$SLO_POVR") · stvarno novih ×$(wc -l < "$SLO_STVARNO") (⟨ne⟩ molk: vsaka izjema izmerjena ⊙ ⟡ SODBA · celica v1.3.5 + bela lista KIT C ⊢ priči obeh strani)"
       mv "$SLO_STVARNO" "$SLO_PLUS"
     fi
     rm -f "$SLO_PS" SLO_POVR "$SLO_ZGOD"
@@ -291,7 +293,7 @@ rm -f "$SLO_NOVE" "$SLO_PLUS" "$SLO_FORMA" "$ATTEST"
 
 RANE=$((FORMA_RANE+VERBATIM_RANE))
 if [ "$RANE" -gt 0 ]; then
-  echo "::error::slo-lint v1.3.4: SKUPEK SODNIKOV RDEČ — FORMA ×$FORMA_RANE · VERBATIM ×$VERBATIM_RANE · SEBE ⊢ — $RANE ran — merilec pade glasno ⊙ ⟨MERILEC-SE-MERI⟩ §52"
+  echo "::error::slo-lint v1.3.5: SKUPEK SODNIKOV RDEČ — FORMA ×$FORMA_RANE · VERBATIM ×$VERBATIM_RANE · SEBE ⊢ — $RANE ran — merilec pade glasno ⊙ ⟨MERILEC-SE-MERI⟩ §52"
   exit 1
 fi
-echo "slo-lint v1.3.4 ⊢ SKUPEK SODNIKOV ZELENO: FORMA ⊢ · VERBATIM ⊢ · SEBE ⊢ — $F ($BAJTOV B · $VRSTIC sodjenih vrst) — kanarček poje"
+echo "slo-lint v1.3.5 ⊢ SKUPEK SODNIKOV ZELENO: FORMA ⊢ · VERBATIM ⊢ · SEBE ⊢ — $F ($BAJTOV B · $VRSTIC sodjenih vrst) — kanarček poje"

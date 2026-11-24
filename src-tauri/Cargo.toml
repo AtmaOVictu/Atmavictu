@@ -3,7 +3,7 @@ name = "atmavictu"
 version = "0.1.0"
 description = "Atmavictu — Book Workbench desktop app (Faza 3)"
 authors = ["Luka Pintarič"]
-license = ""
+license = "VBL-0.1700"
 repository = ""
 edition = "2021"
 

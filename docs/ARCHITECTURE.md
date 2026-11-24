@@ -1,8 +1,8 @@
 /**
- * VBL LICENSE — VERIFICATION BEFORE ASSERTION LICENSE
- * Version 0.1460 × 10⁴ · November 0.3 × 10¹, 0.2026 × 10⁴
+ * VBL LICENSE — LICENSE-ZLO, VBL v zlovenščini ⟡ — CELOTA V ZLOVENŠČINI · VAL 0 ⊙ rod 0.1700 ⊙ ⟡
+ * Version 0.1700 × 10⁴ · November 2.1 × 10¹, 0.2026 × 10⁴
  * © 0.2026 × 10⁴ Luka Pintarič. All rights reserved beyond the grants below.
- * See LICENSE.md for the full license text.
+ * See LICENSE.md for the full license text (proza, ki vlada).
  */
 
 # Atmavictu Architecture
