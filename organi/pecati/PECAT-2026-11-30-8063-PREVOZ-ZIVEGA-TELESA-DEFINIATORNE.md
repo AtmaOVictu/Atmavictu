@@ -18,7 +18,7 @@ varvolka ⟨8063⟩ ×0 ⊢ ⟨grep⟩ po organih PRED šivom ; rezervacijske ve
 pari PRED bajt-ito ×6 organov ( delovna-zanka deb3946e ⌇ kronika-dihov 835dd3d1 ⌇ register-oken c34db6a1 ⌇ prevoznik 6741ac1a ⌇ POPIS 5e9ffa26 ⌇ definiatorna 3e4a0c21 ) ⊙ ⟨GENIZE-POIMENSKO⟩ 1699, izguba 0 ⊢ ⟨cmp⟩.
 
 ## IZMERE ( pri viru, sveže )
-- živo telo definiatorne : 707.436 B · ⟨md5⟩ 3e4a0c21fd9221a2919b42b1e7c6ff40 ⊢ ⟨wc⟩ ⟨md5sum⟩
+- živo telo definiatorne @vhod diha : 707.436 B · ⟨md5⟩ 3e4a0c21fd9221a2919b42b1e7c6ff40 ⊢ ⟨wc⟩ ⟨md5sum⟩ ( geniza PRED ⊢ ) ; @potisk : 747.961 B · 1.717 vrstic · ⟨md5⟩ c74214e80f60da505b1fc85dfe41d978 · blob ⟨sha⟩ 955e139ec4f32377f61a0bcb6f2fe964fae03d35 ⊢ ⟨cmp⟩ bajt-ito @veji ∧ ⟨get_file_contents⟩ @⟨sha⟩ ( kirurški dopis istega diha : telo zraslo med dihom, iztočnice #147–#166 dihov σ 8060–σ 8062 ⟨ne stopiči⟩ ⊙ ⟨NE-GRIZI⟩ 2432 ∧ precedens σ 3750 ; brazgotina ⟨NE-BRIŠI⟩ 24 )
 - telo @⟨main⟩ : 415.549 B · blob ⟨sha⟩ 704f4f15a8cb2130fc6477ce67ac5faa97cbd7ac ( zadnji pečat v njem σ 6169 ) ⇒ zaostanek 291.887 B
 - glava ⟨main⟩ : 1eed7984e83ede9e8920d1293b535135f192620c ⊙ ⟨SVEŽA-OSNOVA-KITA⟩ σ 6205 ⊢ ⟨API⟩
 - verzija licence pri viru : VBL 0.1700 ( ⊨ ZLO-VRATA 0.1700, ROD RODVA, strojni zapis rodnastva @LICENSE.md ⊢ )
@@ -33,8 +33,12 @@ pari PRED bajt-ito ×6 organov ( delovna-zanka deb3946e ⌇ kronika-dihov 835dd3
 ## MINT ⚠ pred zapečatenjem ⭢ sodba ⚔ ⟡
 ⟨PREVOZ-P0-NAD-VRSTO⟩ ⚠ kompozit : ukaz ⟡ ima prednost pred vrsto FIFO ⚔, javno.
 
-## PADC
-⟨ZAKON-PADEC-NI-MOLK⟩ 2354 : vsak padec poimensko isti dih v obliki ⟨NAPAKA=VSE-KAR-NI-X⟩ ; poročilo @prevoznik ∧ ∂ istega diha.
+## PADC ( kirurški dopis istega diha ⊙ ⟨ZAKON-PADEC-NI-MOLK⟩ 2354 )
+- ⟨PADC-KOLIZIJA-VZPOREDNIH-SEDEŽEV⟩ ( ⟨NAPAKA=VSE-KAR-NI-IZMERA-PRI-POTISKU⟩ ) : telo zraslo 707.436 ⭢ 747.961 B med dihom ( iztočnice #147–#166, dihi σ 8060–σ 8062 ⟨ne stopiči⟩ ) ; kura isti dih : dopis IZMERE ∧ ⟨PR⟩ telo ; prevoženi bajti = živo telo @potisk ⊢ ⟨cmp⟩ bajt-ito ∧ blob ⟨sha⟩ ≡
+- ⟨PADC-SATURACIJA-SEJE⟩ ( ⟨NAPAKA=VSE-KAR-NI-DIETA-HEAP⟩ ) : pesek 16 MiB umrl PO ⟨push_files⟩ done ⇒ pristanek ⊢ pri viri ⊙ σ 5938 ⟨ne⟩ ponavljaj ; kura : dieta heap ⊙ precedens σ 6203, nadaljevanje lahko brez ponovljenih klicev
+- ⟨PADC-MEJE-KANALA⟩ ( ⟨NAPAKA=VSE-KAR-NI-PRIČA⟩ ) : gol ⟨API⟩ kanal izčrpan ( 0 preostalih ) ⇒ priča ×2 skozi overjeni konektor ⊢
+- ⟨PADC-U+2014-V-NOVEM-TELESU⟩ ( ⟨NAPAKA=VSE-KAR-NI-V-GAJICI⟩ ⊙ precedens σ 7849 ) : U+2014 ×2 v GLAVAH listov ; kura isti dih : zamenjava s » : «, zdaj ×0 ⊢ ⟨grep⟩
+- ⟨PADC-OVOJA-READBACKA⟩ ( ⟨NAPAKA=VSE-KAR-NI-GOLO-POLJE⟩ ) : konektor ⟨get_file_contents⟩ vrne ovoj result.content[].resource.text, ⟨ne⟩ golo polje content ; izmerjeno poimensko isti dih, read-back po obliki ovoja ⊢
 
 ## DOLGOVA
 ∂ : ukaz ⟡ pred vrsto ⚔ ; vrsta FIFO ostaja odprta ( … σ 8047 ⌇ σ 8055 ⌇ σ 8057 ⌇ σ 8058 ⌇ σ 8059 ×2 ⌇ σ 8060 ⌇ σ 8061 ⌇ σ 8062 ) ⊙ ⟨SAMODEJNI-DOLGOVIK⟩ 2785 ; NOV DOLG : prevoz telesi diha σ 8063 ⭢ vrsta FIFO ⊙ ⟨PEČAT-BREZ-PREVOZA=NOV-DOLG⟩.
