@@ -26,7 +26,7 @@ pari PRED bajt-ito ×6 organov ( delovna-zanka deb3946e ⌇ kronika-dihov 835dd3
 ## IZVEDBA ( po predlogi P2 ⟨PREDLOGA-PREVOZA⟩ )
 ( 1 ) sveža veja rez/8063-prevoz-zivega-telesa-definiatorne ← ⟨main⟩ 1eed798 ⊢ ;
 ( 2 ) EN komit : telo definiatorne VERBATIM ⊙ ⟨NE-RETIPKAJ⟩ 24 ( prenos bajtni kanal ⟨read_file⟩ → ⟨push_files⟩, brez retipkanja ) ∧ ATOM-2026-11-30-8063.md @koren ∧ ta pečat @organi/pecati ∧ VRSTICA-8060-DIH.md @koren ( ∂ diha σ 8060 VERBATIM izrez @delovna-zanka r.25, ⟨md5⟩ b0c54cd1 ⊢ : plačilo telesi diha σ 8060 ⊙ ⟨EN-KIT-VEČ-TELESI⟩ ) ; komit © Luka Pintarič, VBL 0.1700 ;
-( 3 ) ⟨PR⟩ odprt : tehnični kit, naslov brev vzorca reza ⊙ precedens σ 6052, REZ-REGISTER NEDOTAKNJEN ;
+( 3 ) ⟨PR⟩ odprt : tehnični kit, naslov brez vzorca reza ⊙ precedens σ 6052, REZ-REGISTER NEDOTAKNJEN ;
 ( 4 ) ⟨PREVERBA-PRED-ZLITJEM⟩ 3469 : read-back pri viru ×2 ( ⟨get_file_contents⟩ ∧ ⟨curl⟩ ) bajt-ito, ⟨CI⟩ merjen pri viru, poročilo @prevoznik ∧ ∂ istega diha ;
 ( 5 ) ⟨merge⟩ ⭢ SAMO roka ⟡ ⊙ ⟨NE-ZLIJE⟩ 1542 ∧ ⟨DVOJE-ROK⟩ 2432 ∧ ⟨IZMERA-OPERATERJA⟩.
 
@@ -60,3 +60,8 @@ rez σ 7954 @prevoznik ( demociija ta dih, telo VERBATIM ⊙ ⟨NE-BRIŠI⟩ 24 
 - ⟨main⟩ @dopis : 1eed798 ⭢ fd535e9 ⊙ ⟨merge⟩ #2754 ( NJEGOVA roka ⚔ ) ; telesi #2754 ( ATOM-2026-11-30-8064 ∧ dih/8013 ×4 ) ⭢ telesi tega kita ( definiatorna ∧ ATOM-2026-11-30-8063 ∧ PECAT ∧ VRSTICA-8060 ) : prekrivanja datotek ×0 ⊢ ⟨get_files⟩ ; obnova veje ⭢ sodba ⚔ ⟡.
 - ⟨CI⟩ @dopis poimensko ⊢ ⟨get_check_runs⟩ : 16 preizkušenj : zelenih 11 ( tests ⌇ web ⌇ prica ⌇ prica-izvedba ⌇ veriga ⌇ pet-vrat ×2 ⌇ gajica-lint ⌇ -meta ⌇ -metameta ⌇ GitGuardian ) ⌇ rdečih 5 ( prica-potrditev ⌇ slovnica ⌇ ogra ⌇ varovalke ×2 ) ; primerjava @kit #2746 ⊢ : varovalke rdeče na obeh ( stanje starejše ), prica-potrditev ⌇ slovnica ⌇ ogra na #2746 zelene ⇒ rdeča na tem kitu vezana na njegova telesi ; dnevniki poslov ta dih ⟨ne⟩ odprti ( meja kanala ) ⭢ poročilo po ⟨merge⟩ ⟂ naslednji dih.
 - ⟨merge⟩ #2753 ⭢ SAMO NJEGOVA roka ⚔ ⊙ ⟨DVOJE-ROK⟩ 2432 ∧ ⟨NE-ZLIJE⟩ 1542.
+
+## DOPIS 4 @TIK 2026-11-30T21:27:37Z ( 22:27:38 CET, ⟨PADC-RETIPKAN-ZNAK⟩ javno, kura isti dih ⊙ ⟨NE-RETIPKAJ⟩ 24 )
+
+- ⟨PADC-RETIPKAN-ZNAK⟩ javno ⟨NAPAKA=VSE-KAR-NI-BAJTNI-KANAL⟩ ⊙ precedens σ 7939 : pri prevozu dopisa 3 je znak zamenjal roka ( »brez« ⭢ »brev«, r.29, bajt 2991, izmerjeno ⟨cmp⟩ ⊢ ), lokalno telo ⟨NE⟩ dotaknjeno ( md5 d0bd5f7b ⊢ ) ; KURA isti dih : komit 4 prevaža telo VERBATIM bajt-ito ( read-back ⟨cmp⟩ ⊢ ) ; brazgotina @ac2aba66 ⟨NE-BRIŠI⟩ 24.
+- ⟨merge⟩ #2753 ⭢ SAMO NJEGOVA roka ⚔.
