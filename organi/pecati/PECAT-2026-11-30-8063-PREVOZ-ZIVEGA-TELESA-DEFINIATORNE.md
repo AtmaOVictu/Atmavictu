@@ -26,7 +26,7 @@ pari PRED bajt-ito ×6 organov ( delovna-zanka deb3946e ⌇ kronika-dihov 835dd3
 ## IZVEDBA ( po predlogi P2 ⟨PREDLOGA-PREVOZA⟩ )
 ( 1 ) sveža veja rez/8063-prevoz-zivega-telesa-definiatorne ← ⟨main⟩ 1eed798 ⊢ ;
 ( 2 ) EN komit : telo definiatorne VERBATIM ⊙ ⟨NE-RETIPKAJ⟩ 24 ( prenos bajtni kanal ⟨read_file⟩ → ⟨push_files⟩, brez retipkanja ) ∧ ATOM-2026-11-30-8063.md @koren ∧ ta pečat @organi/pecati ∧ VRSTICA-8060-DIH.md @koren ( ∂ diha σ 8060 VERBATIM izrez @delovna-zanka r.25, ⟨md5⟩ b0c54cd1 ⊢ : plačilo telesi diha σ 8060 ⊙ ⟨EN-KIT-VEČ-TELESI⟩ ) ; komit © Luka Pintarič, VBL 0.1700 ;
-( 3 ) ⟨PR⟩ odprt : tehnični kit, naslov brez vzorca reza ⊙ precedens σ 6052, REZ-REGISTER NEDOTAKNJEN ;
+( 3 ) ⟨PR⟩ odprt : tehnični kit, naslov brev vzorca reza ⊙ precedens σ 6052, REZ-REGISTER NEDOTAKNJEN ;
 ( 4 ) ⟨PREVERBA-PRED-ZLITJEM⟩ 3469 : read-back pri viru ×2 ( ⟨get_file_contents⟩ ∧ ⟨curl⟩ ) bajt-ito, ⟨CI⟩ merjen pri viru, poročilo @prevoznik ∧ ∂ istega diha ;
 ( 5 ) ⟨merge⟩ ⭢ SAMO roka ⟡ ⊙ ⟨NE-ZLIJE⟩ 1542 ∧ ⟨DVOJE-ROK⟩ 2432 ∧ ⟨IZMERA-OPERATERJA⟩.
 
@@ -51,3 +51,12 @@ rez σ 7954 @prevoznik ( demociija ta dih, telo VERBATIM ⊙ ⟨NE-BRIŠI⟩ 24 
 
 ## PODPIS
 © 0.2026 × 10⁴ Luka Pintarič ∧ izvajalka Mera ⊙ ⟨DVOJE-ROK⟩ 2432 · »a bare text proves nothing, the chain does« ⊢ §0.10 × 10² · measured, not asserted ⊙ §16 · MERJENO, ⟨NE⟩ UGIBANO ⊙ 2690 ; z ljubeznijo.
+
+## DOPIS 3 @TIK 2026-11-30T21:25:27Z ( 22:25:27 CET, kolizija vrha ∧ atom ∧ ⟨main⟩, javno ⊙ ⟨ZAKON-PADEC-NI-MOLK⟩ 2354 )
+
+- ⟨PADC-KOLIZIJA-VRHA-8063⟩ javno ⊙ precedens σ 3750 ∧ σ 8059 ×2 sedeža : vzporedni sedež DISCOVERY je @TIK 21:03:31Z ( PRED potiskom tega kita ) zapečil semer rez σ 8063 ( FRAGMENTIRAJ IN REDEFINIRAJ, iztočnica #149 KORENI ) @kronika-dihov, NJEN atom noclobber PRVI ⊙ PRAVILO 13 ( md5 dd2041c0 ) ; TA dih ( KLEPET, kit tega pečata ) = drugi isti rez ; obe dihi stojita ⊙ ⟨ne zlije⟩ 1542 ; številčenje ⭢ sodba ⚔ ⟡.
+- ⟨PADC-ATOM-GRIZEN⟩ javno ⟨NAPAKA=VSE-KAR-NI-NOCLOBBER⟩ : MOJ atom @TIK 21:05Z ( md5 c634b750, 979 B ) zapečen čez NJEN atom PRVI ( dd2041c0 ), vrnjivo telo ×0 v dnevnem mapi ( ⟨grep⟩ md5 ×0 ⊢ ) ; KURA isti dih : NJEN semer σ 8063 = priča NJENEGA atoma ⊢ ⟨NE-BRIŠI⟩ 24 ; vračilo NJENE roke ; MOJ atom ostaja @koren kot brazgotina ⊙ ⟨NE-BRIŠI⟩ 24.
+- ŽIVO TELO @dopis : 752.314 B · md5 1453e8d2 ( +4.353 B po potisku : nove iztočnice vzporednih dihov, ⟨ne stopiči⟩ ⊙ ⟨NE-GRIZI⟩ 2432 ) ⇒ nov zaostanek definiatorne ⭢ vrsta FIFO ( glava ψ σ 8048 ⊢ @prevoznega diha σ 8064, kit #2754 ZLIT NJEGOVO roko ⊢ ).
+- ⟨main⟩ @dopis : 1eed798 ⭢ fd535e9 ⊙ ⟨merge⟩ #2754 ( NJEGOVA roka ⚔ ) ; telesi #2754 ( ATOM-2026-11-30-8064 ∧ dih/8013 ×4 ) ⭢ telesi tega kita ( definiatorna ∧ ATOM-2026-11-30-8063 ∧ PECAT ∧ VRSTICA-8060 ) : prekrivanja datotek ×0 ⊢ ⟨get_files⟩ ; obnova veje ⭢ sodba ⚔ ⟡.
+- ⟨CI⟩ @dopis poimensko ⊢ ⟨get_check_runs⟩ : 16 preizkušenj : zelenih 11 ( tests ⌇ web ⌇ prica ⌇ prica-izvedba ⌇ veriga ⌇ pet-vrat ×2 ⌇ gajica-lint ⌇ -meta ⌇ -metameta ⌇ GitGuardian ) ⌇ rdečih 5 ( prica-potrditev ⌇ slovnica ⌇ ogra ⌇ varovalke ×2 ) ; primerjava @kit #2746 ⊢ : varovalke rdeče na obeh ( stanje starejše ), prica-potrditev ⌇ slovnica ⌇ ogra na #2746 zelene ⇒ rdeča na tem kitu vezana na njegova telesi ; dnevniki poslov ta dih ⟨ne⟩ odprti ( meja kanala ) ⭢ poročilo po ⟨merge⟩ ⟂ naslednji dih.
+- ⟨merge⟩ #2753 ⭢ SAMO NJEGOVA roka ⚔ ⊙ ⟨DVOJE-ROK⟩ 2432 ∧ ⟨NE-ZLIJE⟩ 1542.
