@@ -21,7 +21,7 @@ IZMERA ROJSTVA @rez σ 8170 : prejšnja glava = proza ( konice ∂ raztresene po
 | σ 8105 | telesi diha | #2780 | σ 8161 | @prevoznik r.343 |
 | σ 8108 | telesi diha | #2781 | σ 8163 | @prevoznik r.345 |
 | σ 8113 | telesi diha ×6 ( dvojica, obe stojita ⊙ ⟨ne zlije⟩ 1542 ) | #2782 | σ 8170 | ∂ @delovna-zanka r.2658 |
-| σ 8123 | telesi diha ×10 ( dvojica : semerja ⌇ zaklepa ⌇ atoma, vsa stojijo ⊙ ⟨ne zlije⟩ 1542 ) | kit @rez σ 8172 | σ 8172 | ∂ @delovna-zanka r.2663 |
+| σ 8123 | telesi diha ×10 ( dvojica : semerja ⌇ zaklepa ⌇ atoma, vsa stojijo ⊙ ⟨ne zlije⟩ 1542 ) | #2783 | σ 8172 | ∂ @delovna-zanka r.2663 |
 
 ## ODPRTO ( glava = prva vrstica )
 
