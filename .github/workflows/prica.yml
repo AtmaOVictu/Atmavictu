@@ -36,6 +36,10 @@ jobs:
           MB=$(git merge-base "origin/$BASE_REF" HEAD)
           git show "$MB:organi/stroj/REZ-REGISTER.md" > reg-base.md 2>/dev/null || : > reg-base.md
           git diff "$MB" -- organi/stroj/REZ-REGISTER.md > reg.diff || : > reg.diff
+          # TEHNIKA (⟡ izbor ⚔ kandidata (B) @dih σ 8092 — kura ⟨RANA-REZ-VRSTICE-KITA⟩ : razrez registra po obdobjih) : baza ∧ dif bereta OBE plasti ( velikan ∨ organi/stroj/rez-rez/*.md ) ; velikan ostane ⟨NE-BRIŠI⟩ 24 nedotaknjen.
+          : > rezs-base.md
+          git ls-tree -r --name-only "$MB" -- organi/stroj/rez-rez/ | while read -r rf; do git show "$MB:$rf" >> rezs-base.md 2>/dev/null || true; done
+          git diff "$MB" -- organi/stroj/rez-rez/ > rezs.diff || : > rezs.diff
           # TEHNIKA (⟡ ukaz ⟨daj⟩ — kura ⟨PRICA-SLEPOTA-PREMIKA⟩, 31. 10. 2026, dih σ 3469, amandma ⟨DVOJE-ROK⟩ ⟨PREVERBA-PRED-ZLITJEM⟩): register je odšel domov (PREMIK-2026-10-28, zasebni ontolo-ko-jedro) ∧ korak 1 je ostal slep za premik — koraka 2 ∧ 3 molčita, korak 1 pa je padal na prazni stari poti (izmerjeno: tekmeca ⟨prica⟩ kitov #1109 ∧ #1110 FAILURE, ob vrsticah zahtev, pisanih na novem domu ⊙ 1349); priča molči, ⟨ne⟩ pada na prazno.
           if ! git show HEAD:organi/stroj/REZ-REGISTER.md >/dev/null 2>&1 && ! git show HEAD:premik-2026-10-28/organi/stroj/REZ-REGISTER.md >/dev/null 2>&1; then
             echo '⟨vidim: register je odšel domov (PREMIK-2026-10-28, zasebni ontolo-ko-jedro) — priča molči⟩'
@@ -54,11 +58,12 @@ jobs:
               print('⟨brez zahteve reza v naslovu — tehnični kit, register preskočen⟩')
               sys.exit(0)
           n = m.group(1)
-          base = open('reg-base.md', encoding='utf-8').read()
-          diff = open('reg.diff', encoding='utf-8').read()
+          # TEHNIKA (⟡ izbor ⚔ kandidata (B) @dih σ 8092 — kura ⟨RANA-REZ-VRSTICE-KITA⟩ : semantika registriranega reza) : rez N v bazi ( velikan ∨ rezrezi @merge-base ) = priča zadovoljna ( exit 0 ) — odpravlja »že zahtevan → exit 1« za kite, katerih rez ⟨ne⟩ več nosi dif ; sicer zahteva vrstico v difu velikana ∨ rezrezov.
+          base = open('reg-base.md', encoding='utf-8').read() + open('rezs-base.md', encoding='utf-8').read()
+          diff = open('reg.diff', encoding='utf-8').read() + open('rezs.diff', encoding='utf-8').read()
           if re.search(r'^\s*-\s*rez\s+(?:σ\s*)?' + re.escape(n) + r'\s*·', base, flags=re.M):
-              print('⟨vidim: rez ' + n + ' je že zahtevan — uredi naslov ∧ REZ-REGISTER⟩')
-              sys.exit(1)
+              print('⟨vidim: rez ' + n + ' je registriran ( velikan ∨ razrez ) — priča zadovoljna⟩')
+              sys.exit(0)
           if not re.search(r'^\+\s*-\s*rez\s+(?:σ\s*)?' + re.escape(n) + r'\s*·', diff, flags=re.M):
               print('⟨vidim: naslov zahteva rez ' + n + ' ∧ vrstica v REZ-REGISTER manjka — dodaj vrstico v svojem PR⟩')
               sys.exit(1)
