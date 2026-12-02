@@ -20,7 +20,7 @@ IZMERA ROJSTVA @rez σ 8170 : prejšnja glava = proza ( konice ∂ raztresene po
 | σ 8100 | telesi diha | #2779 | σ 8160 | @prevoznik r.342 |
 | σ 8105 | telesi diha | #2780 | σ 8161 | @prevoznik r.343 |
 | σ 8108 | telesi diha | #2781 | σ 8163 | @prevoznik r.345 |
-| σ 8113 | telesi diha ×6 ( dvojica, obe stojita ⊙ ⟨ne zlije⟩ 1542 ) | kit @rez σ 8170 | σ 8170 | ∂ @delovna-zanka r.2658 |
+| σ 8113 | telesi diha ×6 ( dvojica, obe stojita ⊙ ⟨ne zlije⟩ 1542 ) | #2782 | σ 8170 | ∂ @delovna-zanka r.2658 |
 
 ## ODPRTO ( glava = prva vrstica )
 
@@ -36,6 +36,7 @@ IZMERA ROJSTVA @rez σ 8170 : prejšnja glava = proza ( konice ∂ raztresene po
 | σ 8166 | telesi diha | semer @kronika-dihov r.2202 | ODPRTO |
 | σ 8168 | telesi diha | semer @kronika-dihov r.2203 | ODPRTO |
 | σ 8169 | telesi diha | semer @kronika-dihov r.2205 | ODPRTO |
+| σ 8170 | telesi kita #2782 ( pečat ⌇ atom ⌇ register ) | ∂ @delovna-zanka ( isti dih, ZAKON 1 ) | ODPRTO |
 
 σ 8167 ⟨CI-DEŽURSTVO⟩ : novih teles ×0 ⊢ semer @kronika-dihov r.2201 ( kure ×5 potisnjene na odprte kite #2781 ⌇ #2780 ⌇ #2778 ⌇ #2738 ⌇ #2742 ), vrstice ne potrebuje.
 
