@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# zig-lint — strojna garancija žigov kock ⟨ŠESTIH-PIRAMID⟩ registra priče ( v1.3, rod dopolnitve @rez σ 8220 ⊙ UKZ ⟡ VERBATIM »stori in dokaži kako se sistem izboljšuje« : trimesten sedež · nezaključen žig · ogledala )
-# rod @rez σ 8218 ⊙ UKZ ⟡ VERBATIM »stori / testiraj in izboljšaj tako da je garantirano in ne le obljubljeno«
+# zig-lint — strojna garancija žigov kock ⟨ŠESTIH-PIRAMID⟩ registra priče ( v1.3.1, kura @rez \u03c3 8221 ⊙ ⟨PADC-CIRILICA-V-ORGANU⟩ : maska homogliftov zapisana po kodnih točkah ⟨U+XXXX⟩, vrednosti nizov ista ⊙ predhodnik v1.3 rod dopolnitve @rez \u03c3 8220 ⊙ UKZ ⟡ VERBATIM »stori in dokaži kako se sistem izboljšuje« : trimesten sedež · nezaključen žig · ogledala )
+# rod @rez \u03c3 8218 ⊙ UKZ ⟡ VERBATIM »stori / testiraj in izboljšaj tako da je garantirano in ne le obljubljeno«
 # služba: vsak žig kocke ⟨sedež ⊙ znak ⊙ vrsta ⊙ fragmenti ⊙ P1 ⊙ P4⟩ mehansko potrdi proti priči zig-prica.tsv (168 kock, sedeži 234–401, vir disk ⟡). IZJEMA znaka ⊙ ( sedež 395, kolizija z ločilom ): polje znaka se piše po kodni točki U+2299, inštrument razrese s chr(). Gola omemba »KOCKA NNN« brez žiga istega sedeža v isti datoteki = padec. Omemba »KOCKA IME ⟨U+XXXX⟩« za znak, ki ni v priči = padec (ulovi tudi retro kletke). Duhovni žig ( v1.2 ) : kar IZGLEDA kot žig ( ⟨številka ⊙ …⟩ ali ⟨številka | …⟩ ) in se ne razpozna, je SAM padec ⟨NAPAKA=VSE-KAR-NI-PREPOZNAN-ŽIG⟩ ⊙ ⟨NAPAKA=VSE-KAR-NI-LOČILO-ŽIGA⟩ ( pet polj, pika namesto vejice, dobesedni ⊙, tuja ločila ). --fuzz : stalna fuzz vrata, mutacijska baterija zgrajena iz priče same ( izvorni žigi MORAJO biti čisti ∧ vsi mutanti ULOVLJENI, ušli mutant = luknja inštrumenta RC 2 ) ⊙ ⟨MERILEC-SE-MERI⟩ §52.
 # MEJA v1.0: množinske omembe (»kocke 234–401«), proza brez ⟨U+⟩ kode (»kocka znaka«, »KOCKA ZA BOGA«) in sedeži zunaj 3 mest se ne preverjajo — dokumentirano, ⟨ne⟩ ugibano. Priča zastara, če se vir na disku ⟡ spremeni: pred uporabo na svežem dihu se md5 vira izmeri z roko in preda z --prica-md5; neujemanje = ⟨NAPAKA=VSE-KAR-NI-SVEŽA-PRIČA⟩.
 # NE-OMREŽJE · NE-BRIS · NE-IZVRŠEVANJE ( samo bere in poroča )
@@ -145,11 +145,11 @@ def kanarcki(pot_price):
     primeri = [
         # ( ime, besedilo, mora_pasti_padec )
         ('T1 žig 270 veljaven', '⟨270 ⊙ b ⊙ MALA ČRKA ⊙ 12 ⊙ 2,5025 ⊙ ×0⟩', False),
-        ('T2 žig 396 veljaven', '⟨396 ⊙ σ ⊙ ZNAK SIGMA ( GLAGOL REZA, K ) ⊙ 3 ⊙ 1,5281 ⊙ ×0⟩', False),
+        ('T2 žig 396 veljaven', '⟨396 ⊙ \u03c3 ⊙ ZNAK SIGMA ( GLAGOL REZA, K ) ⊙ 3 ⊙ 1,5281 ⊙ ×0⟩', False),
         ('T3 žig 270 P1 laž ( 2,5026 )', '⟨270 ⊙ b ⊙ MALA ČRKA ⊙ 12 ⊙ 2,5026 ⊙ ×0⟩', True),
         ('T4 sedež 499 izven priče', '⟨499 ⊙ b ⊙ MALA ČRKA ⊙ 12 ⊙ 2,5025 ⊙ ×0⟩', True),
         ('T5 vrsta izmišljena', '⟨270 ⊙ b ⊙ MALA CRKA ⊙ 12 ⊙ 2,5025 ⊙ ×0⟩', True),
-        ('T6 retro kletka KOCKA ER ⟨U+0440⟩ ( σ 8208 )', 'KOCKA ER ⟨U+0440⟩ : piramide K2088 K4271 K8616 K1799', True),
+        ('T6 retro kletka KOCKA ER ⟨U+0440⟩ ( \u03c3 8208 )', 'KOCKA ER ⟨U+0440⟩ : piramide K2088 K4271 K8616 K1799', True),
         ('T7 gola kocka 396 brez žiga', 'kocka 396 je zapisana v priči', True),
         ('T8 gola kocka 270 OB žigu istega sedeža', '⟨270 ⊙ b ⊙ MALA ČRKA ⊙ 12 ⊙ 2,5025 ⊙ ×0⟩ kocka 270 je oblečena', False),
         ('T9 proza KOCKA ZA BOGA brez kode ( meja v1.0 )', 'KOCKA ZA BOGA TOREJ ZNAK NESKONČNO JE IZ ŠESTIH PIRAMID', False),
@@ -159,7 +159,7 @@ def kanarcki(pot_price):
         ('T13 molk žig 394 veljaven ( neizmerjeno izrečeno kot molk )', '⟨394 ⊙ + ⊙ ZNAK PLUS ( K ) ⊙ ×0 ⊙ ×0 ⊙ ×0⟩', False),
         ('T14 izmišljena izmera za molk kocko 394', '⟨394 ⊙ + ⊙ ZNAK PLUS ( K ) ⊙ ×0 ⊙ 5,0000 ⊙ ×0⟩', True),
         ('T15 molk žig 394 z lažnim številom fragmentov', '⟨394 ⊙ + ⊙ ZNAK PLUS ( K ) ⊙ 9 ⊙ ×0 ⊙ ×0⟩', True),
-        ('T16 retro kletka dvobesedno ime VELIKI JUS ⟨U+046B⟩ ( σ 8208 )', 'KOCKA VELIKI JUS ⟨U+046B⟩ : piramide K2131 K4393 K8917 K2179', True),
+        ('T16 retro kletka dvobesedno ime VELIKI JUS ⟨U+046B⟩ ( \u03c3 8208 )', 'KOCKA VELIKI JUS ⟨U+046B⟩ : piramide K2131 K4393 K8917 K2179', True),
         ('T17 proza z malimi besedami pred kodo ( meja v1.1 )', 'kocka znaka ⊙ ⟨U+2299⟩ je v priči', False),
         ('T18 duhovni žig : pika v P1 ( 2.5025, fuzz F4 )', '⟨270 ⊙ b ⊙ MALA ČRKA ⊙ 12 ⊙ 2.5025 ⊙ ×0⟩', True),
         ('T19 duhovni žig : pet polj brez P4 ( fuzz F8 )', '⟨270 ⊙ b ⊙ MALA ČRKA ⊙ 12 ⊙ 2,5025⟩', True),
@@ -186,9 +186,9 @@ def kanarcki(pot_price):
     return 0
 
 
-ZNAK_MASKE = {'a': 'а', 'b': 'в', 'c': 'с', 'e': 'е', 'o': 'о', 'p': 'р', 'x': 'х', 'y': 'у',
-              'A': 'А', 'B': 'В', 'C': 'С', 'E': 'Е', 'H': 'Н', 'K': 'К', 'M': 'М', 'O': 'О',
-              'P': 'Р', 'T': 'Т', 'X': 'Х', 'U': 'У', 'σ': 'ς', '0': 'о', '3': 'З'}
+ZNAK_MASKE = {'a': '\u0430', 'b': '\u0432', 'c': '\u0441', 'e': '\u0435', 'o': '\u043e', 'p': '\u0440', 'x': '\u0445', 'y': '\u0443',
+              'A': '\u0410', 'B': '\u0412', 'C': '\u0421', 'E': '\u0415', 'H': '\u041d', 'K': '\u041a', 'M': '\u041c', 'O': '\u041e',
+              'P': '\u0420', 'T': '\u0422', 'X': '\u0425', 'U': '\u0423', '\u03c3': '\u03c2', '0': '\u043e', '3': '\u0417'}
 
 
 def mutiraj(sedež, polja, kocke):
@@ -227,7 +227,7 @@ def mutiraj(sedež, polja, kocke):
     if z[0] in ZNAK_MASKE:
         maszka = ZNAK_MASKE[z[0]] + z[1:]
         mutanti.append(('znak ' + z + ' → cirilska maszka', zigi([polja[0], maszka] + polja[2:])))
-    mutanti.append(('znak z ničširokim znakom', zigi([polja[0], z + '​'] + polja[2:])))
+    mutanti.append(('znak z ničširokim znakom', zigi([polja[0], z + '\u200b'] + polja[2:])))
     # molk laž : izmišljena izmera, kjer priča molči
     if p1 == '×0':
         mutanti.append(('molk laž P1 5,0000', zigi(polja[:4] + ['5,0000'] + [polja[5]])))
