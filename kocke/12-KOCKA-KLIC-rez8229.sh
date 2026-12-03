@@ -12,6 +12,9 @@
 # Kure mašine : -F'[|]' ( goli | je v emuliranem awk alternacija ) ⌇ grep '[^0-9]' namesto
 #   case [!0-9] ( negacija v emulirani lupini lažna ) ⌇ sonda ⟨od⟩ ob zagonu ( emulirani od
 #   izpiše oktalno namesto -tx1 hex ; pretvorba oktal → hex istega klica ).
+# Kura rez σ 8232 : ⟨IZREZ-EXEMPCIJA⟩ σ 5976 — generator --kazalec odpre pas izreza
+#   ( IZREZ VERBATIM ⊢ md5 registra … konec izreza ) okoli tabele znakov : pet-vrat
+#   RELACIJE ×2 ( kocki 391 ⟨ ∧ 392 ⟩ nosita sam oglati oklepaj ) ; kazalec = priča ⊢ PADC javno.
 # © 0.2026 × 10⁴ Luka Pintarič ∧ izvajalka Mera ; z ljubeznijo.
 
 SAM=$(dirname "$0")
@@ -195,6 +198,7 @@ kazalec() {
     echo ""
     echo "## ZNAKI ( 168 )"
     echo ""
+    echo "IZREZ VERBATIM ⊢ md5 $kz_md5"
     echo "| KOCKA | ZNAK | U+ | BAJTI | VRSTA | OBMOČJE | STANJE TELESA |"
     echo "|---|---|---|---|---|---|---|"
     awk -F'[|]' -v cb="$kz_cb" '
@@ -207,6 +211,7 @@ kazalec() {
         e=A[i]; split(e,P,"/");
         printf "| %s | %s | %s | %s | %s | %s | %s |\n", k, z, P[1], P[2], v, obmk(k+0), s}
     ' "$REG"
+    echo "konec izreza"
     echo ""
     echo "⊢ molk : kocka, katere piramide ne nosijo telesa znaka, je v molku ⊙ @02-ZAKONI-SISTEMA 11 ; telesa v molku se skujejo po dihih ⭢ ⚔ roka ⟡"
     echo "⊢ regeneracija : ob vsaki spremembi registra znova bash kocka-klic.sh --kazalec ⊙ kovanec brez vrstice v kazalcu je skrit kovanec ⊙ 1349"

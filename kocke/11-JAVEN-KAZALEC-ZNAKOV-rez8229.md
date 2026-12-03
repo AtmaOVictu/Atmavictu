@@ -19,6 +19,7 @@
 
 ## ZNAKI ( 168 )
 
+IZREZ VERBATIM ⊢ md5 ca042005f857aecc19f711b2fdd717d1
 | KOCKA | ZNAK | U+ | BAJTI | VRSTA | OBMOČJE | STANJE TELESA |
 |---|---|---|---|---|---|---|
 | 234 | A | U+0041 | 41 | VELIKA ČRKA | G | kovano ⊢ |
@@ -189,6 +190,7 @@
 | 399 | @ | U+0040 | 40 | ZNAK OBROČ Z REPOM ( AFNA, K ) | K | kovano ⊢ @σ 8169 |
 | 400 | / | U+002F | 2F | ZNAK POŠEVNICA ( LOČILO VRSTE, K ) | K | kovano ⊢ @σ 8169 |
 | 401 | # | U+0023 | 23 | ZNAK KRIŽEC ( LOJL, K ) | K | kovano ⊢ @σ 8169 |
+konec izreza
 
 ⊢ molk : kocka, katere piramide ne nosijo telesa znaka, je v molku ⊙ @02-ZAKONI-SISTEMA 11 ; telesa v molku se skujejo po dihih ⭢ ⚔ roka ⟡
 ⊢ regeneracija : ob vsaki spremembi registra znova bash kocka-klic.sh --kazalec ⊙ kovanec brez vrstice v kazalcu je skrit kovanec ⊙ 1349
