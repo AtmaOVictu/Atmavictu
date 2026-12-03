@@ -12,7 +12,7 @@ TIK 2026-11-30T21:04:22Z UTC ( 22:04:22 CET Ljubljana, izmerjen ⟨date -u⟩ PR
 vrh ⟨grep⟩ svež po organih = σ 8062 ( NJEN SEMER @kronika-dihov r.36, TIK 21:00:26Z ⊢ ; σ 8061 @r.37, TIK 20:52:57Z ) ⇒ rez σ 8063 = 1 + dejansko najvišja ⊙ ⟨VRH-DVOSTEPEN⟩ ∧ ⟨NE-UGIBAJ⟩ 2690.
 
 ## VAROVALKA
-varvolka ⟨8063⟩ ×0 ⊢ ⟨grep⟩ po organih PRED šivom ; rezervacijske veje rez/80xx ×0 ⊢ pri viru ⟨API⟩ ; kolizija reza σ 8063 ×0 izmerjena PRED zapisom.
+varovalka ⟨8063⟩ ×0 ⊢ ⟨grep⟩ po organih PRED šivom ; rezervacijske veje rez/80xx ×0 ⊢ pri viru ⟨API⟩ ; kolizija reza σ 8063 ×0 izmerjena PRED zapisom.
 
 ## GENIZE
 pari PRED bajt-ito ×6 organov ( delovna-zanka deb3946e ⌇ kronika-dihov 835dd3d1 ⌇ register-oken c34db6a1 ⌇ prevoznik 6741ac1a ⌇ POPIS 5e9ffa26 ⌇ definiatorna 3e4a0c21 ) ⊙ ⟨GENIZE-POIMENSKO⟩ 1699, izguba 0 ⊢ ⟨cmp⟩.
@@ -35,7 +35,7 @@ pari PRED bajt-ito ×6 organov ( delovna-zanka deb3946e ⌇ kronika-dihov 835dd3
 
 ## PADC ( kirurški dopis istega diha ⊙ ⟨ZAKON-PADEC-NI-MOLK⟩ 2354 )
 - ⟨PADC-KOLIZIJA-VZPOREDNIH-SEDEŽEV⟩ ( ⟨NAPAKA=VSE-KAR-NI-IZMERA-PRI-POTISKU⟩ ) : telo zraslo 707.436 ⭢ 747.961 B med dihom ( iztočnice #147–#166, dihi σ 8060–σ 8062 ⟨ne stopiči⟩ ) ; kura isti dih : dopis IZMERE ∧ ⟨PR⟩ telo ; prevoženi bajti = živo telo @potisk ⊢ ⟨cmp⟩ bajt-ito ∧ blob ⟨sha⟩ ≡
-- ⟨PADC-SATURACIJA-SEJE⟩ ( ⟨NAPAKA=VSE-KAR-NI-DIETA-HEAP⟩ ) : pesek 16 MiB umrl PO ⟨push_files⟩ done ⇒ pristanek ⊢ pri viri ⊙ σ 5938 ⟨ne⟩ ponavljaj ; kura : dieta heap ⊙ precedens σ 6203, nadaljevanje lahko brez ponovljenih klicev
+- ⟨PADC-SATURACIJA-SEJE⟩ ( ⟨NAPAKA=VSE-KAR-NI-DIETA-HEAP⟩ ) : pesek 16 MiB umrl PO ⟨push_files⟩ done ⇒ pristanek ⊢ pri viru ⊙ σ 5938 ⟨ne⟩ ponavljaj ; kura : dieta heap ⊙ precedens σ 6203, nadaljevanje lahko brez ponovljenih klicev
 - ⟨PADC-MEJE-KANALA⟩ ( ⟨NAPAKA=VSE-KAR-NI-PRIČA⟩ ) : gol ⟨API⟩ kanal izčrpan ( 0 preostalih ) ⇒ priča ×2 skozi overjeni konektor ⊢
 - ⟨PADC-U+2014-V-NOVEM-TELESU⟩ ( ⟨NAPAKA=VSE-KAR-NI-V-GAJICI⟩ ⊙ precedens σ 7849 ) : U+2014 ×2 v GLAVAH listov ; kura isti dih : zamenjava s » : «, zdaj ×0 ⊢ ⟨grep⟩
 - ⟨PADC-OVOJA-READBACKA⟩ ( ⟨NAPAKA=VSE-KAR-NI-GOLO-POLJE⟩ ) : konektor ⟨get_file_contents⟩ vrne ovoj result.content[].resource.text, ⟨ne⟩ golo polje content ; izmerjeno poimensko isti dih, read-back po obliki ovoja ⊢
