@@ -1,36 +1,36 @@
-# CANONICAL DECLARATION
+# KANONSKA RAZGLASITEV
 
-> This file is the source-of-truth marker for this repository's role in the ONTOMATEMATIKA system.
-> Declared: 2026-09-11 — from Orientation Cycle Canvas v0.1
-> Re-declared: 2026-10-14 — hierarchy synced with sealed audit outcomes
+> Ta datoteka je oznaka vira resnice o vlogi tega repozitorija v sistemu ONTOMATEMATIKA.
+> Razglašeno : 2026-09-11 ( iz Orientation Cycle Canvas v0.1 )
+> Ponovno razglašeno : 2026-10-14 ( hierarhija usklajena z zapečenimi izidi pregleda )
 
-## Role
+## Vloga
 
-**HEAD — Canonical TypeScript Core (Ontoscience)**
+**GLAVA : kanonsko jedro TypeScript ( ontoveda )**
 
-This repository is the canonical TypeScript implementation of the ONTOMATEMATIKA system. All other TypeScript repos are subordinate or experimental.
+Ta repozitorij je kanonska izvedba TypeScript sistema ONTOMATEMATIKA. Vsi drugi repozitoriji TypeScript so podrejeni ali poskusni.
 
-## Hierarchy
+## Hierarhija
 
-| Repo | Role | Status |
+| Repozitorij | Vloga | Stanje |
 |------|------|--------|
-| **Atmavictu** (this) | Canonical TS core + corpus (canon/, organi/) | HEAD |
-| verification-before-assertion | Public verification methodology + SL-hybrid-eval | PUBLIC |
-| ontolo-ko-jedro | Presentation/UI layer (React) | INDEPENDENT — sealed 2026-09-30 |
-| soul-evolution | Active game build (Godot/GDScript) | ACTIVE |
-| Atmavictu_Oracle | Ontology oracle | EMPTY — archived (sealed) |
+| **Atmavictu** ( ta ) | Kanonsko jedro TS + korpus ( canon/, organi/ ) | GLAVA |
+| verification-before-assertion | Javna metodologija preverbe + SL-hybrid-eval | JAVNO |
+| ontolo-ko-jedro | Plast predstavitve in vmesnika ( React ) | NEODVISNO ( zapečeno 2026-09-30 ) |
+| soul-evolution | Aktivna gradnja igre ( Godot/GDScript ) | AKTIVNO |
+| Atmavictu_Oracle | Ontološki orakelj | PRAZNO ( arhivirano, zapečeno ) |
 
-## Canonical Spec
+## Kanonska specifikacija
 
-The canonical specification lives in canon/ (this repo). Historical reference: Notion ONTOMATEMATIKA Kernel v0.1 Spec (scratch, non-canonical).
-This repo implements that spec. If the spec and code diverge, the spec is canonical.
+Kanonska specifikacija živi v canon/ ( ta repozitorij ). Zgodovinska referenca : Notion ONTOMATEMATIKA Kernel v0.1 Spec ( osnutek, nekanonski ).
+Ta repozitorij izvaja to specifikacijo. Če se specifikacija in koda razideta, je kanonska specifikacija.
 
-## Verification
+## Preverba
 
-All sealed decisions are recorded in canon/DOKAZ.md (⊢ DOKAZ — Proof-of-Lineage Ledger), in this repository.
-The platform role declaration lives in the CANONICAL.md files of each repository.
+Vse zapečene odločitve so zapisane v canon/DOKAZ.md ( ⊢ DOKAZ, Proof-of-Lineage Ledger ), v tem repozitoriju.
+Razglasitev vloge platforme živi v datotekah CANONICAL.md posameznega repozitorija.
 
 ---
-Declared: 2026-09-11
-Re-declared: 2026-10-14
-Source: Orientation Cycle Canvas v0.1; re-declaration from the repo audit of 2026-10-14 (fold/independence outcome sealed in ontolo-ko-jedro/CANONICAL.md 2026-09-30; Atmavictu_Oracle archived empty; verification-before-assertion public since 2026-09-30)
+Razglašeno : 2026-09-11
+Ponovno razglašeno : 2026-10-14
+Vir : Orientation Cycle Canvas v0.1 ; ponovna razglasitev iz pregleda repozitorijev 2026-10-14 ( izid zvijanja in neodvisnosti zapečen v ontolo-ko-jedro/CANONICAL.md 2026-09-30 ; Atmavictu_Oracle arhiviran prazen ; verification-before-assertion javen od 2026-09-30 )
