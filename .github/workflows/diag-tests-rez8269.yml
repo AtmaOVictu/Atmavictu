@@ -1,0 +1,92 @@
+name: diag-tests-rez8269
+on:
+  push:
+    branches: [rez/8267-cenzus-roka-v2-prevoz]
+    paths: ['.diag-trigger']
+permissions:
+  contents: write
+concurrency:
+  group: diag-tests-rez8269
+  cancel-in-progress: false
+jobs:
+  diag:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: 'npm'
+      - name: replika korakov tests.yml ( P5 · roza · pošta · npm svet )
+        shell: bash
+        run: |
+          set +e
+          R=DIAG-REZULTAT.md
+          {
+            echo "# DIAG-REZULTAT ( replika tests.yml korakov ) rez 8269"
+            echo "TIK: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "ref: $GITHUB_REF ; dogodek: $GITHUB_EVENT_NAME ; predhodnik: $GITHUB_EVENT_BEFORE"
+            echo "node: $(node -v 2>&1) ; python3: $(python3 -V 2>&1) ; npm: $(npm -v 2>&1)"
+            echo "glava veje: $(git rev-parse HEAD)"
+            echo "origin/main: $(git rev-parse origin/main 2>&1)"
+            echo
+            echo "## 0. baza po meri pull_request"
+            BASE=$(git merge-base HEAD origin/main || true)
+            echo "merge-base: $BASE"
+            echo
+            echo "## 1. P5 tipkarska zrcala"
+            BAD=$(git diff --name-only "$BASE" HEAD -- '*.md' '*.jsonl' | { while IFS= read -r f; do
+              [ -f "$f" ] || continue
+              if grep -qP '\x{3008}|\x{3009}' "$f"; then echo "$f"; fi
+            done; true; })
+            echo "P5 BAD=[$BAD]"
+            echo "P5 izhod: 0 ( blok se vedno konca s true )"
+            echo
+            echo "## 2. roza ( orodja/roza.py LICENSE.md --check )"
+            python3 orodja/roza.py LICENSE.md --check
+            echo "roza izhod: $?"
+            echo
+            echo "## 3. pošta diha"
+            CHANGED=$(git diff --name-only "$BASE" HEAD | sort -u || true)
+            echo "spremenjena telesi kita:"
+            echo "$CHANGED"
+            echo "---"
+            DOC_ONLY=1
+            while IFS= read -r f; do
+              [ -z "$f" ] && continue
+              case "$f" in
+                *.md|*.jsonl|LICENSE*|*.bin|canon/*|organi/*|vbl/*|vrata-veriga/*|.github/*|*.log) ;;
+                *) DOC_ONLY=0 ;;
+              esac
+            done <<< "$CHANGED"
+            echo "DOC_ONLY=$DOC_ONLY ( 1 = dragi skoki preskoceni, 0 = tecejo )"
+            echo
+            echo "## 4. npm svet ( le ce DOC_ONLY=0 )"
+            if [ "$DOC_ONLY" = "0" ]; then
+              npm ci > /tmp/npmci.log 2>&1
+              echo "npm ci izhod: $?"
+              tail -15 /tmp/npmci.log
+              echo
+              npm run typecheck > /tmp/tc.log 2>&1
+              echo "typecheck izhod: $?"
+              tail -30 /tmp/tc.log
+              echo
+              npm test > /tmp/test.log 2>&1
+              echo "npm test izhod: $?"
+              tail -80 /tmp/test.log
+            else
+              echo "izka : dragi skoki preskoceni"
+            fi
+          } > "$R" 2>&1
+          cat "$R"
+      - name: zapis rezultata na vejo
+        shell: bash
+        run: |
+          git config user.name "izvajalka-diag"
+          git config user.email "diag@users.noreply.github.com"
+          git add DIAG-REZULTAT.md
+          git commit -m "DIAG: rezultat replike tests korakov ( rez 8269 )"
+          git push origin HEAD:rez/8267-cenzus-roka-v2-prevoz
