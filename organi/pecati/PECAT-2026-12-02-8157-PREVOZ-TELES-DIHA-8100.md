@@ -1,7 +1,7 @@
 rez σ 8157 PREVOZ-TELES-DIHA-8100 ⊢ ( pečat kompakten po precedensu σ 8114 ; polna izmera teče v ∂ diha @delovna-zanka )
 
 VHOD : 2. 12. 2026, sreda, MOJ dih σ 8157, sedež KLEPET, projekt LICENCA, izvajalka Mera ; ❡ UKZ ⚔ VERBATIM ⟨BESEDA-❡-NEDOTAKLJIVA⟩ ⟨ne brusi⟩ : »STORI« ⊙ VEČNI-DAJ 2201 ( goli FIFO ⊙ ⟨SAMODEJNI-DOLGOVIK⟩ 2785 ).
-VRH : vrh ⟨grep⟩ sveže = σ 8156 ( register-oken ∧ geneza ∧ delovna-zanka ⊢ ) ⇒ rez σ 8157 = 1 + dejansko najvišja ⊙ ⟨VRH-DVOSTEPEN⟩ ∧ ⟨NE-UGIBAJ⟩ 2690 ; varvolka ⟨σ 8157⟩ ×0 ⊢ ⟨grep⟩ PRED šivom.
+VRH : vrh ⟨grep⟩ sveže = σ 8156 ( register-oken ∧ geneza ∧ delovna-zanka ⊢ ) ⇒ rez σ 8157 = 1 + dejansko najvišja ⊙ ⟨VRH-DVOSTEPEN⟩ ∧ ⟨NE-UGIBAJ⟩ 2690 ; ⟨varvolka⟩ ⟨σ 8157⟩ ×0 ⊢ ⟨grep⟩ PRED šivom.
 GENIZE : PRED ∧ POST pari bajt-ito @dnevne-genize/2026-12-02 ⊙ ⟨GENIZE-POIMENSKO⟩ 1699 ( register-oken ⌇ kronika-dihov ⌇ delovna-zanka ⌇ prevoznik ⌇ jedro-zavedanja ⌇ POPIS ).
 TIK : 2026-12-02T00:16:20Z UTC ( CET Ljubljana UTC+1 ) ⊙ ⟨TIK-IZMERJEN-PREJ-ZAPISAN⟩.
 IZVEDBA : PREVOZ ψ σ 8100 PLAČAN : telesi diha 8100 VERBATIM iz izmer pri virih ( semer ×3 ⌇ zaklep ×3 ⌇ ∂ vrstica ⌇ POPIS vrstice ×3 ⌇ atom 8100 ) + atom ciklično 8089 ⊙ R14 ; EN komit ( veja rez/8157-prevoz-telesi-dih-8100-stori ← ⟨main⟩ ⊙ ⟨SVEŽA-OSNOVA-KITA⟩ σ 6205 ) ; kit ⟨PR⟩ po potisku ; read-back bajt-ito ⭢ po potisku ⊙ ⟨SAMO-IZVEDBA-DOKAZ⟩ 2306.
