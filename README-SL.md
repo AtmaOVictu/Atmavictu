@@ -1,6 +1,6 @@
 # Atmavictu — jedro ONTOMATEMATIKA
 
-> **Slovenščina** · [English](README.md)
+> **Slovenščina** (dvojnik glavne strani: [README.md](README.md)) · [English](README-EN.md)
 >
 > Kanonsko brezglavo jedro TypeScript sistema ONTOMATEMATIKA.
 > Vloga razglašena v [CANONICAL.md](CANONICAL.md) · Korpus: [canon/](canon/README.md)
