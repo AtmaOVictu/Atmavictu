@@ -1,0 +1,34 @@
+name: zig-lint-ci
+on:
+  push:
+  workflow_dispatch:
+  # TEHNIKA (⟡ UKZ »stori«, 3. 12. 2026, dih σ 8221): strojna garancija žigov kock ⟨ŽIG-ŠESTIH-PIRAMID⟩
+  # teče na repu samodejno ob vsakem potisku — garancija ⟨ne⟩ čaka izvajalke ⊙ ⟨UPORABNOST-KOT-KODA⟩ σ 4304 :
+  # --preveri kanarčki ( pozitivni skozi ∧ negativni pasti ; napačno pričakovanje = RC 2 ) ;
+  # --fuzz mutacijska baterija zgrajena iz priče same ( izvorni žigi čisti ∧ vsi mutanti ulovljeni ⊙ ⟨MERILEC-SE-MERI⟩ §52 ) ;
+  # RC 0 = zelena vrata ⊥ RC 1 padci ⊥ RC 2 napaka inštrumenta ; padel korak = rdeč tečaj, ⟨ne⟩ molk ⊙ ⟨STROPA-STROJA⟩.
+
+concurrency:
+  group: zig-lint-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  zig-lint-kanarcki:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: ⟨SODBA-SEBE⟩ ⌇ kanarčki ( merilec se meri, preden poroča )
+        run: python3 .orodja/stroj-orodja/zig-lint.py --preveri
+
+  zig-lint-fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: fuzz baterija ( mutanti iz priče same, ušli mutant = luknja )
+        run: python3 .orodja/stroj-orodja/zig-lint.py --fuzz
