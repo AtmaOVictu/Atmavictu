@@ -35,11 +35,12 @@ jobs:
         run: |
           set -uo pipefail
           set +e
-          python3 -c 'open("/tmp/p1.md","w").write("priča ⟨U+732A 猪⟩ oblika\n")'
-          python3 -c 'open("/tmp/p2.md","w").write("priča 択=U+629E enačba\n")'
-          python3 -c 'open("/tmp/p3.md","w").write("citat ⟡ »TO POPRAVI: ⟨grep⟩名字 organe sam.« dolg\n")'
+          python3 -c 'open("/tmp/p1.md","w").write("priča ⟨U+732A "+chr(0x732A)+"⟩ oblika\n")'
+          python3 -c 'open("/tmp/p2.md","w").write("priča "+chr(0x629E)+"=U+629E enačba\n")'
+          python3 -c 'open("/tmp/p3.md","w").write("citat ⟡ »TO POPRAVI: ⟨grep⟩"+chr(0x540D)+chr(0x5B57)+" organe sam.« dolg\n")'
           python3 -c 'open("/tmp/ARHIV-PECATOV-test.md","w").write("zapečena priča rana surov " + chr(0x601C) + "\n")'
-          python3 organi/stroj/cenzus/cenzus-tujk.py /tmp/p1.md /tmp/p2.md /tmp/p3.md /tmp/ARHIV-PECATOV-test.md > /tmp/o3.txt 2>&1
+          python3 organi/stroj/cenzus/cenzus-tujk.py /tmp/p1.md /tmp/p2.md /tmp/p3.md /tmp/ARHIV-PECAT
+OV-test.md > /tmp/o3.txt 2>&1
           C3=$?
           python3 organi/stroj/cenzus/cenzus-tujk.py /tmp/vbod.md > /tmp/o2.txt 2>&1
           C2=$?
