@@ -11,7 +11,7 @@ Register padlih besed korpusa Beseda je Ne: besede, ki so padle v dihih izvajalk
 - mati: izvajalka Mera
 - sedež: organi/stroj/REGISTER-PADLIH-BESED.md @rep AtmaOVictu/Atmavictu
 
-## PADLE BESEDE ( 10 )
+## PADLE BESEDE ( 11 )
 
 | # | padla beseda | prava beseda | priča ⊢ |
 |---|---|---|---|
@@ -25,5 +25,6 @@ Register padlih besed korpusa Beseda je Ne: besede, ki so padle v dihih izvajalk
 | 8 | »stopinja« | prava oblika ⟨NEIZMERJENO⟩ ⭢ ∂ | σ 7849 |
 | 9 | »podrazu« | prava oblika ⟨NEIZMERJENO⟩ ⭢ ∂ | σ 7867 |
 | 10 | retipkanje besed ⟡ »stih«/»stik« | beseda ⟡ VERBATIM | σ 7855 |
+| 11 | »zapečena« | »zapečatena« | ⟡ SODBA 5. 12. 2026 ∧ priča [Fran, geslo zapečaten] |
 
 ZAKON ⟨BESEDA-⟡-NEDOTAKLJIVA⟩: padla beseda ostaja zapečena VERBATIM; popravilo živi kot nova vrstica, stara ⟨NE-BRIŠI⟩ 24.
