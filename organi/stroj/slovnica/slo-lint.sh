@@ -87,7 +87,7 @@ forma() { # $1 = sodilo (datoteka) · $2 = ime telesa v ranah
 
   # 3b — končnica varvolka ×0 ( pravilno varovalka ⊙ kanon ⟨SLOVNICA-DIH⟩ σ 3891 ∧ ⟡ UKZ 5. 12. 2026 »POPRAVI TO!« ∧ REGISTER-PADLIH-BESED vnos #3 ;
   #     meta-omembe prič po beli listi pravila 3 )
-  VVN=$(grep -Pc '\bvarvo'"lk"\w*' .slo-cisto.tmp || true)
+  VVN=$(grep -Pc '\bvarvo'"lk"'\w*' .slo-cisto.tmp || true)
   if [ "$VVN" -gt 0 ] 2>/dev/null; then
     fw "varvo""lka ×$VVN — končnica napačna ( pravilno: varovalka ) — $IME"
   fi
