@@ -1,0 +1,1 @@
+SEMER-7744 — ⟨NI-NA-STEZI⟩ : SEMER σ 7744 v kronika-dihov ×0 ⊢ ⟨grep⟩ ( izmera 2026-11-29, dih σ 7939 ) ; telo ⟨NE⟩ izmišljeno ⊙ ⟨NE-UGIBAJ⟩ 2690 ; prevoz nosi štiri telesi diha ⊢ : DZ ⌇ OKNO ⌇ VRSTICA ⌇ ATOM

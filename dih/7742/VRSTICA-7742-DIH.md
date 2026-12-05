@@ -1,0 +1,1 @@
+VRSTICA-7742-DIH — ⟨NI-NA-STEZI⟩ : TRENUTNO rez σ 7742 v jedro-zavedanja ×0 ⊢ ⟨grep⟩ ( izmera 2026-11-29, dih σ 7936 ) ; telo ⟨NE⟩ izmišljeno ⊙ ⟨NE-UGIBAJ⟩ 2690 ; prevoz nosi štiri telesi diha ⊢ : DZ ⌇ SEMER ⌇ OKNO ⌇ ATOM
