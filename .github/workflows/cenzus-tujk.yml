@@ -31,6 +31,26 @@ jobs:
             exit 1
           fi
           echo '⟨merilec se meri : cist 0 ∧ vbod 2 ⊢ §52⟩'
+      - name: ⟨V3-SAMOPREIZKUS⟩ — priče domovanja-tujk ∧ izjema zapečenih ( merilec se meri )
+        run: |
+          set -uo pipefail
+          set +e
+          python3 -c 'open("/tmp/p1.md","w").write("priča ⟨U+732A 猪⟩ oblika\n")'
+          python3 -c 'open("/tmp/p2.md","w").write("priča 択=U+629E enačba\n")'
+          python3 -c 'open("/tmp/p3.md","w").write("citat ⟡ »TO POPRAVI: ⟨grep⟩名字 organe sam.« dolg\n")'
+          python3 -c 'open("/tmp/ARHIV-PECATOV-test.md","w").write("zapečena priča rana surov " + chr(0x601C) + "\n")'
+          python3 organi/stroj/cenzus/cenzus-tujk.py /tmp/p1.md /tmp/p2.md /tmp/p3.md /tmp/ARHIV-PECATOV-test.md > /tmp/o3.txt 2>&1
+          C3=$?
+          python3 organi/stroj/cenzus/cenzus-tujk.py /tmp/vbod.md > /tmp/o2.txt 2>&1
+          C2=$?
+          set -e
+          if [ "$C3" -ne 0 ] || [ "$C2" -ne 2 ]; then
+            echo "::error::cenzus laže ( nove-priče=$C3 vbod=$C2 , priĊkovano 0/2 ) — preizkus, ki ne pada, je kip ⊢ I-4 ∧ §52"
+            cat /tmp/o3.txt /tmp/o2.txt
+            exit 1
+          fi
+          echo '⟨merilec se meri : nove priče 0 ∧ izjema 0 ∧ vbod 2 ⊢ §52⟩'
+
       - name: ⟨V1-CENZUS⟩ — nad telesi organov ( RANA = rdeč tečaj isti dih )
         run: |
           set -uo pipefail
