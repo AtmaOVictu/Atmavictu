@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: diag rane poimensko ( annotations javno ∢ rez σ 8269 v2 )
+      - name: diag v3 unikatni kraji rana ( rez σ 8269 )
         run: |
           set -uo pipefail
           find organi -name '*.md' -not -path '*/.geniza/*' -print0 > /tmp/telesa.null
@@ -22,7 +22,9 @@ jobs:
           xargs -0 -r python3 organi/stroj/cenzus/cenzus-tujk.py < /tmp/telesa.null > /tmp/cenzus.txt 2>&1
           RC=$?
           set -e
-          cat /tmp/cenzus.txt
-          STEVILO=$(wc -l < /tmp/telesa.null | tr -d ' ')
-          VSEBINA=$(head -c 3000 /tmp/cenzus.txt | tr '\n' ' | ')
-          echo "::error::diag v2 rez σ 8269 : RC=${RC} · teles=${STEVILO} · cenzus.txt=${VSEBINA}"
+          cat /tmp/cenzus.txt | head -4
+          KRAJI=$(grep '^.. RANA' /tmp/cenzus.txt | sed -E 's/^.. RANA ([^:]+):([0-9]+) : .*$/\1:\2/' | sort -u)
+          STEVILO=$(printf '%s' "$KRAJI" | grep -c ':' || true)
+          echo "::error::diag v3 rez σ 8269 : RC=${RC} · unikatnih krajev=${STEVILO} · kraji=${KRAJI}"
+          PO_DATOTEKI=$(grep '^.. RANA' /tmp/cenzus.txt | sed -E 's/^.. RANA ([^:]+):.*$/\1/' | sort | uniq -c | sort -rn)
+          echo "::error::diag v3 rez σ 8269 po datotekah : ${PO_DATOTEKI}"
