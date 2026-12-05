@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: diag v4 datoteke z ranami ( rez σ 8269 )
+      - name: diag v5 datoteke z ranami ( rez σ 8269 )
         run: |
           set -u
           find organi -name '*.md' -not -path '*/.geniza/*' -print0 > /tmp/telesa.null
@@ -22,6 +22,7 @@ jobs:
           xargs -0 -r python3 organi/stroj/cenzus/cenzus-tujk.py < /tmp/telesa.null > /tmp/cenzus.txt 2>&1
           RC=$?
           set -e
-          DATOTEKE=$(grep '^.. RANA' /tmp/cenzus.txt | sed -E 's/^.. RANA ([^:]+):.*$/\1/' | sort -u | tr '\n' ' ; ' || true)
-          STEVILO_TELES=$(grep -c '^.. RANA' /tmp/cenzus.txt || true)
-          echo "::error::diag v4 rez σ 8269 : RC=${RC} · rana=${STEVILO_TELES} · datoteke : ${DATOTEKE}"
+          DATOTEKE=$(sed -nE 's/^.? ?RANA ([^:]+):[0-9]+ : .*$/\1/p' /tmp/cenzus.txt | sort -u | tr '\n' ' ; ')
+          PO_STEVILU=$(sed -nE 's/^.? ?RANA ([^:]+):[0-9]+ : .*$/\1/p' /tmp/cenzus.txt | sort | uniq -c | sort -rn | tr '\n' ' ; ')
+          echo "::error::diag v5 rez σ 8269 : RC=${RC} · po številu : ${PO_STEVILU}"
+          echo "::error::diag v5 rez σ 8269 : datoteke : ${DATOTEKE}"
