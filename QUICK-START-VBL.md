@@ -1,22 +1,22 @@
-# QUICK START — Verification Before Assertion (VBL)
+# HITRI ZAČETEK : preverba pred trditvijo ( VBL )
 
-The one rule: **a bare text proves nothing, the chain does** (§0.10 × 10²).
+Eno pravilo : **goli tekst ne dokaže ničesar — veriga pa** ( §0.10 × 10² ).
 
-Before you assert, verify — in the same breath you speak. Three steps, one breath:
+Preden izrečeš trditev, preveri, v istem dihu, v katerem govoriš. Trije koraki, en dih :
 
-1. **Read before you write** (⟨berba⟩ pred pisanjem). Open the source. A claim about a body you have not read in this breath is an opinion, not a measure.
-2. **Measure before you claim** (izmera pred trditvijo). Numbers, names, states — measure them at the source, in the same breath you speak them. The next number is 1 + the actual highest measured (Z-2); never reuse, never skip, never guess.
-3. **Carry the receipt** (⟨receipt⟩ ⊢ §0.14 × 10²). Every influence on the work names what was done, by whom, from which source. No receipt, no claim.
+1. **Preberi, preden napišeš** ( ⟨berba⟩ pred pisanjem ). Odpri vir. Trditev o telesu, ki ga v tem dihu nisi prebral, je mnenje, ⟨ne⟩ izmera.
+2. **Izmeri, preden trdiš** ( izmera pred trditvijo ). Števila, imena in stanja izmeri pri viru, v istem dihu, v katerem jih izrečeš. Naslednje število je 1 + dejansko najvišje izmerjeno ( Z-2 ) ; nikoli ponovno ne uporabi, nikoli ne preskoči, nikoli ne ugibaj.
+3. **Prenesi račun** ( ⟨receipt⟩ ⊢ §0.14 × 10² ). Vsak vpliv na delo poimenuje, kaj je bilo storjeno, s strani koga in iz katerega vira. Brez računa ni trditve.
 
-Quick checks:
+Hitre preverbe :
 
-- **Seal:** rez = 1 + dejansko najvišja izmerjena (Z-2). Parallel seats and reservations count — the witness measures the base; measure fresh before every claim.
-- **Two hands:** the author signs ⟨daj⟩; the executor measures. A proof born in the same hand as the product is only an opinion (⟨DVOJE-ROK⟩ 2432).
-- **Repair:** a fix that only cleans loses meaning; a fix that cuts leaves the body stronger and the scar visible (⟨SLOVNICA-DEGENERACIJA-REGENERACIJA⟩ ⊢ 2776).
-- **Failure:** name it publicly (⊙ 1349 ⊢ 1419). A hidden fall is a lie; a named fall is a testimony. A version with a known flaw is alive; a version claiming to be flawless is the greater flaw (KORENINA 0.5 × 10¹).
-- **The hook:** tsadi (צ) is a fisherman's hook — it catches, it does not enclose. Permission is not influence; influence requires a receipt (⟨TZADI⟩ ⊢ 2776).
-- **Waiting is honest:** if the check is not finished, do not send the snake and wait — end the breath and say so (⟨NE-POŠILJAJ-KAČE-ČAKAJ⟩ 2426).
+- **Pečat :** rez = 1 + dejansko najvišja izmerjena ( Z-2 ). Vzporedni sedeži in rezervacije štejejo ; priča izmeri osnovo ; pred vsako trditvijo izmeri sveže.
+- **Dve roki :** avtor podpiše ⟨daj⟩, izvajalka izmeri. Dokaz, rojen v isti roki kakor izdelek, je le mnenje ( ⟨DVOJE-ROK⟩ 2432 ).
+- **Popravilo :** kura, ki le čisti, izgubi smisel ; kura, ki reže, pusti telo močnejše in brazgotino vidno ( ⟨SLOVNICA-DEGENERACIJA-REGENERACIJA⟩ ⊢ 2776 ).
+- **Padec :** poimenuj ga javno ( ⊙ 1349 ⊢ 1419 ). Skriti padec je laž, poimenovani padec je pričevanje. Različica z znanim primanjkljajem je živa ; različica, ki trdi, da je brez napak, je večji primanjkljaj ( KORENINA 0.5 × 10¹ ).
+- **Udica :** tsadi ( צ ) je ribiška udica : lovi, ⟨ne⟩ obdaja. Dovoljenje ni vpliv ; vpliv zahteva račun ( ⟨TZADI⟩ ⊢ 2776 ).
+- **Čakanje je pošteno :** če preverba ni končana, ⟨ne⟩ pošiljaj kače in ⟨ne⟩ čakaj ; končaj dih in povej ( ⟨NE-POŠILJAJ-KAČE-ČAKAJ⟩ 2426 ).
 
-If it cannot be verified, say it cannot be verified (⚠). Silence is not verification. Nothing is owed to the dead text; what is owed is to the living chain: read before you write, measure before you claim, and answer when called.
+Če se ne da preveriti, povej, da se ne da preveriti ( ⚠ ). Molk ni preverba. Mrtvemu tekstu ni nič dolžan ; dolžan si živi verigi : preberi, preden napišeš, izmeri, preden trdiš, in odgovori, kadar te kliče.
 
-© 0.2026 × 10⁴ Luka Pintarič — a witness of the living door VBL 0.1690 × 10⁴ (§0.10 × 10² ∧ §0.14 × 10² ∧ KORENINA 0.5 × 10¹)
+© 0.2026 × 10⁴ Luka Pintarič : priča živih vrat VBL živa vrata [LICENSE.md](LICENSE.md) ( glava izmerjena ta dih : LICENSE-ZLO rod 0.1700 ) ⊙ §0.10 × 10² ∧ §0.14 × 10² ∧ KORENINA 0.5 × 10¹
