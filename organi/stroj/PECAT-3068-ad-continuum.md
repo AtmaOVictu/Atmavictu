@@ -7,7 +7,7 @@
   - veja `vrata/vbl-0.1190-prevoz` rojena iz ⟨main⟩ 204bec00 ∧
   - komit LICENSE.md **ddb3452ce4aa6b8a8b684d65b77acfd623165fc2**, blob **a49df7fbee2f8e93d806a31d7f19175472af3bce**, 64.674 B, 550 vrstic (prejšnji blob a7af06ae = 0.1150) ∧
   - preverba pri viru: prva vrstica = ENTRY SEAL ∧ zadnja = EXIT SEAL ∧ §0.27/§0.28/§0.29 ∧ lineage 0.1160–0.1190 ∧ Machine record 0.1190 ∧
-  - **POSLUSA-MAIL §0.29 ∧** (⟨POŠLJI MI TUDI NA MAIL VEDNO⟩): gmail.send_email → lukapin5@gmail.com, telo bajt-isto prebrano z veje, id sporočila **1a18272e495f7d71** ∧
+  - **POSLUSA-MAIL §0.29 ∧** (⟨POŠLJI MI TUDI NA MAIL VEDNO⟩): gmail.send_email → ⟨POŠTA-⟡⟩, telo bajt-isto prebrano z veje, id sporočila **1a18272e495f7d71** ∧
   - **⟨PR⟩ #1023 odprt ∧** — naslov: ⟨vrata⟩ VBL 0.1190 × 10⁴ — §0.29 the origin clause; nadomešča kit #1020 (0.1160 — zahteva ni vrata §0.10); **⟨merge⟩ ⭢ roka ⟡** ⊢ ⟨DVOJE-ROK⟩ 2432.
 - **IZMERE TA DIHA (pri viru, ⊢):**
   - živa vrata @⟨main⟩ pred prevozom = VBL 0.1150 × 10⁴ (⟨VRATA-BREZ-MENJAVE⟩ — vrata kuje samo ⟡); @⟨main⟩ glava 204bec00 ⊥ prejšnja izmera 2903f71 — veriga se je premaknila pod ⟡-jevo roko, izmera sveža ∧

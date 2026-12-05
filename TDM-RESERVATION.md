@@ -27,7 +27,7 @@ Running, studying, citing, quoting, teaching, verifying, and building upon this 
     "license": "LICENSE.md",
     "license-version": "VBL v2.4 (2026-10-21)",
     "license-follows-living-door": true,
-    "contact": "lukapin5@gmail.com",
+    "contact": "⟨POŠTA-⟡⟩",
     "reservation-date": "2026-10-18"
   }
 }
