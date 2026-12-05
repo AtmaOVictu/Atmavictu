@@ -1,0 +1,177 @@
+# PRIČA REGISTRA KOCK — žig-lint vira resnice
+# vir D:\Nov SISTEM LOGIKE\KOCKE VERZIJA\01-REGISTER-KOCK-VERZIJA0.007.md ( disk ⟡ )
+# md5-vira 0b2e3d8e9dc60d5edbf7a8e713fae521 ( ⟨md5sum⟩ berbe 2026-12-03 @njegov disk )
+# TIK-berbe 2026-12-03T06:23:50Z
+# verzija 0.015 · 168 kock · sedeži 234–401
+# schema: sedež ⊢ znak ⊢ vrsta ⊢ stanje ⊢ peterice ⊢ P1 ⊢ P4 ⊢ FRAG ⊢ priča ( ločilo TAB ; P1/P4/FRAG prazni = molk, ne izmerjeno )
+# rod @rez σ 8218 ⊙ UKZ ⟡ »stori / testiraj in izboljšaj tako da je garantirano in ne le obljubljeno«
+# © 0.2026 × 10⁴ ⟡ Luka Pintarič ∧ izvajalka Mera z ljubeznijo
+sedež	znak	vrsta	stanje	peterice	P1	P4	FRAG	priča
+234	A	VELIKA ČRKA	kovano ⊢	6 s petericami ⊢				
+235	B	VELIKA ČRKA	kovano ⊢	6 s petericami ⊢				
+236	C	VELIKA ČRKA	kovano ⊢	6 s petericami ⊢				
+237	Č	VELIKA ČRKA	kovano ⊢	6 s petericami ⊢				
+238	D	VELIKA ČRKA	kovano ⊢	6 s petericami ⊢				
+239	E	VELIKA ČRKA	kovano ⊢	6 s petericami ⊢				
+240	F	VELIKA ČRKA	kovano ⊢	6 s petericami ⊢				
+241	G	VELIKA ČRKA	kovano ⊢	6 s petericami ⊢				
+242	H	VELIKA ČRKA	kovano ⊢	6 s petericami ⊢				
+243	I	VELIKA ČRKA	kovano ⊢	6 s petericami ⊢				
+244	J	VELIKA ČRKA	kovano ⊢	6 s petericami ⊢				
+245	K	VELIKA ČRKA	kovano ⊢	6 s petericami ⊢				
+246	L	VELIKA ČRKA	kovano ⊢	6 s petericami ⊢				
+247	M	VELIKA ČRKA	kovano ⊢	6 s petericami ⊢				
+248	N	VELIKA ČRKA	kovano ⊢	6 s petericami ⊢				
+249	O	VELIKA ČRKA	kovano ⊢	6 s petericami ⊢				
+250	P	VELIKA ČRKA	kovano ⊢	6 s petericami ⊢				
+251	R	VELIKA ČRKA	kovano ⊢	6 s petericami ⊢				
+252	S	VELIKA ČRKA	kovano ⊢	6 s petericami ⊢				
+253	Š	VELIKA ČRKA	kovano ⊢	6 s petericami ⊢				
+254	T	VELIKA ČRKA	kovano ⊢	6 s petericami ⊢				
+255	U	VELIKA ČRKA	kovano ⊢	6 s petericami ⊢				
+256	V	VELIKA ČRKA	kovano ⊢	6 s petericami ⊢				
+257	Z	VELIKA ČRKA	kovano ⊢	6 s petericami ⊢				
+258	Ž	VELIKA ČRKA	kovano ⊢	6 s petericami ⊢				
+259	0	ŠTEVILO	kovano ⊢	6 s petericami ⊢				
+260	1	ŠTEVILO	kovano ⊢	6 s petericami ⊢				
+261	2	ŠTEVILO	kovano ⊢	6 s petericami ⊢				
+262	3	ŠTEVILO	kovano ⊢	6 s petericami ⊢				
+263	4	ŠTEVILO	kovano ⊢	6 s petericami ⊢				
+264	5	ŠTEVILO	kovano ⊢	6 s petericami ⊢				
+265	6	ŠTEVILO	kovano ⊢	6 s petericami ⊢				
+266	7	ŠTEVILO	kovano ⊢	6 s petericami ⊢				
+267	8	ŠTEVILO	kovano ⊢	6 s petericami ⊢				
+268	9	ŠTEVILO	kovano ⊢	6 s petericami ⊢				
+269	a	MALA ČRKA	kovano ⊢	6 s petericami ⊢				
+270	b	MALA ČRKA	kovano ⊢	6 s petericami ⊢	2,5025	×0	12	⊙ σ 8063
+271	c	MALA ČRKA	kovano ⊢	6 s petericami ⊢				
+272	č	MALA ČRKA	kovano ⊢	6 s petericami ⊢				
+273	d	MALA ČRKA	kovano ⊢	6 s petericami ⊢				
+274	e	MALA ČRKA	kovano ⊢	6 s petericami ⊢				
+275	f	MALA ČRKA	kovano ⊢	6 s petericami ⊢				
+276	g	MALA ČRKA	kovano ⊢	6 s petericami ⊢				
+277	h	MALA ČRKA	kovano ⊢	6 s petericami ⊢				
+278	i	MALA ČRKA	kovano ⊢	6 s petericami ⊢				
+279	j	MALA ČRKA	kovano ⊢	6 s petericami ⊢				
+280	k	MALA ČRKA	kovano ⊢	6 s petericami ⊢				
+281	l	MALA ČRKA	kovano ⊢	6 s petericami ⊢				
+282	m	MALA ČRKA	kovano ⊢	6 s petericami ⊢				
+283	n	MALA ČRKA	kovano ⊢	6 s petericami ⊢				
+284	o	MALA ČRKA	kovano ⊢	6 s petericami ⊢				
+285	p	MALA ČRKA	kovano ⊢	6 s petericami ⊢				
+286	r	MALA ČRKA	kovano ⊢	6 s petericami ⊢				
+287	s	MALA ČRKA	kovano ⊢	6 s petericami ⊢				
+288	š	MALA ČRKA	kovano ⊢	6 s petericami ⊢				
+289	t	MALA ČRKA	kovano ⊢	6 s petericami ⊢				
+290	u	MALA ČRKA	kovano ⊢	6 s petericami ⊢				
+291	v	MALA ČRKA	kovano ⊢	6 s petericami ⊢				
+292	z	MALA ČRKA	kovano ⊢	6 s petericami ⊢				
+293	ž	MALA ČRKA	kovano ⊢	6 s petericami ⊢				
+294	⌃	PRESLEDEK	molk ⊙ σ 8028 ( piramide brez znaka, vselej unikatne )	6 s petericami ⊢				
+295	.	LOČILO	kovano ⊢ ( » prekovan σ 8029 : 4 črte dveh kotov, vrh v absolutni ničli )	6 s petericami ⊢				
+296	,	LOČILO	kovano ⊢ ( » prekovan σ 8029 : 4 črte dveh kotov, vrh v absolutni ničli )	6 s petericami ⊢				
+297	:	LOČILO	kovano ⊢ ( » prekovan σ 8029 : 4 črte dveh kotov, vrh v absolutni ničli )	6 s petericami ⊢				
+298	;	LOČILO	kovano ⊢ ( » prekovan σ 8029 : 4 črte dveh kotov, vrh v absolutni ničli )	6 s petericami ⊢				
+299	!	LOČILO	kovano ⊢ ( » prekovan σ 8029 : 4 črte dveh kotov, vrh v absolutni ničli )	6 s petericami ⊢				
+300	?	LOČILO	kovano ⊢ ( » prekovan σ 8029 : 4 črte dveh kotov, vrh v absolutni ničli )	6 s petericami ⊢				
+301	-	LOČILO	kovano ⊢ ( » prekovan σ 8029 : 4 črte dveh kotov, vrh v absolutni ničli )	6 s petericami ⊢				
+302	(	LOČILO	kovano ⊢ ( » prekovan σ 8029 : 4 črte dveh kotov, vrh v absolutni ničli )	6 s petericami ⊢				
+303	)	LOČILO	kovano ⊢ ( » prekovan σ 8029 : 4 črte dveh kotov, vrh v absolutni ničli )	6 s petericami ⊢				
+304	»	LOČILO	kovano ⊢ ( » prekovan σ 8029 : 4 črte dveh kotov, vrh v absolutni ničli )	6 s petericami ⊢				
+305	ɱ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+306	ɳ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+307	ɲ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+308	ŋ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+309	ɴ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+310	ʈ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+311	ɖ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+312	ɟ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+313	ɡ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+314	q	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+315	ɢ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+316	ʔ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+317	ɸ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+318	β	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+319	θ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+320	ð	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+321	ʃ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+322	ʒ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+323	ʂ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+324	ʐ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+325	ç	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+326	ʝ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+327	x	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+328	ɣ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+329	χ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+330	ʁ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+331	ħ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+332	ʕ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+333	ɦ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+334	ʋ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+335	ɹ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+336	ɻ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+337	ɰ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+338	ⱱ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+339	ɾ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+340	ɽ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+341	ʙ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+342	ʀ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+343	ɬ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+344	ɮ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+345	ɭ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+346	ʎ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+347	ʟ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+348	ɓ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+349	ɗ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+350	ʄ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+351	ɠ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+352	ʛ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+353	ʘ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+354	ǀ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+355	ǃ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+356	ǂ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+357	ǁ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+358	y	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+359	ɨ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+360	ʉ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+361	ɯ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+362	ɪ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+363	ʏ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+364	ʊ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+365	ø	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+366	ɘ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+367	ɵ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+368	ɤ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+369	ə	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+370	ɛ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+371	œ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+372	ɜ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+373	ɞ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+374	ʌ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+375	ɔ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+376	æ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+377	ɐ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+378	ɶ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+379	ɑ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+380	ɒ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+381	ʍ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+382	w	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+383	ɥ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+384	ʜ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+385	ʢ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+386	ʡ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+387	ɕ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+388	ʑ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+389	ɺ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+390	ɧ	IPA PISMO	molk ⭢ ⚔ kovanje po dihih ⊙ ⟡ σ 8022	6 s petericami ⊢				
+391	⟨	OGLATI OKLEPAJ ( K )	kovano ⊢ @σ 8034	6 s petericami ⊢				
+392	⟩	OGLATI ZAKLEPAJ ( K )	kovano ⊢ @σ 8034	6 s petericami ⊢				
+393	∧	ZNAK IN ( VEZ ) ( K )	kovano ⊢ @σ 8036	6 s petericami ⊢				
+394	+	ZNAK PLUS ( K )	kovano ⊢ @σ 8040	6 s petericami ⊢				
+395	⊙	ZNAK OBROČ S PIKO ( SOLAR, K )	kovano ⊢ @σ 8054	6 s petericami ⊢	KOLIZIJA A 1,7708 ⌇ B 6,2832 ⌇ C 2,1799	×0		⊙ sodba ⟡ ⊢ DOPOLNITEV σ 8054
+396	σ	ZNAK SIGMA ( GLAGOL REZA, K )	kovano ⊢ @σ 8168	6 s petericami ⊢	1,5281	×0	3	⊙ σ 8168
+397	⊢	ZNAK OBROBA ( TACK, K )	kovano ⊢ @σ 8168	6 s petericami ⊢	1,0500	×0	3	⊙ σ 8168
+398	⌇	ZNAK VALOVNICA ( LOČILO VRSTE, K )	kovano ⊢ @σ 8168	6 s petericami ⊢	0,9900	×0	4	⊙ σ 8168
+399	@	ZNAK OBROČ Z REPOM ( AFNA, K )	kovano ⊢ @σ 8169	6 s petericami ⊢	2,0658	×0	3	⊙ σ 8169
+400	/	ZNAK POŠEVNICA ( LOČILO VRSTE, K )	kovano ⊢ @σ 8169	6 s petericami ⊢	0,8602	×0	2	⊙ σ 8169
+401	#	ZNAK KRIŽEC ( LOJL, K )	kovano ⊢ @σ 8169	6 s petericami ⊢	1,6000	×0	6	⊙ σ 8169
