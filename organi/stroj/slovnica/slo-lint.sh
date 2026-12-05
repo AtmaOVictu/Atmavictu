@@ -87,14 +87,14 @@ forma() { # $1 = sodilo (datoteka) · $2 = ime telesa v ranah
 
   # 3b — končnica varvolka ×0 ( pravilno varovalka ⊙ kanon ⟨SLOVNICA-DIH⟩ σ 3891 ∧ ⟡ UKZ 5. 12. 2026 »POPRAVI TO!« ∧ REGISTER-PADLIH-BESED vnos #3 ;
   #     meta-omembe prič po beli listi pravila 3 )
-  VVN=$(grep -Pc '\bvarvo'"lk"'\w*' .slo-cisto.tmp || true)
+  VVN=$(grep -Pc '\b[Vv]arvo'"lk"'\w*' .slo-cisto.tmp || true)
   if [ "$VVN" -gt 0 ] 2>/dev/null; then
     fw "varvo""lka ×$VVN — končnica napačna ( pravilno: varovalka ) — $IME"
   fi
 
   # 3c — pridevnik zapečena oblika pridevnika ×0 ( ⟡ SODBA VERBATIM »zapečena? nikoli ni pravilno? zapečatena!« ⊙ priča [Fran, geslo zapečaten] ;
   #     samostalnik zapečenje ⟨ne⟩ sodjen ⭢ sodba ⟡ ; meta-omembe prič po beli listi pravila 3 )
-  ZPN=$(grep -Pc '\bza'"pečen""(?!j)\w*" .slo-cisto.tmp || true)
+  ZPN=$(grep -Pc '\b[Zz]a'"pečen""(?!j)\w*" .slo-cisto.tmp || true)
   if [ "$ZPN" -gt 0 ] 2>/dev/null; then
     fw "za""pečen ×$ZPN — pridevnik napačen ( pravilno: zapečaten ⊙ ⟡ SODBA ) — $IME"
   fi
