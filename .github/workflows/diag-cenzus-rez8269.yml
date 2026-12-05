@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: diag rane poimensko ( annotations javno ∢ rez σ 8269 )
+      - name: diag rane poimensko ( annotations javno ∢ rez σ 8269 v2 )
         run: |
           set -uo pipefail
           find organi -name '*.md' -not -path '*/.geniza/*' -print0 > /tmp/telesa.null
@@ -23,16 +23,6 @@ jobs:
           RC=$?
           set -e
           cat /tmp/cenzus.txt
-          {
-            echo '## diag-cenzus rez σ 8269 ( izpis cenzusa VERBATIM )'
-            echo '```'
-            cat /tmp/cenzus.txt
-            echo '```'
-          } >> $GITHUB_STEP_SUMMARY
-          while IFS= read -r ln; do
-            f=$(printf '%s' "$ln" | sed -E 's/^.. RANA ([^:]+):([0-9]+) : .*$/\1/')
-            l=$(printf '%s' "$ln" | sed -E 's/^.. RANA ([^:]+):([0-9]+) : .*$/\2/')
-            n=$(printf '%s' "$ln" | sed -E 's/^.. RANA [^:]+:[0-9]+ : (.*)$/\1/')
-            echo "::error file=${f},line=${l}::cenzus rana: ${n}"
-          done < <(grep '^.. RANA' /tmp/cenzus.txt || true)
-          echo "diag zakljjcen RC=${RC}"
+          STEVILO=$(wc -l < /tmp/telesa.null | tr -d ' ')
+          VSEBINA=$(head -c 3000 /tmp/cenzus.txt | tr '\n' ' | ')
+          echo "::error::diag v2 rez σ 8269 : RC=${RC} · teles=${STEVILO} · cenzus.txt=${VSEBINA}"
