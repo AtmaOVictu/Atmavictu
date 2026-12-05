@@ -19,10 +19,12 @@ jobs:
       - name: ⟨V2-SAMOPREIZKUS⟩ — merilec se meri ( sintetični vbod stroj-generiran ⟨chr⟩ , telo repa čisto )
         run: |
           set -uo pipefail
+          set +e
           python3 -c 'open("/tmp/cisto.md","w").write("cista priča ⟨U+601C⟩ žeton\n")'
           python3 -c 'open("/tmp/vbod.md","w").write("rana surov " + chr(0x601C) + "\n")'
           python3 organi/stroj/cenzus/cenzus-tujk.py /tmp/cisto.md > /tmp/o0.txt 2>&1; C0=$?
           python3 organi/stroj/cenzus/cenzus-tujk.py /tmp/vbod.md > /tmp/o2.txt 2>&1; C2=$?
+          set -e
           if [ "$C0" -ne 0 ] || [ "$C2" -ne 2 ]; then
             echo "::error::cenzus laže ( cist=$C0 vbod=$C2 , pričakovano 0/2 ) — preizkus, ki ne pada, je kip ⊢ I-4 ∧ §52"
             cat /tmp/o0.txt /tmp/o2.txt
