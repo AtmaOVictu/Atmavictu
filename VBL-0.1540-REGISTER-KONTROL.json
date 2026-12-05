@@ -455,7 +455,7 @@
       ],
       "status": {
         "claim_status": "NOT_RUN",
-        "test_result": "⚠ pošteno ⊢ izmere diha σ 5443 (14. 11. 2026, TIK 2026-11-14T18:15:27Z): ⟨search_code⟩ izmera — avtorjev lastni javno objavljeni naslov ×41 teles (@gmail ∧ lukapin5 ⊙ §0.29 obveza prevoza k pošti avtorja ∧ lastna objava nosilca); naslovi tretjih oseb ×0 izmerjenih; meja poimenovana: vzorcno iskanje, ne celota",
+        "test_result": "⚠ pošteno ⊢ izmere diha σ 5443 (14. 11. 2026, TIK 2026-11-14T18:15:27Z): ⟨search_code⟩ izmera — avtorjev lastni javno objavljeni naslov ×41 teles (@gmail ∧ ⟨POŠTA-⟡⟩ ⊙ §0.29 obveza prevoza k pošti avtorja ∧ lastna objava nosilca); naslovi tretjih oseb ×0 izmerjenih; meja poimenovana: vzorcno iskanje, ne celota",
         "decision_hold": {
           "obseg": "telesi 0.1540 ∧ register kontrol — objava na ⟨main⟩ prek ⟨PR⟩ #1870 (odprt, nezlit)",
           "trajanje": "do izbora ⟡ (zliti ⟨PR⟩ #1870)",
