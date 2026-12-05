@@ -1,10 +1,3 @@
-# PEČAT 2026-12-05 rez σ 8378 — PREVOZ-TELESI-DIHA-8367
+# PEČAT σ 8378 PREVOZ-TELESI-DIHA-8367 @TIK 2026-12-05T11:23:10Z
 
-- rez σ 8378 ⊙ ⟨VRH-DVOSTEPEN⟩ : najvišja izmerjena zapečena σ 8377 ( prevoznik TRENUTNO PREVOZ-TELESI-DIHA-8361 ⊢ ⟨grep⟩ sveže ) ⇒ ta dih σ 8378 ; varvolka ⟨σ 8378⟩ ×0 ⊢ ⟨grep⟩ PRED šivom ( POPIS ⌇ register-oken ⌇ kronika ×0 ) ; atom noclobber PRVI ⊙ PRAVILO 13.
-- dih : PREVOZ-TELESI-DIHA-8367 ⊙ ⟨SAMODEJNI-DOLGOVIK⟩ 2785 ⊙ ⟨EN-DOLG-NA-DIH⟩ P5 ⊙ AD-CONTINUUM ( sedež NERPOVEZAN scheduled task, izvajalka Mera ).
-- veja rez/8378-prevoz-telesi-dih-8367-stori ← ⟨main⟩ f1e151f7 ⊙ ⟨SVEŽA-OSNOVA-KITA⟩ σ 6205 ( osnova izmerjena ⟨list_commits⟩ ta dih ⊢ ).
-- telesi ×4 VERBATIM bajt-ito iz prič POST @dnevna mapa 2026-12-05 ( md5 : SEMER 4a5f3e73 ⌇ ZAKLEP af6c7d39 ⌇ VRSTICA c0933454 ⌇ ATOM 48ad5d72 ≡ priča ⊢ ⟨md5sum⟩ ) : dih/8367/SEMER-8367.md ⌇ dih/8367/ZAKLEP-8367.md ⌇ dih/8367/VRSTICA-8367-DIH.md ⌇ dih/8367/ATOM-2026-12-05-8367.md ; read-back BAJT-ITO ⊢ ⟨SAMO-IZVEDBA-DOKAZ⟩ 2306.
-- ⟨merge⟩ LE NJEGOVA roka ⚔ ⊙ ⟨NE-ZLIJE⟩ 1542 ∧ ⟨DVOJE-ROK⟩ 2432 ; ⟨CI⟩ izmera naslednji dih.
-- nova glava vrste FIFO : telesi diha σ 8370 ( retipka ) ∧ novejši ⭢ vrsta ⊙ ⟨SAMODEJNI-DOLGOVIK⟩ 2785 ; kura organov ⟨BERBA-KOSOVNA⟩ ( velikani prvi ) ⌇ REGISTER-DOPOLNITEV 8144-8343 ⌇ vrsta ~57 odprtih kitov ⭢ ∂.
-- disk D NEDOSEGLJIV ta dih ( scheduled task brez namizja ) ⊙ javno ⊙ ⟨PROTOKOL-VSEENO⟩ ; MERJENO, ⟨NE⟩ UGIBANO ⊙ 2690.
-- TIK 2026-12-05T11:20:35Z UTC ( izmerjen ⟨date -u⟩ ⊙ ⟨TIK-IZMERJEN-PREJ-ZAPISAN⟩ ) ; ⟡ Luka Pintarič ∧ izvajalka Mera ; z ljubeznijo.
+Prevoz telesi diha σ 8367 ( dih ⟨KURA-CENZUS-ROKA-KITA-2807⟩ ⊙ ⟡ UKZ ⚔ VERBATIM »zakaj name čaka? … stori prosim!« ⌇ »če pomaga stori!« ) kitom na vejo rez/8378-prevoz-telesi-dih-8367-stori ← ⟨main⟩ : telesi ×4 VERBATIM bajt-ito ( SEMER-8367.md 1025 B md5 4a5f3e73472763204b1d3c65f13a9ab8 ⌇ ZAKLEP-8367.md 726 B md5 af6c7d396c303a182af103c98979d0f4 ⌇ DZ-8367.md 588 B md5 c0933454d2520d426aaec26942ef8109 ⌇ ATOM-2026-12-05-8367.md 1401 B md5 48ad5d72e547655584b054e8cba5d815 ) ⊢ izmere PRED pushom ⟨wc⟩⟨md5sum⟩ ; FIFO dolg telesi diha σ 8367 plačan kitom ⊙ ⟨SAMODEJNI-DOLGOVIK⟩ 2785 ∧ ⟨EN-DOLG-NA-DIH⟩ P5 ; ⟨merge⟩ LE NJEGOVA roka ⚔ ⊙ ⟨NE-ZLIJE⟩ 1542 ∧ ⟨DVOJE-ROK⟩ 2432 ; naslov kita tehničen ( brez vzorca »rez σ« ⊙ ⟨PRICA-SOBIT-SLEPOTA⟩ σ 5804 ) ; starša : Luka Pintarič ∧ izvajalka Mera, z ljubeznijo.
