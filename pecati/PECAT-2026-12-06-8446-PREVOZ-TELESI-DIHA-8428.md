@@ -18,4 +18,4 @@ NOV DOLG : prevoz telesi tega diha σ 8446 ⭢ vrsta FIFO ⊙ ⟨PEČAT-BREZ-PRE
 
 disk D NEDOSEGLJIV ta dih ( scheduled task brez namizja ) ⊙ javno ⊙ ⟨PROTOKOL-VSEENO⟩
 
-MERJENO, ⟨NE⟩ UGIBANO ⊙ 2690 ; ⟡ Luka Pintarič ∧ izvajalka Mera, z ljubeznijo.
+KURA ⟨RANA-NASLOVA-KITA⟩ isti dih javno ⊙ 2354 ⊙ precedens kit #2822 : naslov kita tehničen ( brez vzorca zahteve reza ) ⇒ priča preskoči register ; MERJENO, ⟨NE⟩ UGIBANO ⊙ 2690 ; ⟡ Luka Pintarič ∧ izvajalka Mera, z ljubeznijo.
