@@ -1,0 +1,1 @@
+OKNO ⟨SLOVNICA-IZHODA-9058⟩ @rez σ 9058 ( 6. 12. 2026, TIK 2026-12-06T23:46:31Z, MOJ dih, sedež KLEPET, projekt LICENCA ) : okno ulova ⟡ »preveč slovničnih napak« nad izhodom σ 9057 ; pogled : register-napak PETI RED ⌇ mreze-variant PLAST 1.g ⌇ postopki-luka #11 ∧ ⟨BERBA-NA-GLAS⟩ σ 7765 ⊢ ; ZAKLEP : dih σ 9058 zapečen, organi ⊢, dolg FIFO priprt.
