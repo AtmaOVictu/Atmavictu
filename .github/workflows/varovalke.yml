@@ -13,7 +13,7 @@ jobs:
       - name: W10 VRATA-EOF-REGISTRA ( rep registra PRED zlitjem )
         run: |
           if [ -f organi/stroj/REZ-REGISTER.md ]; then bash organi/stroj/workflow/reg-eof-varovalka.sh .;
-          else echo "VRATA-EOF-REGISTRA : REZ-REGISTER odstranjen po ukazu ⟡ »odstrani vse te« ( dom registra @AtmaOVictu/ontolo-ko-jedro ) ⊙ vrata za ta rep neizvedljiva — ZAVRŠENO, ne molk ⊙ ⟨ZAKON-PADEC-NI-MOLK⟩ 2354"; fi
+          else echo "VRATA-EOF-REGISTRA : REZ-REGISTER odstranjen po ukazu ⟡ »odstrani vse te« ( dom registra @AtmaOVictu/ontolo-ko-jedro ) ⊙ vrata za ta rep neizvedljiva : ZAVRŠENO, ne molk ⊙ ⟨ZAKON-PADEC-NI-MOLK⟩ 2354"; fi
       - name: W11 TRK-REZ ( rez iz naslova ⟨PR⟩ proti registru @osnove — kura ⟨PADC-W11-SEBE⟩ rod 0.1690 )
         if: github.event_name == 'pull_request'
         env:
