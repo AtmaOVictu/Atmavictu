@@ -54,8 +54,9 @@ jobs:
             else
               RANE=$((RANE+1))
             fi
-          done < <(git diff --name-only "$MB" HEAD -- 'organi/*.md' ':!**/.geniza/**')
+          done < <(git diff --name-only "$MB" HEAD -- 'organi/*.md' ':!**/.geniza/**' | while IFS= read -r GF; do [ -f "$GF" ] && printf '%s\n' "$GF"; done)
           rm -f .slo-dif.tmp
+          # kura brisanja ⊙ ukaz ⟡ 8. 12. 2026 : izbrisano telo nima novih vrstic za sodbo, sodijo se le obstoječa telesa kita
           # ⟨KANARSKI-DELAVEC⟩: job se sam izmeri, preden poroča — mrtev delavec se izreče pred padcem.
           echo "⟨kanarček: prebrana telesa $TELOSI · padla $RANE⟩"
           if [ "$RANE" -gt 0 ]; then
