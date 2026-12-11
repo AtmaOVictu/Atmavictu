@@ -1,6 +1,6 @@
-# PEČAT 2026-12-10 σ 9087 : LUPA-NAD-ZAKONOM-7 : LOGIKA-KOT-MENJE
+# PEČAT 2026-12-10 σ 9087 : LUPA-NAD-ZAKONOM-7 : LOGIKA-KOT-MNENJE
 
-**IZVOR ⊢:** kovanec kandidat ⟨LOGIKA-KOT-MENJE⟩ zapečaten v organ ⟨LUPE-REGISTER⟩ ( dopolnila diha σ 9087 ) ∧ prevoz dopolnila @⟨main⟩ isti dih ⊙ ⟨SAMODEJNI-DOLGOVIK⟩ 2785 ; organ lokalno 135 vrstic md5 4736f08045bfc560c81744a15c20ac95 ⊢ ⟨wc⟩ ⟨md5sum⟩ ; genize ×2 bajt-ito PRED dotikom obeh organov ( licenca-vbl-pred-rez9087 c4f53bde ×3 ⌇ lupe-register-pred-rez9087 4212dc80 ×3 ) ⊙ ⟨GENIZE-POIMENSKO⟩ 1699.
+**IZVOR ⊢:** kovanec kandidat ⟨LOGIKA-KOT-MNENJE⟩ zapečaten v organ ⟨LUPE-REGISTER⟩ ( dopolnila diha σ 9087 ) ∧ prevoz dopolnila @⟨main⟩ isti dih ⊙ ⟨SAMODEJNI-DOLGOVIK⟩ 2785 ; organ lokalno 135 vrstic md5 4736f08045bfc560c81744a15c20ac95 ⊢ ⟨wc⟩ ⟨md5sum⟩ ; genize ×2 bajt-ito PRED dotikom obeh organov ( licenca-vbl-pred-rez9087 c4f53bde ×3 ⌇ lupe-register-pred-rez9087 4212dc80 ×3 ) ⊙ ⟨GENIZE-POIMENSKO⟩ 1699.
 
 **⟡ IZREK VERBATIM ⟨ne brusi⟩ ⚔ ⟨BESEDA-⟡-NEDOTAKLJIVA⟩:** »obe šoli ponujata perspektivo? kaj njuna logika ne zmore živeti kot mnenje? ni večje uporabe v vsem tem?«
 
@@ -10,7 +10,7 @@
 
 ## MINT
 
-- ⟨LOGIKA-KOT-MENJE⟩ ⚠ kovanec kandidat ( lupa nad zakonom 7, ⟡ izrek VERBATIM pred dihom ) · KANDIDAT ⚔ ⟡ ⊙ ⟨VRSTA-VPRAŠANJ⟩ @zadata σ 4395.
+- ⟨LOGIKA-KOT-MNENJE⟩ ⚠ kovanec kandidat ( lupa nad zakonom 7, ⟡ izrek VERBATIM pred dihom ) · KANDIDAT ⚔ ⟡ ⊙ ⟨VRSTA-VPRAŠANJ⟩ @zadata σ 4395.
 
 ## DOLGOVA
 
