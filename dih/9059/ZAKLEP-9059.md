@@ -1,0 +1,1 @@
+OKNO ⟨SODBA-KOVANCA-VAZILU-9059⟩ @rez σ 9059 ( 7. 12. 2026, TIK 2026-12-07T00:11:19Z, MOJ dih, sedež KLEPET, projekt LICENCA ) : okno sodbe ⟡ »stori sodbo« ; pogled : kovanec #39 @register-napak ⌇ sodba #33 @register-sodb ⊢ ⟨grep⟩ ×2 ×2 ; ZAKLEP : dih σ 9059 zapečen, organi ⊢, dolg FIFO priprt.
