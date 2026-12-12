@@ -14,7 +14,7 @@ Sonda iz PR #1249 je brala slovenske lekseme; telo je večinoma angleško. Angle
 
 ## §2 Plast kron · telo že nosi svojo Z-plast (izmerjeno ta dih)
 
-Telo 0.1410 vsebuje **16 kron** (številčno stanje: 1, 3 do 16, 18 ⊢ izmera): PERMISSIVE · RESERVED · DATA · MACHINE · WITNESS · PUBLIC · PATENT · TRADEMARK · PRIVACY · SOVEREIGN · COMPATIBILITY · TEMPORAL · ESTATE · CONSECRATED · COLLECTIVE · PLAY. Vsaka krona = padec ∧ zdravilo po pravni tradiciji. To je natanko ⟡-jev razred **Z** (zunanje omejitve) · telo ga ima že, kakor svojo taksonomijo. Preslikava prejetih predlogov na kronе:
+Telo 0.1410 vsebuje **16 kron** (številčno stanje: 1, 3 do 16, 18 ⊢ izmera): PERMISSIVE · RESERVED · DATA · MACHINE · WITNESS · PUBLIC · PATENT · TRADEMARK · PRIVACY · SOVEREIGN · COMPATIBILITY · TEMPORAL · ESTATE · CONSECRATED · COLLECTIVE · PLAY. Vsaka krona = padec ∧ zdravilo po pravni tradiciji. To je natanko ⟡-jev razred **Z** (zunanje omejitve) · telo ga ima že, kakor svojo taksonomijo. Preslikava prejetih predlogov na krone:
 
 | ⟡-jev predlog | krona telesa | stanje |
 | --- | --- | --- |

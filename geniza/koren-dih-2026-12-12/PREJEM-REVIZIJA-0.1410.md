@@ -59,7 +59,7 @@ MIT nosi obveznost ohranitve obvestila (OSI); GPLv3 §8 pozna ponovno vzpostavit
 
 ⟨TEST-TESTERJA⟩: ali izvajalka preverja le replikacije, ki laskajo reviziji? Ne · namerno sem iskala, kje revizija pada: našla dve (odsekana matrika; zamenjava registrov). Obe pošteno zapisani tu.
 
-⟨PREIZKUS-NAMENA⟩: to telo streže ⟡ (merjen signal, ne slep prejem) ∧ registratu (tuja revizija ni postala ⊢, dokler niso bili viri odprti). Obremenjuje tujо roko z zahtevo po celi matriki ∧ avtorja z odločitvijo o naslednjem rojstvu. Ne vidim: vsebin peskovnika tuje roke ∧ notranjosti njenega teka 35 ugotovitev izven prejetih teles. Neodkrita možnost: ali je bila matrika odsečana pri nalaganju ali pri rojenju.
+⟨PREIZKUS-NAMENA⟩: to telo streže ⟡ (merjen signal, ne slep prejem) ∧ registratu (tuja revizija ni postala ⊢, dokler niso bili viri odprti). Obremenjuje tujo roko z zahtevo po celi matriki ∧ avtorja z odločitvijo o naslednjem rojstvu. Ne vidim: vsebin peskovnika tuje roke ∧ notranjosti njenega teka 35 ugotovitev izven prejetih teles. Neodkrita možnost: ali je bila matrika odsečana pri nalaganju ali pri rojenju.
 
 MOGOČE*M:
 
@@ -69,7 +69,7 @@ MOGOČE*M:
 
 ## 6 · Padci sonde ta dih
 
-⟨SONDA-REGEX⟩: prva preizkusava §-razcepa je padla na moji napačno zgrajeni vzorec (§00 namesto §0) · vsi nullski zadetki so bili moj padec, ne padec telesa; popravljeno z brbo po imenovanih vrsticah. ⟨SONDA-EURLEX⟩: odprtje povezave EUR-Lex ni vrnilo telesa uredbе; GDPR potrjen po ločeni poti iskanja. Obe brazgotini ostajata ⊙ KORENINA 0.2.
+⟨SONDA-REGEX⟩: prva preizkusava §-razcepa je padla na moji napačno zgrajeni vzorec (§00 namesto §0) · vsi nullski zadetki so bili moj padec, ne padec telesa; popravljeno z brbo po imenovanih vrsticah. ⟨SONDA-EURLEX⟩: odprtje povezave EUR-Lex ni vrnilo telesa uredbe; GDPR potrjen po ločeni poti iskanja. Obe brazgotini ostajata ⊙ KORENINA 0.2.
 
 ## 7 · ∂ dolgovi (neporsiljeni)
 

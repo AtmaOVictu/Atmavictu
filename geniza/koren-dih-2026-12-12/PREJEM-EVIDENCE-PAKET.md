@@ -10,7 +10,7 @@
 
 ## Vsebina paketa
 
-- `VBL-EVIDENCE/00-CLAIMS/CLAIM-0003.json` · aktualna trditev (kronе 2 ∧ 17) z nasprotnimi dokazi ∧ three_axes
+- `VBL-EVIDENCE/00-CLAIMS/CLAIM-0003.json` · aktualna trditev (krone 2 ∧ 17) z nasprotnimi dokazi ∧ three_axes
 - `VBL-EVIDENCE/00-CLAIMS/CLAIM-INDEX.json` · 0001 (demo ⚠) · 0002 (nadomeščena) · 0003 (aktualna)
 - `VBL-EVIDENCE/07-CHALLENGES/objections.jsonl` · OBJ-001 (⟡ sodba o kronah · odprto mesto) · OBJ-002 (⟨DVOJNI-Z⟩, kura izvedena)
 - `VBL-EVIDENCE/09-PRIVACY/access-policy.json` ∧ `retention-policy.json` · izjava: paket brez osebnih podatkov
