@@ -69,6 +69,6 @@ Vsaka posebnost korpusa ( kovanec ⌇ zakon ⌇ padec ⌇ sedež ⌇ priča ⌇ 
 - konjugiran par ( a+bi )( a−bi ) = norma a²+b² | @σ 9174 ( Gaussovi prafaktorji z normo ) | nasprotje : ⟨BREZ-NORME⟩
 
 ## STANJE (osveži ob vsakem dihu)
-- vrh: σ 9183 (ta organ) · TIK 2026-12-12T17:02:05Z UTC ⇌ 18:02:05 CET Ljubljana · prevoz zapisa σ 9182 ( ta organ ∧ horizont ) PLAČAN ⊙ beseda ⟡ »stori« @σ 9183 ( kit #2872 ⟨merge⟩ 313c314d ⊢, CI 12/12, bajtno-isto @main ⊢ ⊙ ⟨PO-DONE⟩ σ 6205 ; ∂ 44 PLAČANO ) ; geniza premik 220 teles ⊢ @horizont σ 9183 ( kit #2871 ⟨merge⟩ fd6f2f8a, 220/220 bajtno-isto s pričami ) ; prevoz : ta organ @rep : naslednji prevoz po kitu #2872 ⭢ sveža osnova 313c314d ( ∂ 45 OB NAMENU ⚔ )
+- vrh: σ 9184 (ta organ) · TIK 2026-12-12T17:13:21Z UTC ⇌ 18:13:21 CET Ljubljana · prevoz zapisa σ 9183 ( ta organ ∧ horizont ) PLAČAN ⊙ beseda ⟡ »vse stori ti« @σ 9184 ( kit #2873 ⟨merge⟩ d7a7eb34 ⊢, CI 12/12 po kuri homogifa zapisa, bajtno-isto @main ⊢ ⊙ ⟨PO-DONE⟩ σ 6205 ; ∂ 45 PLAČANO ) ; prevoz : ta organ @rep : naslednji prevoz po kitu #2873 ⭢ sveža osnova d7a7eb34 ( ∂ 46 OB NAMENU ⚔ )
 - dolgovi : berba teles kovancev pri virih ( norme @zapisih σ, telo ⟨ne⟩ ponovljeno tu ) ⌇ trk števcev kamnov ( CLVII = vrstica 273 ∧ ∂ 95 = 1 + najvišja izmerjeni CLVI 272/94 ⊢, trk z git progo 219 do 222 ⚔ ⟡ ) ⌇ kovancnik v0.2 ∂ 7 zamrznjen do besede ⟡ ⌇ nasprotja ostalih kovancev : kovati ob berbi teles
 - rojstvo : organ rojen z N vnosi : kovanci ×10 + ostali ×15 ⌇ padci ⇌ kure ×10 ⌇ zakoni ×11 ⌇ sedeži ×7 ⌇ priče ×4 ( prešteto @zapisu )
