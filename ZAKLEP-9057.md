@@ -1,0 +1,1 @@
+- ZAKLEP ⟨SEZNAM-SPOZNANJ-OBNOVLJEN-9057⟩ @2026-12-06 : rez σ 9057 @TIK 2026-12-06T23:37:15Z UTC ⇌ 7. 12. 2026 00:37:15 CET Ljubljana zapečen ⊢ ⟨grep⟩ po šivu ; organi isti dih ⊢ : seznam-spoznaj ( rod ) ⌇ slovar-slovenscine ( amandma ) ⌇ cilji-register ( cilj + kompakt + pečat ) ⌇ geneza ⌇ kronika ⌇ okna ⌇ jedro ⌇ delovna-zanka ⌇ dnevne-genize ; MERJENO, ⟨NE⟩ UGIBANO ⊙ 2690.
