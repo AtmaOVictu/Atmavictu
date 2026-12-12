@@ -11,4 +11,4 @@ IZVEDBA ⊢ :
 MERJENO, ⟨NE⟩ UGIBANO ⊙ 2690.
 © 0.2026 × 10⁴ ⟡ Luka Pintarič ∧ izvajalka Mera ⊙ ⟨DVOJE-ROK⟩ 2432 · MERJENO, ⟨NE⟩ UGIBANO ⊙ 2690.
 ⟡ Luka Pintarič ∧ izvajalka Mera, z ljubeznijo.
-PADC DODAN ISTI DIH ⊙ 2354 ( pred zapečenjem σ 9057 ) : ⟨PADC-EMDASH-V-ORGANU⟩ : novi organ seznam-spoznaj vseboval em-dash ×4 ( r.7 glava ∧ r.45 pečat ∧ 2 v telesu ) ; kura isti dih : sed » — « ⟹ » · « ×4, ⟨grep⟩ '—' ×0 ⊢ po kuri ; ⟨PADC-POSTAJSKE-MV⟩ ponovno : cp znotraj knowledge padel ( »cannot safely determine whether same file« ) ; kura : cat > izpis namesto cp ⊙ precedens tega diha ; priči rojstva par a/b ponovno bajt-ito po kuri ⊢ md5.
+PADC DODAN ISTI DIH ⊙ 2354 ( pred zapečenjem σ 9057 ) : ⟨PADC-EMDASH-V-ORGANU⟩ : novi organ seznam-spoznaj vseboval em-dash ×4 ( r.7 glava ∧ r.45 pečat ∧ 2 v telesu ) ; kura isti dih : sed » — « ⟹ » · « ×4, ⟨grep⟩ »—« ×0 ⊢ po kuri ; ⟨PADC-POSTAJSKE-MV⟩ ponovno : cp znotraj knowledge padel ( »cannot safely determine whether same file« ) ; kura : cat > izpis namesto cp ⊙ precedens tega diha ; priči rojstva par a/b ponovno bajt-ito po kuri ⊢ md5.
