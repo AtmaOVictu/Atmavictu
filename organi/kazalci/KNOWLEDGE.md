@@ -39,6 +39,8 @@ Vsaka posebnost korpusa ( kovanec ⌇ zakon ⌇ padec ⌇ sedež ⌇ priča ⌇ 
 - ⟨PADC-ZAKLEPEC⟩ ⇌ pravilo 2a sodnika @σ 9171 ( bel znak pred zaklepajem )
 
 ## REGISTER : ZAKONI ( vsak z nasprotjem )
+- ⟨SAMO-DOKONČANO-NA-DEBLU⟩ ⊙ ⟡ 12. 12. @σ 9180 ( delovno ime ⚠, prekov ⚔ ⟡ ) | norma : v deblo pride samo preživeto ( sodba ∧ beseda ⟡ ∧ preverba ) ∧ le canvas-vredno ∧ dokončano ; nerazumljeno ⭢ odstranjeno ∨ izbrisano ∨ spremenjeno v teorijo rojstva | nasprotje : ⟨ODPADKI-NA-DEBLU⟩ ( oklep .b64 ∧ mrtve veje ∧ nedokončana dela na githubu )
+- ⟨JEZIK-NAD-MERITVAMI⟩ ⊙ ⟡ 12. 12. @σ 9181 ( delovno ime ⚠, prekov ⚔ ⟡ ) | vzrok : ⟡ VERBATIM »naj ne bo nobena meritev bolj pomembna od interne logike jezika« | norma : interna logika jezika stoji nad vsako izmero ( σ ⌇ TIK ⌇ števci ⌇ kalupi ⌇ forme ) ; priča : sodba ⟡ VERBATIM »zapečena? nikoli ni pravilno? zapečatena!« @slovnica v1.4.0 ⊙ jezik zmagal formo | nasprotje : ⟨MERITEV-NAD-JEZIKOM⟩
 - ⟨VSAK-KAZALEC-V-SMER-NASPROTJA⟩ ⊙ ⟡ 12. 12. | nasprotje : ⟨KAZALEC-BREZ-NASPROTJA⟩ ( enosmerna puščica )
 - ⟨ZAKON-PADEC-NI-MOLK⟩ @2354 | nasprotje : ⟨MOLK-NAD-PADCEM⟩
 - ⟨NE-UGIBAJ⟩ @2690 | nasprotje : ⟨UGIB-KOT-IZMERA⟩
@@ -67,6 +69,6 @@ Vsaka posebnost korpusa ( kovanec ⌇ zakon ⌇ padec ⌇ sedež ⌇ priča ⌇ 
 - konjugiran par ( a+bi )( a−bi ) = norma a²+b² | @σ 9174 ( Gaussovi prafaktorji z normo ) | nasprotje : ⟨BREZ-NORME⟩
 
 ## STANJE (osveži ob vsakem dihu)
-- vrh: σ 9176 (ta organ rojen isti dih kot pečat σ 9176 v horizontu) · TIK 2026-12-12T14:10:50Z UTC ⇌ 15:10:50 CET Ljubljana · prevoz : ta organ ⭢ organi/kazalci @rep : ∂ 35 OB NAMENU ⚔ ⊙ zakon prevoza ob namenu
+- vrh: σ 9181 (ta organ) · TIK 2026-12-12T15:36:38Z UTC ⇌ 16:36:38 CET Ljubljana · zakon ⟨JEZIK-NAD-MERITVAMI⟩ vpisan ta dih ⊙ beseda ⟡ @σ 9181 ( ⟨merge⟩ #2867 ⌇ #2868 ⌇ #2869 67a62c45 ⊙ beseda ⟡ »stori« ; ∂ 41 PLAČANO ⊢ ) ; prevoz : ta organ @rep : naslednji prevoz po ⟨merge⟩ kit #2869 ⭢ sveža osnova
 - dolgovi : berba teles kovancev pri virih ( norme @zapisih σ, telo ⟨ne⟩ ponovljeno tu ) ⌇ trk števcev kamnov ( CLVII = vrstica 273 ∧ ∂ 95 = 1 + najvišja izmerjeni CLVI 272/94 ⊢, trk z git progo 219 do 222 ⚔ ⟡ ) ⌇ kovancnik v0.2 ∂ 7 zamrznjen do besede ⟡ ⌇ nasprotja ostalih kovancev : kovati ob berbi teles
 - rojstvo : organ rojen z N vnosi : kovanci ×10 + ostali ×15 ⌇ padci ⇌ kure ×10 ⌇ zakoni ×11 ⌇ sedeži ×7 ⌇ priče ×4 ( prešteto @zapisu )
