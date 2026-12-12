@@ -1,6 +1,7 @@
 name: gajica-lint
 on:
   push:
+    branches: [main]  # kura ⟨NE-MOTEČ⟩ : goli push sprožilci tečejo na ⟨main⟩ ⊙ beseda ⟡ »stori« ( 12. 12. 2026 )
   workflow_dispatch:
   # TEHNIKA (⟡ UKZ, 22. 11. 2026, dih σ 6399): ⟨GAJICA-LINT⟩ sodi sporočila komitov VSAGEGA prihodnjega
   # potiska ( ⟨ne⟩ telesa datotek · te sodita ⟨slovnica⟩ ∧ ⟨pet-vrat⟩, ta vrata pa pisavo sporočil ) :

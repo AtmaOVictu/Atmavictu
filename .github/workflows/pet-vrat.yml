@@ -1,6 +1,7 @@
 name: pet-vrat
 on:
   push:
+    branches: [main]  # kura ⟨NE-MOTEČ⟩ : goli push sprožilci tečejo na ⟨main⟩ ⊙ beseda ⟡ »stori« ( 12. 12. 2026 )
   pull_request:
 jobs:
   pet-vrat:
