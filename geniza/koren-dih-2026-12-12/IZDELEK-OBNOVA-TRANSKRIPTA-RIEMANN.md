@@ -4,7 +4,7 @@ title: "Obnova transkripta : dokaz, ki ga nihče ni prebral"
 type: "text/markdown"
 ---
 
-# Dokaz, ki ga nihče ni prebral — obnova transkripta
+# Dokaz, ki ga nihče ni prebral · obnova transkripta
 
 > **Vir ⊢** : ⟡-jev prepis videa ta klepet ( njegova beseda ⟨BESEDA--NEDOTAKLJIVA⟩ : »to je za naju zelo relevantno!« ) .
 > **Obnova** po njegovem ukazu ⚔ VERBATIM : »odstrani časovne žige, so irrelevantni za obnovo! vsebina je prioriteta« .

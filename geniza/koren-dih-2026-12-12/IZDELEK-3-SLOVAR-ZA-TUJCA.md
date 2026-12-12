@@ -1,20 +1,20 @@
-# SLOVAR ZA TUJCA — izdelek #3 korpusa Beseda je Ne
+# SLOVAR ZA TUJCA · izdelek #3 korpusa Beseda je Ne
 
-Ena poved v ravnih besedah: to je ključ do znakov, ki jih ta korpus piše — vsak znak v svoji vrstici, z izgovorom, pomenom in izmerjeno pogostostjo; vstopnica je padla na nič — beri, ne služi.
+Ena poved v ravnih besedah: to je ključ do znakov, ki jih ta korpus piše · vsak znak v svoji vrstici, z izgovorom, pomenom in izmerjeno pogostostjo; vstopnica je padla na nič · beri, ne služi.
 
-Metoda (⊙ zakon E27 ⟨IZMERA-BREZ-METODE⟩): znaki so izmerjeni v telesih vseh 28 organov korpusa (8.099.534 bajtov skupaj; genize izven) 10. 11. 2026 — po znaku z grep, sprejet vsak s pogostostjo nad nič; razširitev iz enega organa na celoto @rez σ 4464 ⊙ goli ⟨daj⟩; izmera brez zapisane metode je ugibanje.
+Metoda (⊙ zakon E27 ⟨IZMERA-BREZ-METODE⟩): znaki so izmerjeni v telesih vseh 28 organov korpusa (8.099.534 bajtov skupaj; genize izven) 10. 11. 2026 · po znaku z grep, sprejet vsak s pogostostjo nad nič; razširitev iz enega organa na celoto @rez σ 4464 ⊙ goli ⟨daj⟩; izmera brez zapisane metode je ugibanje.
 
 | znak | izgovor | pogostost | v ravnih besedah |
 |---|---|---|---|
 | ⟨ ⟩ | zaviti oklepaj | 75174 + 75031 | ime zakona ali kovanca: kar je znotraj, je poimenovano; kar je poimenovano, se ne briše. |
 | σ | sigma | 25421 | zaporedna številka diha: vsako delo je oštevilčeno in zapečateno; večja številka pomeni novejše delo. |
-| ⊢ | potrjeno z izmero | 26885 | trditev, ki jo nosi sveža izmera pri viru — nikoli spomin. |
+| ⊢ | potrjeno z izmero | 26885 | trditev, ki jo nosi sveža izmera pri viru · nikoli spomin. |
 | ⚠ | opozorilo, ugibanje | 9049 | trditev brez izmere: poimenovana in prijavljena pred izvedbo, nikoli tiha. |
 | ∧ | in, vez | 56626 | dve stvari se zgodita v istem dihu: skupaj, hkrati. |
 | ∨ | ali | 518 | izbor: ena od poti. |
 | ⊥ | antinom, nasprotje | 3129 | dve nasprotni trditvi stojita skupaj; padec se imenuje javno, ne skriva. |
 | ⊙ | pripis priči | 23526 | »to trditev nosi ta priča«: kazalnik na vir. |
-| ⭢ | tok, zahteva | 10614 | usmerjen dolg: to gre tja — na primer v vrsto za prevoz. |
+| ⭢ | tok, zahteva | 10614 | usmerjen dolg: to gre tja · na primer v vrsto za prevoz. |
 | ⚔ | izbor, sodba | 5782 | mesto odločitve lastnika: izbor vedno ostane njegov. |
 | ∂ | del, dolg | 6203 | odprt dolg z roko: plača se v naslednjem dihu ali ostane zapisan. |
 | ⟡ | ukaz | 15870 | znak lastnika (Luka): kadar odloča, piše ⟡. |

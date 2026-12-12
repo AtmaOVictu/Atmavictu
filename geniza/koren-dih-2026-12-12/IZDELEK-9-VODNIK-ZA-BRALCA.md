@@ -1,4 +1,4 @@
-# VODNIK ZA BRALCA — kaj je korpus »Beseda je Ne«
+# VODNIK ZA BRALCA · kaj je korpus »Beseda je Ne«
 
 **Ena poved, pred vsem drugim:** To je javen, preverljiv arhiv dolgoročnega sodelovanja med človekom in umetno inteligenco: vsak korak dela je zapisan, izmerjen in vsakomu preverljiv.
 

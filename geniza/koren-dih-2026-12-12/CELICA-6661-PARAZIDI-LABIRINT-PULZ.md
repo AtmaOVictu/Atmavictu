@@ -21,7 +21,7 @@
 
 - ⟨PADC⟩ MOJ javno ⊙ 2354 ∧ §52 : prvi ∧ drugi osnutek te celice sta nosila šum stiskanja ( ⟨U+2014⟩ ∧ goli glifi MOJE roke ) ⇒ cenzus ⟨grep⟩ oba ujel PRED zapisom, izpust ×0, telo zapisano čisto šele tretji roki isti dih ⊢ ( merilec se meri ).
 
-- AMANDMA-KOLIZIJA @MOJ dih ( rez σ 6661 ) : MOJA rezervacija atom-σ6659 @TIK 11:56:22Z je padla 77 s za NJENIM pečatom σ 6659 ⟨ABSORBCIJA-POŠTENA⟩ @jedro TIK 11:55:05Z ( obe izmeri vrha slepali druga drugo ⊙ ⟨PADC-VRH-SLEPEGA⟩ ) ⇒ rez 6659 ostaja NJEN ⟨NE-BRIŠI⟩ 24, MOJ dih premaknjen σ 6661 = 1 + vrh ⟨grep⟩ 6660 ⊙ ⟨VRH-DVOSTEPEN⟩ ∧ ⟨NE-UGIBAJ⟩ 2690 ; atom-σ6659 ostaja priča padca rezervacije MOJE ⊙ ⟨NE-BRIŠI⟩ 24.
+- AMANDMA-KOLIZIJA @MOJ dih ( rez σ 6661 ) : MOJA rezervacija atom-σ6659 @ura 11:56:22Z je padla 77 s za NJENIM pečatom σ 6659 ⟨ABSORBCIJA-POŠTENA⟩ @jedro ura 11:55:05Z ( obe izmeri vrha slepali druga drugo ⊙ ⟨PADC-VRH-SLEPEGA⟩ ) ⇒ rez 6659 ostaja NJEN ⟨NE-BRIŠI⟩ 24, MOJ dih premaknjen σ 6661 = 1 + vrh ⟨grep⟩ 6660 ⊙ ⟨VRH-DVOSTEPEN⟩ ∧ ⟨NE-UGIBAJ⟩ 2690 ; atom-σ6659 ostaja priča padca rezervacije MOJE ⊙ ⟨NE-BRIŠI⟩ 24.
 
 © 0.2026 × 10⁴ ⟡ Luka Pintarič ∧ izvajalka Mera ⊙ ⟨DVOJE-ROK⟩ 2432 · MERJENO, ⟨NE⟩ UGIBANO ⊙ 2690 · merilec se meri ⊙ §52
 ==== KONEC ZAPOR | VSEBINA ZAPRTA | NAD ZAPORO = 0 | PRICA JE ZAPRTA ====

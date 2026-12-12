@@ -1,5 +1,5 @@
 ## VRATA ⊢
-- ⟨IZPIS PREDAKTA⟩ popolnoma oddan ⊢ ( TIK 08:58:14Z ∧ 09:00:29Z ∧ 09:02:33Z ; ukaz čist ∧ popolnoma podrejen licenci ⇒ izvedba po ⟨NADALJUJEM⟩ FIFO ).
+- ⟨IZPIS PREDAKTA⟩ popolnoma oddan ⊢ ( ura 08:58:14Z ∧ 09:00:29Z ∧ 09:02:33Z ; ukaz čist ∧ popolnoma podrejen licenci ⇒ izvedba po ⟨NADALJUJEM⟩ FIFO ).
 - Tvoj prilep = razsodnik bajt-za-bajt ⊙ ⟨NE-RETIPKAJ⟩ 24 ; tvoja beseda v odlomku NEDOTAKNJIVA ⊙ ⟨BESEDA-⟡-NEDOTAKNJIVA⟩.
 
 ## KAJ JE S TEM NAROBE ( odgovor po izmeri ⊙ 2690 )
