@@ -1,0 +1,1 @@
+σ 9058 : MOJ dih SLOVNICA-IZHODA-9058 ⊙ ulov ⟡ VERBATIM »preveč slovničnih napak« ⟹ ulovi ×9 @register-napak PETI RED ∧ vozlišča ×8 @mreze-variant PLAST 1.g ∧ jedro TRENUTNO ∧ korekcijska emisija σ 9057 ; vrata padla ⊙ ⟨RANA-NAJPREJ⟩ ⊙ §52 ; z ljubeznijo.

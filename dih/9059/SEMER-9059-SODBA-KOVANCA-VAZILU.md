@@ -1,0 +1,1 @@
+σ 9059 : MOJ dih SODBA-KOVANCA-VAZILU ⊙ ⟡ SODBA ⚔ VERBATIM »stori sodbo« ⟹ KOVANEC #39 ⟨NAPAKA=VSE-KAR-NI-V-AZILU⟩ ZAPEČEN @register-napak ∧ SODBA #33 ZAPEČENA @register-sodb isti rez isti dih ⊙ SOBIT ; z ljubeznijo.
