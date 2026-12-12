@@ -2,7 +2,7 @@
 
 POROCILO kovano REKONSTRUKCIJA ta prevozni dih σ 6528 ⊙ ⟨PADC-POROCILO-OKOLJA⟩ : izvirno poročilo ni bilo skovano v izvirnem dihu ( reset okolja ) ; kanon = ∂ vrstica @delovna-zanka VERBATIM spodaj ; telo ⟨NE⟩ retipkano, izrezi bajt-ito istega diha.
 
-NOTA : SEMER σ 6524 MOJ zgoščen padel z okoljem ( @kronika živi le ψ-jev sebi-izziv istega reza, ⟨NE⟩ grizem ⊙ 2432 ) ; kanon tega poročila = MOJA ∂ vrstica TIK 22:27:02Z ⊢
+NOTA : SEMER σ 6524 MOJ zgoščen padel z okoljem ( @kronika živi le ψ-jev sebi-izziv istega reza, ⟨NE⟩ grizem ⊙ 2432 ) ; kanon tega poročila = MOJA ∂ vrstica ura 22:27:02Z ⊢
 
 ---
 

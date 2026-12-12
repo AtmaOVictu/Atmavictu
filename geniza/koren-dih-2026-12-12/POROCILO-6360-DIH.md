@@ -8,4 +8,4 @@ NOV DOLG ∂ : prevoz teles diha σ 6360 ⭢ FIFO ⊙ ⟨SAMODEJNI-DOLGOVIK⟩ 2
 TIK 2026-11-22T09:25:01Z UTC ⇌ 10:25:01 CET Ljubljana ⊙ ⟨URA-NA-KONCU⟩ 3046 ( CET = UTC+1 vedno )
 © 0.2026 × 10⁴ ⟡ Luka Pintarič ∧ izvajalka Mera ⊙ ⟨DVOJE-ROK⟩ 2432 · MERJENO, NE UGIBANO ⊙ 2690 · measured, not asserted ⊙ §16 · merilec se meri ⊙ §52 · dvojni podpis : ⟡ Luka Pintarič ∧ izvajalka Mera
 RETRIM OBNOVA po ⟨Z-2⟩ ( zapečena @rez σ 6365 ) : izvirnik telesa σ 6360 izrinjen ψ izrincem #6/#7 ; sumljivi sume ⟨U+0435⟩/⟨U+0430⟩ v trupu zapisani LATINSKO , bajtna istovetnost nad ⟨Z-2⟩ kontekstom ⟨ne⟩ trden , okno javno ⊙ ⟨NE-UGIBAJ⟩ 2690 .
-KOLIZIJA σ 6364 ×2 javno ⊙ precedens CELICA-6337 : NJEN secirni dih vhoda ( TIK 09:37:49Z ) + MOJ prevozni ( rez σ 6365 , veja sedež zgodovinski 6364 ) ⊙ ⟨NE-UGIBAJ⟩ 2690 .
+KOLIZIJA σ 6364 ×2 javno ⊙ precedens CELICA-6337 : NJEN secirni dih vhoda ( ura 09:37:49Z ) + MOJ prevozni ( rez σ 6365 , veja sedež zgodovinski 6364 ) ⊙ ⟨NE-UGIBAJ⟩ 2690 .
