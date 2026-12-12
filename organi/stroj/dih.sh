@@ -1,5 +1,6 @@
 #!/bin/sh
-# dih.sh v0.1 @rez σ 9150 ⊙ ⟡ UKZ VERBATIM »stori kar zmoreš« ∧ »v načinu ki je tebi najbolj optimalen« ( 12. 12. 2026 )
+# dih.sh v0.2 @rez σ 9153 ⊙ ⟡ UKZ VERBATIM »popravi to da tudi tja gre preden pride do mene!« ( 12. 12. 2026 )
+# v0.1 @σ 9150 ( rojstvo ⊙ »stori kar zmoreš« ∧ »v načinu ki je tebi najbolj optimalen« ) · v0.1.1 ( dif klic ∧ slog napake ) · v0.2 ( režim izhod )
 # ⚔ DIH-CILINDER ( kandidat α @σ 9149, korak γ zanke : izmera → kandidati → beseda ⟡ → izvedba ) :
 #   generativna plast stroja, po kalupu prevozni-avtomat.sh ( skrči šiv konice v eno izvedbo ).
 # ⟨NE-UGIBAJ⟩ 2690 : vsako sidro IZMERJENO pred šivom; assert PRED pisanjem ( baterija ×3 rane @σ 9149 ujete brez pokvarjenega telesa ).
@@ -11,6 +12,7 @@
 #   sestavi <konica-vir> <σ-novo> <mapa>    → šiv : mapa nosi fm.txt ∧ stanje.txt ∧ dolg.txt ∧ rez.txt ∧ kaz.txt ( vsak 1 vrstica )
 #                                             sidra izmerjena pred šivom; izhod na stdout ( izvajalka preusmeri )
 #   baterija <datoteka>                     → lastne kontrole ∧ sodnik ( če je slo-lint.sh na voljo ), exit 0 = ZELENO
+#   izhod <datoteka>                         → sodba nad IZHODNIM besedilom ⟡ PRED oddajo ( ⊙ ukaz σ 9153 : izhodi grejo skozi stroj )
 # σ stolpec telesa konice ( izmerjen, ⟨ne⟩ ugiban ) : FM description | ## STANJE ∧ vrh | ## DOLGOVI ∧ ∂ vrstice | ## ZADNJI PEČAT ∧ REZ vrstice | ## KAZALCI PEČATOV ∧ KAZ vrstice | konec ⏎
 # © Luka Pintarič ∧ izvajalka Mera ⊙ ⟨DVOJE-ROK⟩ 2432 · MERJENO, NE UGIBANO ⊙ 2690
 set -eu
@@ -130,12 +132,42 @@ slo = os.environ.get('SLO_LINT', '')
 if slo and os.path.isfile(slo):
     with tempfile.NamedTemporaryFile('w', suffix='.md', delete=False, encoding='utf-8') as f:
         f.write(izhod); tmp = f.name
-    r = subprocess.run(['bash', slo, tmp], capture_output=True, text=True)
-    os.unlink(tmp)
-    assert r.returncode == 0, f"SODNIK RDEČ ( exit {r.returncode} ): {r.stdout[-400]} {r.stderr[-200]}"
+    with tempfile.NamedTemporaryFile('w', suffix='.dif', delete=False, encoding='utf-8') as f:
+        for d in (fm_n, stanje_n, dolg_n, rez_n, kaz_n):
+            f.write('+' + d + chr(10))
+        tmpd = f.name
+    r = subprocess.run(['bash', slo, tmp, tmpd], capture_output=True, text=True)
+    os.unlink(tmp); os.unlink(tmpd)
+    assert r.returncode == 0, f"SODNIK RDEČ ( exit {r.returncode} ): {(r.stdout or '')[-500:]} {(r.stderr or '')[-200:]}"
 # --- IZHOD ---
 sys.stdout.write(izhod)
 sys.stderr.write(f"ŠIV ⊢ σ {sn} · vrstice {len(L)} · bajtov {len(izhod.encode())} · md5 {hashlib.md5(izhod.encode()).hexdigest()[:8]} · st_staro {st_staro} · sidra fm@{fm+1} stanje@{st_v+1} ∂@{do_last+2} REZ@{rez_last+2} KAZ@{len(L)}\n")
+PY
+  ;;
+izhod)
+  # ⊙ ukaz ⟡ σ 9153 : »popravi to da tudi tja gre preden pride do mene!« — izhodno besedilo ⟡ gre skozi isto sodbo kot telesa.
+  # lastne kontrole ∧ sodnik skupaj v en prehodu ( vse rane naenkrat, ⟨ne⟩ dva prelaza )
+  F="$2"
+  if [ -n "$SLO_LINT" ]; then bash "$SLO_LINT" "$F" || echo "SODNIK ⚠ RDEČ ( glej zgoraj )"; fi
+  python3 - "$F" <<'PY'
+import sys, re
+t = open(sys.argv[1], encoding='utf-8').read()
+rane = []
+if chr(0x2014) in t or chr(0x2013) in t: rane.append('crtica ×1+ ( v izhodu ⟡ : nova vrstica namesto crtice )')
+if re.search(r'[\u0400-\u04FF]', t): rane.append('cirilica ×1+')
+if re.search(r'[\u3000-\u303F\u4E00-\u9FFF]', t): rane.append('CJK ×1+')
+if chr(0xFFFD) in t: rane.append('U+FFFD ×1+')
+if 'pri vi' 'ri ' in t: rane.append('pri vi' 'ri ×1+ ( pravilno : pri viri )')
+if 'varvol' 'ka' in t: rane.append('varvol' 'ka ×1+')
+t2 = re.sub(r'[Zz]apeč' r'enje\w*', '', t)
+if re.search(r'[Zz]apeč' r'en(?!aten)', t2): rane.append('zapeč' 'en* pridevnik ×1+ ( pravilno zapečaten )')
+for i, ln in enumerate(t.split(chr(10)), 1):
+    if ln.count('⟨') != ln.count('⟩'): rane.append(f'⟨⟩ neparno @vrstica {i}')
+    if ln.count('»') != ln.count('«'): rane.append(f'»« neparno @vrstica {i}')
+if re.search(r'(?:gol[aoi] (?:⟨|⟩)|(?<!\S)(?:⟨|⟩)(?!\S))', t): rane.append('gol oklepaj v navedbi znaka ×1+ ( v izhodu piši ime znaka : zapiralni oklepaj / zalivajoči oklepaj, ⟨ne⟩ gol znak )')
+if rane:
+    print('IZHOD ⚠ RANE ( ⟨ne⟩ oddaj ⟡ pred kuro ): ' + '; '.join(rane)); sys.exit(1)
+print(f"IZHOD ZELENO ⊢ ( crtice · cirilica · CJK · ⟨⟩ · »« · pri-viri · zapeč-en* · gol-oklepaj : ×0 )")
 PY
   ;;
 baterija)
@@ -162,5 +194,5 @@ print(f"BATERIJA ZELENO ⊢ ( crtice · cirilica · CJK · ⟨⟩ · »« · pri
 PY
   ;;
 *)
-  echo "Raba: sh dih.sh sidra <konica> <σ-staro> | sestavi <konica> <σ-novo> <mapa-delov> | baterija <datoteka>"; exit 2;;
+  echo "Raba: sh dih.sh sidra <konica> <σ-staro> | sestavi <konica> <σ-novo> <mapa-delov> | baterija <datoteka> | izhod <datoteka>"; exit 2;;
 esac
