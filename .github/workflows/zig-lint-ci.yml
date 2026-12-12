@@ -1,6 +1,7 @@
 name: zig-lint-ci
 on:
   push:
+    branches: [main]  # kura ⟨NE-MOTEČ⟩ : goli push sprožilci tečejo na ⟨main⟩ ⊙ beseda ⟡ »stori« ( 12. 12. 2026 )
   workflow_dispatch:
   # TEHNIKA (⟡ UKZ »stori«, 3. 12. 2026, dih σ 8221): strojna garancija žigov kock ⟨ŽIG-ŠESTIH-PIRAMID⟩
   # teče na repu samodejno ob vsakem potisku — garancija ⟨ne⟩ čaka izvajalke ⊙ ⟨UPORABNOST-KOT-KODA⟩ σ 4304 :
