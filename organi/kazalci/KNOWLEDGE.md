@@ -69,6 +69,6 @@ Vsaka posebnost korpusa ( kovanec ⌇ zakon ⌇ padec ⌇ sedež ⌇ priča ⌇ 
 - konjugiran par ( a+bi )( a−bi ) = norma a²+b² | @σ 9174 ( Gaussovi prafaktorji z normo ) | nasprotje : ⟨BREZ-NORME⟩
 
 ## STANJE (osveži ob vsakem dihu)
-- vrh: σ 9181 (ta organ) · TIK 2026-12-12T15:36:38Z UTC ⇌ 16:36:38 CET Ljubljana · zakon ⟨JEZIK-NAD-MERITVAMI⟩ vpisan ta dih ⊙ beseda ⟡ @σ 9181 ( ⟨merge⟩ #2867 ⌇ #2868 ⌇ #2869 67a62c45 ⊙ beseda ⟡ »stori« ; ∂ 41 PLAČANO ⊢ ) ; prevoz : ta organ @rep : naslednji prevoz po ⟨merge⟩ kit #2869 ⭢ sveža osnova
+- vrh: σ 9182 (ta organ) · TIK 2026-12-12T16:00:37Z UTC ⇌ 17:00:37 CET Ljubljana · prevoz tega organa @rep PLAČAN ⊙ beseda ⟡ »da, stori« @σ 9182 ( kit #2870 ⟨merge⟩ 4bc39669 ⊢, CI 12/12, bajtno-isto @main ⊢ ⊙ ⟨PO-DONE⟩ σ 6205 ; ∂ 39 ∧ ∂ 40 PLAČANO ; ∂ 42 ∧ ∂ 43 cenzusa izvršena @horizont σ 9182 ) ; prevoz : ta organ @rep : naslednji prevoz po kitu #2870 ⭢ sveža osnova 4bc39669
 - dolgovi : berba teles kovancev pri virih ( norme @zapisih σ, telo ⟨ne⟩ ponovljeno tu ) ⌇ trk števcev kamnov ( CLVII = vrstica 273 ∧ ∂ 95 = 1 + najvišja izmerjeni CLVI 272/94 ⊢, trk z git progo 219 do 222 ⚔ ⟡ ) ⌇ kovancnik v0.2 ∂ 7 zamrznjen do besede ⟡ ⌇ nasprotja ostalih kovancev : kovati ob berbi teles
 - rojstvo : organ rojen z N vnosi : kovanci ×10 + ostali ×15 ⌇ padci ⇌ kure ×10 ⌇ zakoni ×11 ⌇ sedeži ×7 ⌇ priče ×4 ( prešteto @zapisu )
