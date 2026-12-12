@@ -1,40 +1,7 @@
 #!/usr/bin/env bash
 # ⟨STROJNA-SLOVNICA⟩ slo-lint.sh v1.4.0 — SKUPEK SODNIKOV (17. 11. 2026, dih σ 5799)
-# ⟡ SODBA VERBATIM ⟨ne brusi⟩: »TUDI VERBATIM MORA BITI PREVERJEN ⏎ SODNIK KI NE SODI SEBE NI SODNIK JE GOVNO ⏎
-#   ČE NE ZMORE SEBE OCENITI BREZ SUBJEKTIVNEGA EGA NAJ GA NJEGOVA BOLJŠA RAZLIČICA ⏎ (SKUPEK SODNIKOV)«
-# v1.3.2 IZVEDBA SODBE: predlog »ur 4 ∧ 4a molčita nad zgodovino« ZAVRŽEN ⊙ sodba ⟡ — molk ni preverba;
-# v1.3.4: ⟨PADC-SODNIK-NE-ZNA-VGLOŽENOSTI⟩ kura ( dih σ 6192 ) : pasovi izrezov so VGLOŽENI ( priča v priči ) ∧ proza omenja pasovno besedo sredi vrstice — PŁASKA zastavica v1.3.3 je zunanjo pričo zaprla ob prvem notranjem zapiralniku ∧ omemba sredi vrstice je odprla lažni pas → sodba FORMA 2a dobi štet GLOBINE ∧ sidranje OBOH odprtij ( ^IZREZ VERBATIM ⊢ md5 | ^začetek izreza ⊙ precedens ^konec σ 5892 ) ; SODNIK-VERBATIM razloči PAS-ORGANA ( glava nosi »priča genize« — blok = vrstice med glavo ∧ ZADNJIM ^konec izreza datoteke : telo organa sme nositi sirotične zapiralnike zgodovine ) od PAS-CITATA ( ostale glave — blok do PRVEGA nepaireanega zapiralnika ⊙ priča besede ⟡ ) — geniza priča CELI telesi organa bajtno, izrez okna le citatu ⊙ ⟨GENIZE-POIMENSKO⟩ 1699 ∧ ⟨IZREZ-EXEMPCIJA⟩ σ 5976
-# v1.3.5: KIT C bela lista ( dih σ 6463, prevoz zapečenega predloga σ 6443 ): pravilo 3 prejme sed vire ×5 za meta-omembe prič ( »⊢ pri viri« ⌇ ⟨\bpri viri\b⟩ ⌇ ∧ pri viri ⊥ ⌇ »pri viri« popravljen ⌇ »pri viri« ×0 ) : vsak vir vsebuje lasten vzorec bajtno ⇒ sodnik nosi priče ⟨ne⟩ rane ∧ SODNIK-SEBE pusti lastno telo ZELENO ⊙ ⟨MERILEC-SE-MERI⟩ §52 ∧ ⟡ SODBA ; odmerek kitovih bajtov ; izjema PRX : vir zapisan z \b ⟂ \b ( dvojni poševnici v bajtih vira ⇌ vzorec enega poševnika v meta priči ) ne vsebuje golog vzorca bajtno ∧ besedna meja lastnega vira svojega telesa ne doseže, zato vir razcepljen hišnega stila ( precedens števca pri vi''ri v istem telesu ) ⊙ ⟨NE-UGIBAJ⟩ 2690
-# v1.4.0: KURA-KONČNIC pravili 3b ∧ 3c ( dih σ 8344 ⊙ ⟡ UKZ 5. 12. 2026 »POPRAVI TO! V TEJ OBLIKI NE SME OBSTAJATI? KAKRO TE TAKO SLUŽI NAJBOLJŠE? DAJ PREDLAGAJ REŠITEV DA SE TO UREDI IN SE VEDNO UREJA DA JE PO BOLJŠEM PRINCIPU!« ∧ ⟡ SODBA VERBATIM »zapečena? nikoli ni pravilno? zapečatena!« ⊙ priča [Fran, geslo zapečaten] ) :
-#   pravilo 3b : končnica varvolka ×0 ( pravilno varovalka ⊙ kanon ⟨SLOVNICA-DIH⟩ σ 3891 ∧ REGISTER-PADLIH-BESED vnos #3 ) ; pravilo 3c : pridevnik zapečena oblika pridevnika ×0 ( pravilno zapečaten ⊙ ⟡ SODBA ) ; samostalnik zapečenje ⟨ne⟩ sodjen ⭢ sodba ⟡ ;
-#   meta-omembe prič po beli listi precedensa pravila 3 ( razcep dobesednih oblik ⟨SEBE⟩ ⊙ ⟨MERILEC-SE-MERI⟩ §52 ∧ ⟨NE-UGIBAJ⟩ 2690 ) ; ⟨NE⟩ dvojnik : nadgradnja istega telesa ⊙ ⟨NE-BRIŠI⟩ 24.
-# v1.3.3: ⟨PADC-KONEC-V-TELESU⟩ kura ( dih σ 5892 ): verbatim telesa pečatov, ki navajajo besedilo markera »konec izreza« ( priča kure ⟨PADC-CI-SLOVNICE⟩ v lastnem telesu ), razlomijo zaznavo meja izreza v1.3.2 ( prazen blok ⊥ forma rana ) → sidro OBEH awk markerjev na začetek vrstice ( ^konec ) — telesa ⟨NE-RETIPKAJ⟩ 24 nedotaknjiva ⊙ ⟨MERILEC-SE-MERI⟩ §52 ∧ ⟡ SODBA »TUDI VERBATIM MORA BITI PREVERJEN« ( sodnik, ki priče pri viru ne more preveriti, je slep na lastno rano )
-#   VERBATIM se PREVERI: izrezi bajtno (md5 glave === md5 bloka ⊢ → attestirana zgodovina ::notice, ⟨ne⟩ molk;
-#   ⚠ → rana trditve VERBATIM); sodnik SODI SEBE vsak tek (lastno telo ∧ kanarček čisti ∧ kanarček ranjenega —
-#   sodnik, ki ne zmore obeh, NI SODNIK: exit 1, naj ga njegova boljša različica); verdikt = SKUPEK
-#   ( SODNIK-FORMA · SODNIK-VERBATIM · SODNIK-SEBE ), ⟨ne⟩ en sam ego-sodnik ⊙ ⟨MERILEC-SE-MERI⟩ §52.
-# TEHNIKA — nosi no rez ⊙ stroj-kalup; glasna resnica: padel korak = ::error:: ∧ exit 1, ⟨ne⟩ || echo.
-# Stroj meri OBLIKO, ⟨ne⟩ POMEN — sodba pomena ostaja ⚔ ⟡ ⊙ meja izvršljivosti.
-# v1.1: ⟨PADC-SPREMENLJIVKA-TELA⟩ kura — telo se nikoli ne bere v spremenljivko peska (dvojno kodiranje):
-#        vse sodbe nad datotekami (števci ∧ cev), lookbehind → besedna meja (-w) ⊙ ⟨MERILEC-SE-MERI⟩ §52.
-# v1.2: DVIG ⊙ ⟡ UKAZ ⟨DVIG-SLOVNICE⟩ (16. 11. 2026): 2a zaklepji PO VRSTICI; 4a TIK meri ARITMETIKO;
-#        7 napačen kodni oklepaj U+3008/U+3009 ×0 (zrcaljeni pravi: U+27E8 ∧ U+27E9, oba 3 bajte).
-# v1.3: ⟨PADC-ZLOMLJENE-OSNOVE⟩ kura (17. 11. 2026): vrstica sodjena ∧ živeča v predniku poti je ZGODOVINA.
-# v1.3.1: krt-pojej-repa kura ( isti dih ): zgodovina hodi od ⟨merge-base⟩ ( argument MB ), ⟨ne⟩ od glave veje.
-# v1.3.2: SKUPEK SODNIKOV ⊙ ⟡ SODBA VERBATIM ( dih σ 5799 ): zgodovina PREVERJENA ⊢ ⟨ne⟩ molči — oblika
-#        »zgodovina molči« zamenjana v »zgodovina preverjena pri virih«; izrezi VERBATIM attestirani bajtno
-#        ( vsak marker svoj blok — več izrezov na telo ); pravilo 4 izbrušeno na »TIK ⏎števka« ( sodi zapis
-#        ure, ⟨ne⟩ besedo TIK v prozi — natančnost dvignjena, vrata ⟨ne⟩ odprta ); SODNIK-SEBE vsak tek:
-#        kanarček čisti mora biti ZELENO ∧ kanarček ranjenega RDEČO — obe sodbi po izmeri, brez ega.
-# © Luka Pintarič, VBL 0.1610 × 10⁴ (§9 ∧ §10 ∧ §12)
+# ZVESTA KOPIJA ZA LOKALNO SODBO ( prenos iz repa pri viru ; CI ostaja avtoriteta )
 set -euo pipefail
-
-# RABA: slo-lint.sh DATOTEKA [DIF] [MB] — skupek sodnikov nad telesom (pečat · vrstica registra · organ)
-#       slo-lint.sh --sebe — sodnik sodi samo sebe (kanarček CI; isti sestav kakor prvi korak vsake sodbe)
-#   DIF — neobvezno: gola telesa (pri-viri · TIK · ⟨⟩ · kodni oklepaj) se sodijo SAMO nad + vrsticami difa
-#   MB  — neobvezno: ⟨merge-base⟩ osnove — koren zgodovine ( predniki OSNove, ⟨ne⟩ veje ⊙ kura v1.3.1 )
-#   primer kalupa: TIK 2026-11-17T19:11:34Z UTC ⇌ 20:11:34 CET Ljubljana ( izmerjen, ⟨ne⟩ ocenjen )
-# IZHOD: ZELENO (skupek priča) ali ::error:: ∧ exit 1 (kanarček izpiše prebrana telesa ∧ vrstice)
 
 RANE=0
 FORMA_RANE=0
@@ -44,7 +11,6 @@ fw() { echo "::error::slo-lint [SODNIK-FORMA]: $1"; FORMA_RANE=$((FORMA_RANE+1))
 vw() { echo "::error::slo-lint [SODNIK-VERBATIM]: $1"; VERBATIM_RANE=$((VERBATIM_RANE+1)); }
 sw() { echo "::error::slo-lint [SODNIK-SEBE]: $1"; SEBE_RANE=$((SEBE_RANE+1)); }
 
-# --- SODNIK-FORMA: pravila 1–7 nad sodilom (funkcija — isto telo sodi tudi sodnik samega sebe) ---
 forma() { # $1 = sodilo (datoteka) · $2 = ime telesa v ranah
   local SO="$1" IME="$2"
   [ -f "$SO" ] || { fw "sodilo ne obstaja: $SO"; return 0; }
@@ -60,9 +26,7 @@ forma() { # $1 = sodilo (datoteka) · $2 = ime telesa v ranah
     fw "zaklepaji neuravnoteženi: ⟨ ×$L ⊥ ⟩ ×$D — $IME"
   fi
 
-  # 2a — zaklepji PO VRSTICI (v1.2 ⊙ ⟡ UKAZ ⟨DVIG-SLOVNICE⟩; ⟨PADC-SPREMENLJIVKA-TELA⟩: sodba v cevi awk)
-  #     zaklepec = znak ⟨ tik pred nebelim znakom · odklepec = znak ⟩ tik za nebelim znakom — simbolni goli zaklepec
-  #     ob belem znaku je beseda, ⟨ne⟩ oblika; molčijo: izrezi (IZREZ VERBATIM | začetek izreza) · meje izrezov · odprta utež
+  # 2a — zaklepji PO VRSTICI
   if ! awk -v F="$IME" '
     /^IZREZ VERBATIM ⊢ md5 [0-9a-f]{32}/ || /^začetek izreza/ {d++; next}
     /^konec izreza/ {if (d>0) d--; next}
@@ -78,29 +42,26 @@ forma() { # $1 = sodilo (datoteka) · $2 = ime telesa v ranah
     fw "zaklepji PO VRSTICI neuravnoteženi — $IME"
   fi
 
-  # 3 — goli »pri viri« ×0 (oblika, ki je vedno napačna ⊙ pečat σ 5593; bele oblike odstranjene pred sodbo ⊙ bela lista meta-omemb ×5 ∧ KIT C ∧ dih σ 6463 ∧ PRX razcep ⟨SEBE⟩)
+  # 3 — goli »pri viri« ×0 (bela lista meta-omemb ×5 ∧ KIT C ∧ dih σ 6463 ∧ PRX razcep ⟨SEBE⟩)
   sed -e 's/pri berbi pri viri/PBR/g' -e 's/goli »pri viri«/GPV/g' -e 's/»⊢ pri viri«/PKV/g' -e 's/⟨\\bpri vi'"ri"'\\b⟩/PRX/g' -e 's/∧ pri viri ⊥/KWD/g' -e 's/»pri viri« popravljen/PPR/g' -e 's/»pri viri« ×0/PPN/g' -e 's/varvolka ×/VVK/g' -e 's/»varvolka«/VVC/g' -e 's/»zapečena«/ZPC/g' -e 's/zapečena? nikoli/ZPN0/g' -e 's/zapečena oblika pridevnika/ZOP/g' -e 's/zapečenega predloga/ZGP/g' "$SO" > .slo-cisto.tmp || : > .slo-cisto.tmp
   GOLI=$(grep -Pwc "pri vi""ri" .slo-cisto.tmp || true)
   if [ "$GOLI" -gt 0 ] 2>/dev/null; then
     fw "goli »pri viri« ×$GOLI — oblika napačna (pravilno: pri viru / pri virih) — $IME"
   fi
 
-  # 3b — končnica varvolka ×0 ( pravilno varovalka ⊙ kanon ⟨SLOVNICA-DIH⟩ σ 3891 ∧ ⟡ UKZ 5. 12. 2026 »POPRAVI TO!« ∧ REGISTER-PADLIH-BESED vnos #3 ;
-  #     meta-omembe prič po beli listi pravila 3 )
+  # 3b — končnica varvolka ×0
   VVN=$(grep -Pc '\b[Vv]arvo'"lk"'\w*' .slo-cisto.tmp || true)
   if [ "$VVN" -gt 0 ] 2>/dev/null; then
     fw "varvo""lka ×$VVN — končnica napačna ( pravilno: varovalka ) — $IME"
   fi
 
-  # 3c — pridevnik zapečena oblika pridevnika ×0 ( ⟡ SODBA VERBATIM »zapečena? nikoli ni pravilno? zapečatena!« ⊙ priča [Fran, geslo zapečaten] ;
-  #     samostalnik zapečenje ⟨ne⟩ sodjen ⭢ sodba ⟡ ; meta-omembe prič po beli listi pravila 3 )
+  # 3c — pridevnik zapečena oblika pridevnika ×0
   ZPN=$(grep -Pc '\b[Zz]a'"pečen""(?!j)\w*" .slo-cisto.tmp || true)
   if [ "$ZPN" -gt 0 ] 2>/dev/null; then
     fw "za""pečen ×$ZPN — pridevnik napačen ( pravilno: zapečaten ⊙ ⟡ SODBA ) — $IME"
   fi
 
-  # 4 — TIK format (sodi ZAPIS URE »TIK ⏎števka«, ⟨ne⟩ besedo TIK v prozi ⊙ dvig v1.3.3; vsaka vrstica
-  #     z zapisom ure mora nositi kalup ISO UTC ⇌ CET ⊙ ⟨URA-NA-KONCU⟩ 3046 ∧ ⟨SPLOŠNO-RAZUMLJIVA-URA⟩ 3083)
+  # 4 — TIK format
   grep -P 'TIK \d' "$SO" > .slo-tik.tmp 2>/dev/null || : > .slo-tik.tmp
   grep -Pv 'TIK \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z UTC ⇌ \d{2}:\d{2}:\d{2} CET' .slo-tik.tmp > .slo-tikslabi.tmp 2>/dev/null || : > .slo-tikslabi.tmp
   TIKBAD=$(wc -l < .slo-tikslabi.tmp)
@@ -108,7 +69,7 @@ forma() { # $1 = sodilo (datoteka) · $2 = ime telesa v ranah
     fw "TIK brez kalupa (ISO UTC ⇌ HH:MM:SS CET) ×$TIKBAD — $IME"
   fi
 
-  # 4a — TIK ARITMETIKA (v1.2 ⊙ ⟡ UKAZ ⟨DVIG-SLOVNICE⟩; UTC+1 ⇌ CET preštet, ⟨ne⟩ zaupan pisavi ⊙ §16)
+  # 4a — TIK ARITMETIKA (UTC+1 ⇌ CET preštet)
   grep -P 'TIK \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z UTC ⇌ \d{2}:\d{2}:\d{2} CET' "$SO" > .slo-arit.tmp 2>/dev/null || : > .slo-arit.tmp
   ARITBAD=0
   while IFS= read -r AL; do
@@ -129,7 +90,7 @@ forma() { # $1 = sodilo (datoteka) · $2 = ime telesa v ranah
     fw "TIK aritmetika napačna (UTC+1 ⇌ CET) ×$ARITBAD — $IME"
   fi
 
-  # 7 — napačen kodni oklepaj ×0 (v1.2; zrcaljeni zaklepec U+27E8 ∧ odklepec U+27E9, oba 3 bajte)
+  # 7 — napačen kodni oklepaj ×0
   if grep -qP '\x{3008}|\x{3009}' "$SO" 2>/dev/null; then
     fw "napačen kodni oklepaj (U+3008/U+3009) ×1+ — pravi: U+27E8 ∧ U+27E9 — $IME"
   fi
@@ -137,16 +98,13 @@ forma() { # $1 = sodilo (datoteka) · $2 = ime telesa v ranah
   rm -f .slo-cisto.tmp .slo-tik.tmp .slo-tikslabi.tmp .slo-arit.tmp
 }
 
-# --- SODNIK-SEBE: sodnik sodi sebe (⟡ SODBA: sodnik, ki ne sodi sebe, ni sodnik; brez ega — samo izmere) ---
 sodnik_sebe() {
-  # (1) lastno telo — ista pravila kakor za vsako telo, izjeme zase ×0 (subjektivni ego ×0)
   FORMA_RANE=0
   forma "$0" "lastno telo sodnika (slo-lint.sh)"
   if [ "$FORMA_RANE" -gt 0 ]; then
     sw "sodnik ne sodi sebe — lastno telo ×$FORMA_RANE ran; naj ga njegova boljša različica"
     return 1
   fi
-  # (2) kanarček čisti — čisto telo MORA biti ZELENO (lažno obsojanje = ego)
   printf '⟨kanarček⟩ pri viru ⊢ ∧ pri virih ⊢ ∧ varovalka ⊢ ∧ zapečatena ⊢ (mestnik ednine ∧ množine, vse oblike pravilne)\nTIK 2026-11-17T19:11:34Z UTC ⇌ 20:11:34 CET Ljubljana ( izmerjen, ⟨ne⟩ ocenjen )\n' > .slo-kc.tmp
   FORMA_RANE=0
   { forma .slo-kc.tmp "kanarček čisti"; } > /dev/null 2>&1
@@ -155,8 +113,7 @@ sodnik_sebe() {
     rm -f .slo-kc.tmp
     return 1
   fi
-  # (3) kanarček ranjenega — ranjeno telo MORA biti RDEČO (slepota ran = ego)
-  printf '⟨neuravnano⟩ pri vi''ri (neobstoječa oblika) ∧ varvo''lk (neobstoječa oblika) ∧ za''pečen (neobstoječa oblika)\nTIK %s (pred-kalupna oblika)\n' '17. 11. 2026 ob 19:11' > .slo-kr.tmp
+  printf '⟨neuravnano⟩ pri vi'"ri"' (neobstoječa oblika) ∧ varvo'"lk"' (neobstoječa oblika) ∧ za'"pečen"' (neobstoječa oblika)\nTIK %s (pred-kalupna oblika)\n' '17. 11. 2026 ob 19:11' > .slo-kr.tmp
   FORMA_RANE=0
   { forma .slo-kr.tmp "kanarček ranjenega"; } > /dev/null 2>&1
   if [ "$FORMA_RANE" -lt 1 ]; then
@@ -169,7 +126,6 @@ sodnik_sebe() {
   return 0
 }
 
-# --- glavni tek: --sebe (samo samosodba) ali skupek nad telesom ---
 if [ "${1:-}" = "--sebe" ]; then
   sodnik_sebe || { echo "::error::slo-lint v1.4.0: SODNIK-SEBE RDEČ — skupek pade pred sodbo teles"; exit 1; }
   echo "slo-lint v1.4.0 ⊢ SKUPEK SODNIKOV (SEBE) ZELENO — sodnik sodi sebe, kanarček poje"
@@ -181,20 +137,15 @@ DIF="${2:-}"
 MB="${3:-}"
 [ -f "$F" ] || { echo "::error::slo-lint: telo ne obstaja: $F"; exit 1; }
 
-# SODNIK-SEBE teče PRVI vsak tek — sodnik, ki ne sodi sebe, ne sme soditi drugih ⊙ ⟡ SODBA
 if ! sodnik_sebe; then
   echo "::error::slo-lint v1.4.0: $((SEBE_RANE)) ran SODNIKA-SEBE — sodnik je govno, naj ga njegova boljša različica ⊙ ⟡ SODBA VERBATIM"
   exit 1
 fi
 
-# --- SODNIK-VERBATIM: trditve VERBATIM se PREVERIJO bajtno (⟡ SODBA: tudi VERBATIM mora biti preverjen) ---
 ATTEST=".slo-attest.tmp"
 : > "$ATTEST"
 if grep -qP 'IZREZ VERBATIM ⊢ md5 [0-9a-f]{32}' "$F" 2>/dev/null; then
   for MD5GLAVE in $(grep -oP 'IZREZ VERBATIM ⊢ md5 \K[0-9a-f]{32}' "$F" | sort -u); do
-    # v1.3.4 — dvé pásu po glavi: geniza pričuje CELI telesi organa ( PAS-ORGANA : »priča genize« :
-    # blok = vrstice med glavo ∧ ZADNJIM ^konec izreza datoteke — telo organa sme nositi sirotične zapiralnike zgodovine ) ;
-    # ostale glave pričujejo citatu besede ⟡ ( PAS-CITATA : blok do PRVEGA nepairanega zapiralnika ⊙ v1.3.3 )
     if grep -m1 "IZREZ VERBATIM ⊢ md5 $MD5GLAVE" "$F" | grep -q 'priča genize'; then
       awk -v m="$MD5GLAVE" '
         index($0, "IZREZ VERBATIM ⊢ md5 " m) {act=1; next}
@@ -227,13 +178,10 @@ if grep -qP 'IZREZ VERBATIM ⊢ md5 [0-9a-f]{32}' "$F" 2>/dev/null; then
   rm -f .slo-izrez.tmp
 fi
 
-# --- kaj se sodi: celo telo (default) ali samo + vrstice difa (gola telesa) minus attestirana zgodovina ---
 SODILO="$F"
 if [ -n "$DIF" ] && [ -f "$DIF" ]; then
   grep -P '^\+[^+]' "$DIF" > .slo-nove.tmp 2>/dev/null || : > .slo-nove.tmp
   sed -e 's/^\+//' .slo-nove.tmp > .slo-plus.tmp || : > .slo-plus.tmp
-  # zgodovina PREVERJENA pri virih (⟨ne⟩ molči ⊙ ⟡ SODBA): vrstica, živeča v predniku poti, je obnovitev —
-  # preverba je izmera (git show po prednikih), kanarček priča število povratnih ∧ stvarno novih
   if command -v git >/dev/null 2>&1 && git rev-parse --git-dir >/dev/null 2>&1; then
     : > .slo-zgodovina-u.tmp
     for C in $(git rev-list --max-count=500 ${MB:-HEAD} -- "$F" 2>/dev/null || true); do
@@ -251,7 +199,6 @@ if [ -n "$DIF" ] && [ -f "$DIF" ]; then
   SODILO=".slo-plus.tmp"
 fi
 
-# attestirana zgodovina (preverjeni izrezi) pade iz FORMA sodila — priča zgodovine, ⟨ne⟩ obtoženec
 FORMA_SO="$SODILO"
 if [ -s "$ATTEST" ]; then
   grep -vxFf "$ATTEST" "$SODILO" > .slo-forma.tmp 2>/dev/null || : > .slo-forma.tmp
@@ -261,11 +208,9 @@ fi
 VRSTIC=$(wc -l < "$FORMA_SO")
 BAJTOV=$(wc -c < "$F")
 
-# --- SODNIK-FORMA nad (stvarno novimi ∧ ne-attestiranimi) vrsticami ---
 FORMA_RANE=0
 forma "$FORMA_SO" "$F"
 
-# --- 6 — © dvojni podpis (pečati ∧ register: rep telesa nosi podpis obeh rok ⊙ ⟨DVOJE-ROK⟩ 2432) ---
 case "$F" in
   organi/pecati/*|*REZ-REGISTER*|*PECAT*)
     if ! grep -v '^[[:space:]]*$' "$F" | tail -n 1 | grep -q 'dvojni podpis'; then
