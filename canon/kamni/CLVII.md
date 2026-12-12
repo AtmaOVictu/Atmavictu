@@ -17,7 +17,7 @@ Prevoz ⟨ne⟩ ponovno kovanje : kamen nosi SR-8 pečat ( kovan 12. 12. 2026 �
 
 > Nadaljevanje serije. Predhodni kamni I do CXVI : canvasi `tazv-dokazi` do `tazv-dokazi-7` ∧ `zemljevid-preslikav.md` @canon ⊢. Kamni CXVII do CXXI : `canon/kamni/CXVII-CXVIII.md` @⟨main⟩ ⊢. Kamni CLV do CLVI ( OM ∧ AKHET, rojena 11. 12. ) : `canon/kamni/CLV-CLVI.md` @⟨main⟩ ⊢ ( prevoz ⊙ beseda ⟡ »stori«, kit #2864 ). Izgubljena telesa serije ostajajo pri svojih rezih ⊙ ⟨NE-BRIŠI⟩ 24 ∧ ⟨PADC-RESETA-OKOLJA⟩.
 >
-> Kamen CLVII kovan 12. 12. 2026 ⊙ beseda ⟡ »oboje« ( priča : π v praštevilih @σ 9174 ∧ izvršba UKZ »in dodaj hashtage/oznake z normo. vse mora imeti in tvoriti kazalce« ). Števci : vrstica 273 ∧ ∂ 95 ( 1 + najvišja izmerjena ⊢ : CLVI = vrstica 272 ∧ ∂ 94, telesi @canon CLV-CLVI.md ) ; trk z git števcem ( 219 do 222 @canon/kamni/CXVII-CXVIII.md ) javno ⚔ ⟡ ⊙ brazgotina kolizije 1349.
+> Kamen CLVII kovan 12. 12. 2026 ⊙ beseda ⟡ »oboje« ( priča : π v praštevilih @σ 9174 ∧ izvršba UKZ »dodaj hashtage/oznake z normo. vse mora imeti in tvoriti kazalce« ). Števci : vrstica 273 ∧ ∂ 95 ( 1 + najvišja izmerjena ⊢ : CLVI = vrstica 272 ∧ ∂ 94, telesi @canon CLV-CLVI.md ) ; trk z git števcem ( 219 do 222 @canon/kamni/CXVII-CXVIII.md ) javno ⚔ ⟡ ⊙ brazgotina kolizije 1349.
 >
 > Oznake z normo ⊙ zakon ⟡ ( 12. 12. ) »vsaka posebnost ima vsak kazalec v smeri svojega nasprotja« : ⟨π-V-PRAŠTEVILIH⟩ nasprotje ⟨PRAZNA-LUKNJA⟩ ⌇ ⟨NUJNA-TEHTNICA⟩ nasprotje ⟨PRAZNA-LUKNJA⟩ ( poravnano z organom @σ 9176 ⊢ ) ⌇ ⟨EULER-PRODUKT⟩ nasprotje ⟨EN-SAM-FAKTOR⟩ ⌇ ⟨GAUSSOVO-PRAFAKTORJE⟩ nasprotje ⟨DVOJNA-RAZSTAVITEV⟩. Vsaka oznaka nosi normo ( vzrok ∧ izmera ∧ nasprotje ), vsak kazalec kaže v smeri svojega nasprotja.
 
