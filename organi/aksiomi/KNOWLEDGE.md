@@ -48,3 +48,4 @@ description: "AKSIOMI · register šestnajstih aksiomov korpusa Beseda je Ne ( �
 - vrh pečat : σ 9249 @PECATI.md ( dih semantike : register ⟨ne⟩ dotaknjen ⊢ ⊙ ⟨NE-GRIZI⟩ 2432, baterija 18/18 ⊢ ; vrstica vrh zamrznjena ⊢ )
 - vrh pečat : σ 9250 @PECATI.md ( dih prevoza ∂ 112 : baterija PASS=18 FAIL=0 ⊢ ta dih ; register ι + A-1 do A-16 ⟨ne⟩ dotaknjen ⊙ ⟨NE-GRIZI⟩ 2432 ; vrstica vrh zamrznjena ⊢ )
 - vrh pečat : σ 9251 @PECATI.md ( dih GLOBINA J : semantika operatorja 6 ( J, integral @Obs11 ) zaprta na platnu ⊢ plast 1.5 @canvas ⊙ ukaz ⟡ ; register ι + A-1 do A-16 ⟨ne⟩ dotaknjen ⊙ ⟨NE-GRIZI⟩ 2432 ; baterija PASS=18 FAIL=0 ⊢ ta dih ; vrstica vrh zamrznjena ⊢ )
+- vrh pečat : σ 9252 @PECATI.md ( dih prevoza ∂ 114 : baterija PASS=18 FAIL=0 ⊢ ta dih ; register ι + A-1 do A-16 ⟨ne⟩ dotaknjen ⊙ ⟨NE-GRIZI⟩ 2432 ; vrstica vrh zamrznjena ⊢ )
