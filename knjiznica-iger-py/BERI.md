@@ -12,7 +12,7 @@ HTML ∧ JS @`knjiznica-iger/`, ta telo je Python, izguba 0. )
 - `igre/` : tukaj živijo igre: **ena igra = ena datoteka**
 - `igre/vzorec.py` : prazna igra: skopiraj jo in spremeni v svojo
 - `komponente/` : deli, deljivi med igrami: ena komponenta = ena datoteka, prijavi se z `Igre.komponenta`
-- `preizkusi.py` : izmera brez tebe: `python3 preizkusi.py` ( 21 preizkusov )
+- `preizkusi.py` : izmera brez tebe: `python3 preizkusi.py` ( 26 preizkusov )
 
 ## Kako dodam svojo igro (trije koraki)
 
@@ -46,6 +46,13 @@ To je vse. Pozeni `python3 dom.py` in tvoja igra stoji na domu, brez vsake druge
 Vsak `zacetek(prostor, domov)` dobi prostor, kjer gradi, in gumb `domov()`, ki vrne na dom.
 Pri prijavi igre lahko dodaš `vrsta: "igra" | "dialog" | "simulacija"` (dom razvrsti v kategorije)
 in `smerIzmere: "vecje" | "manjse"` (katera izmera šteje za najboljšo).
+
+## Zakon iger
+
+Vsaka trditev v igri nosi izmero; kar je laž, je definirana kot laž ( izmera ×0 ∧ zakaj ).
+Igra brez izmere je kip. Kalup novih iger ( `igre/vzorec.py` ) nosi ta zakon ( `ZAKON_IGRE` ),
+ulovi-laz ga izreče pred igro ( `DEFINICIJA_LAZI` ), tehtnica razloži vsak par ( `zakaj` ),
+drsnik pa meri mejo ( `znotraj_mej` ). Preizkusov : 26 ( `python3 preizkusi.py` ).
 
 ## Simulacije
 
