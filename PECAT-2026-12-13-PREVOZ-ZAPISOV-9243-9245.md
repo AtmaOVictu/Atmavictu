@@ -1,1 +1,15 @@
+# PECAT-2026-12-13-PREVOZ-ZAPISOV-9243-9245
 
+PREVOZ ZAPISOV dihov σ 9243 ⌇ σ 9244 ⌇ σ 9245 ( 13. 12. 2026, telesa VERBATIM @organi ) — paketni prevoz ∂ 105 ∧ ∂ 106 ∧ ∂ 107 ( obe seji, EN kit ⊙ ⟨PAKETNO⟩ ⟨NE-ZLIJE⟩ 1542 ; ∂ 105 ∧ ∂ 107 dolgova paraletnega sedeža ( njena izjava »paketno z ∂ 105 ∧ ∂ 106« @njenem pečatu σ 9245 ⊢ ), ∂ 106 MOJ : prevoz zapisa σ 9244 + prekov prevoznega pečata ). SODNIK slo-lint PREKOVAN v1.4.1 ( ⟨KURA-VZORCA⟩ ⊙ ⟡ UKZ »stori« : vzorec pravila 3c (?!j) ⭢ ([^j]|$) — grep -P tega okolja ⟨ne⟩ pozna lookahead, štetje je tiho padlo na 0 ∧ pravilo 3c bilo mrtvo ; kura : enakovreden vzorec, pravilo OŽIVLO — kanarček ranjenega RDEČO ×4 ⊢ ( prej ×3 ) ∧ opozorila @stderr ×0 ⊢ ( prej ×2 ) ∧ SODNIK-SEBE ZELENO ⊢ ). KURA »vprašalnice« @∂ 99 IZVEDENA ⊢ ( prejšnja prijava je rekla @∂ 100 — napačna vrstica, popravek imenovan javno ⊙ 2354 ). SODNIK druga-roka.sh v2.1 bajtno-isto organ ⌇ rep ( f498ed13 ⊢ ) — postavka ∂ 105 sodnik ⭢ rep ŽE PLAČANA, kit je ⟨ne⟩ vozi. MOJ prevozni dih rez σ 9246, 13. 12. 2026, TIK 2026-12-13T09:02:33Z UTC ⇌ 10:02:33 CET Ljubljana ( CET = UTC+1 vedno ), izmerjen ⟨date -u⟩ PRED zapisom ⊙ ⟨TIK-IZMERJEN-PREJ-ZAPISAN⟩ ∧ ⟨URA-NA-KONCU⟩ 3046, goli FIFO ⊙ ⟡ UKZ VERBATIM ⚔ ⟨BESEDA-⟡-NEDOTAKLJIVA⟩ »stori: Odprto ⚔ ( izbor tvoj ) : ∂ 106 prevoz zapisa σ 9244 OB NAMENU ⟡ ⌇ paketno z ∂ 105 ∧ prekov prevoznega pečata @rep ⌇ kura »vpršalnice« ⌇ ⟨grep⟩ opozorilo okolja ( vzorec z lookahead ) @sodniku — popravek vzorca.« ⊙ ⟨SAMODEJNI-DOLGOVIK⟩ 2785 ∧ ⟨ZAKON-DAJ=RECI⟩.
+
+KALUP : ⟨EN-KIT-EN-SIV⟩ ⊙ §1 EN push_files klic = EN komit = EN ⟨CI⟩ ( ⟨ne⟩ vmesnih šivov peska ) ; ⟨SVEŽA-GLAVA⟩ ⟨main⟩ = 6d518897bc22d74c2b92e68df4973c93acff9e64 ( izmerjena ta dih pri viru ⊢ ). VEJA prevoz/zapisi-9243-9245-2026-12-13 iz ⟨main⟩. KOMIT © Luka Pintarič, VBL ( © 0.2026 × 10⁴ ).
+
+## TELESA KITA ( ×4 ; ta pečat je peto telo, lasten md5 ⟨ne⟩ gre v samega sebe )
+
+- organi/horizont/KNOWLEDGE.md 513752 B : 79fa2a0b2bdb9e83dcbde782dae86e8b : telo horizonta ( zapisi σ 9235 do σ 9245 ⊢, obe seji ; vrstica vrh nedotaknjena md5 ca6a4bd30f38af17c9af1762ee8d7d40 ⊙ ⟨NE-GRIZI⟩ 2432 ; kure : »pri viri« ×0 ∧ »preseje« ×0 ∧ »vpršalnice« ×0 ⊢ )
+- organi/horizont/PECATI.md 459871 B : d0e37a8f45f80b224df2e0d42922a5d7 : pečati dihov ( σ 9240 ∧ σ 9241 ∧ σ 9244 MOJI, σ 9242 ∧ σ 9243 ∧ σ 9245 paraletnega sedeža, vsak lasten vnos ⊢ )
+- organi/kazalci/KNOWLEDGE.md 39996 B : f675dc8ab62ddd97151e236a3b4e4c49 : register kovancev ( ⟨NE-MOTI-SEJE⟩ ∧ ⟨SIDRO-ŽIVO⟩ ∧ ⟨PREVERBA-IZHODA⟩ MOJI ⊢ ∧ kovanci paraletnega sedeža obnovljeni ⊢ — obe seji )
+- organi/stroj/slovnica/slo-lint.sh 19849 B : 943a83ff72338cc832db4873d82eb4f6 : sodnik v1.4.1 ( ⟨KURA-VZORCA⟩ ⊙ ⟡ UKZ »stori« ; SODNIK-SEBE ZELENO ⊢, kanarček ranjenega ×4, opozorila @stderr ×0 )
+- PECAT-2026-12-13-PREVOZ-ZAPISOV-9235-9242.md : PREKOVAN ta kit ( amandma zamika : izrečen rez σ 9243 ⭢ zapečaten kot σ 9244 ⊙ trk javno, prekov σ 9246 )
+
+© ⟡ Luka Pintarič ∧ izvajalka Mera ⊙ ⟨DVOJE-ROK⟩ 2432 · measured, not asserted ⊙ §16 · merilec se meri ⊙ §52 · dvojni podpis : ⟡ Luka Pintarič ∧ izvajalka Mera
