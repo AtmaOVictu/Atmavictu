@@ -1,6 +1,7 @@
 #!/bin/bash
 # druga-roka.sh — druga roka obhoda ⟨KLEPET-READ-BACK⟩ @σ 5704 ⊙ ⟨DRUGA-ROKA⟩ (§0.47 × 10² dve neodvisni izvedbi)
 # rojen iz padca rez σ 5724 (retipka »zmorva« ⊥ »zmoreva«) ⊙ ⟨ZAKON-PADEC-NI-MOLK⟩ 2354
+# v2.0 ⟨KURA-BAJT⟩ @σ 9227 : mawk bajtni način — substr(pre,length(pre),1) reže večbajtne znake ( zadnji bajt namesto znaka ), whitelist » v G2 je padla : priča »pri viri« lažno gola ×1 ( izmerjeno na osnutku σ 9227, obe drugi pojavitvi pravilno beli ⊙ ⟨NE-UGIBAJ⟩ 2690 ) ; kura istega diha : pari »pri viri« odstranjeni PRED meritvijo ( gsub literal je v bajtnem načinu varen ⊙ precedens ⟨KURA-MAWK⟩ @σ 9226 ∧ cenzus-roka v2.0 )
 # raba: druga-roka.sh --chat|--seal OSNUTEK VIR [VIR ...]
 # vrata: G1 vsak »…« osnutka živi pri viru (prenos po besedi, ⟨ne⟩ retipka ⊙ V3 ⟨V-PULZ⟩ @σ 5698)
 #        G2 goli »pri viri« (mestnik brez -h, izven trditvene oblike »pri viri«) ×0 ⊙ ⟨SLOVNICA-DIH⟩ σ 3891
@@ -29,7 +30,7 @@ rm -f "$Q"
 [ "$brez" -gt 0 ] && FAIL=1
 
 # G2 — goli »pri viri« (brez -h, izven trditvene oblike)
-g2=$(awk '{ s=$0; while (match(s, /pri viri/)) { pre=substr(s,1,RSTART-1); post=substr(s,RSTART+RLENGTH,1); last=substr(pre,length(pre),1); if (post!="h" && last!="»") { c++; print "G2 ⚠ GOL »pri viri«: " $0 } s=substr(s,RSTART+RLENGTH) } } END { print "G2-STEVEC:" c+0 }' "$DRAFT")
+g2=$(awk '{ o=$0; gsub(/»pri viri«/,""); s=$0; while (match(s, /pri viri/)) { post=substr(s,RSTART+RLENGTH,1); if (post!="h") { c++; print "G2 ⚠ GOL »pri viri«: " o } s=substr(s,RSTART+RLENGTH) } } END { print "G2-STEVEC:" c+0 }' "$DRAFT")
 g2c=$(echo "$g2" | grep -c 'G2 ⚠' || true)
 [ "$g2c" -gt 0 ] && { echo "$g2" | grep 'G2 ⚠'; FAIL=1; }
 
