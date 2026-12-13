@@ -5,12 +5,12 @@ Brez namestitve, brez strežnika, brez gradenj. Kar tu zapišeš, je tvoje.
 
 ## Kaj je v mapi
 
-- `index.html` — lupina: tukaj tečejo igre; na dnu je seznam naloženih datotek iger in komponent
-- `knjiznica.js` — jedro: gradniki, dom, zaključna plošča, pogovor, ura, shramba, register izmer, platno
-- `slog.css` — ves videz na enem mestu
-- `igre/` — tukaj živijo igre: **ena igra = ena datoteka**
-- `igre/vzorec.js` — prazna igra: skopiraj jo in spremeni v svojo
-- `komponente/` — deli, deljivi med igrami: ena komponenta = ena datoteka, prijavi se z `Igre.komponenta`
+- `index.html` : lupina: tukaj tečejo igre; na dnu je seznam naloženih datotek iger in komponent
+- `knjiznica.js` : jedro: gradniki, dom, zaključna plošča, pogovor, ura, shramba, register izmer, platno
+- `slog.css` : ves videz na enem mestu
+- `igre/` : tukaj živijo igre: **ena igra = ena datoteka**
+- `igre/vzorec.js` : prazna igra: skopiraj jo in spremeni v svojo
+- `komponente/` : deli, deljivi med igrami: ena komponenta = ena datoteka, prijavi se z `Igre.komponenta`
 
 ## Kako dodam svojo igro (trije koraki)
 
