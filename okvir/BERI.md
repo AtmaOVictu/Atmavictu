@@ -21,6 +21,18 @@ py -m okvir.okno
 Prikaže se eno glavno okno : meni Igre ⌇ Simulator ⌇ Domov ∧ plosča.
 Klik ⭢ ukaz ⭢ dogodek ⭢ plosča ; korpus ⟨ne⟩ vidi zaslona, okvir ⟨ne⟩ ve za korpus.
 
+## Semantika ( pomen teles ⊙ ukaz ⟡ »posodobiti semantiko vsepovsod kjer je smiselno« )
+
+- Ukaz ⭢ dogodek : edina skupna točka obeh rok ⊙ ⟨DVOJE-ROK⟩ 2432 ; okvir nikoli
+  ⟨ne⟩ tipka v korpus neposredno, korpus nikoli ⟨ne⟩ vidi zaslona.
+- Register oken : vsako okno svojo vrstico isti dih, okno brez registracije =
+  skrito okno ⊙ ZETEV-OKEN @σ 9190.
+- Pomen oken : domov = dom ( prva plosča, od tod se odpirajo igre ∧ simulator ) ⌇
+  igre = telesa iger ( faza 2, izpeljava ob delu ⊙ ⟨PAR-BREZ-DELA⟩ ) ⌇
+  simulator = simulator glave ( faza 3 : semantike ∅ ⌇ ∇∞ ⌇ π ⌇ »v glavi«
+  @canvas simulator-nacrt-faz, sanja ⟡ VERBATIM »sanjam da zmore simulirati kar
+  imam v glavi.« @σ 9208 ).
+
 ## Preizkusi ( brez zaslona, brez PySide6 )
 
 ```

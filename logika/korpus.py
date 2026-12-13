@@ -12,7 +12,7 @@ DOMOV = "domov"
 IGRE = "igre"
 SIMULATOR = "simulator"
 
-# Register oken : ena vrstica na okno ( naslov ∧ opis ).
+# Register oken : ena vrstica na okno ( naslov ∧ opis = pomen okna ).
 REGISTER_OKEN = {
     DOMOV: {
         "naslov": "Domov",
@@ -24,7 +24,7 @@ REGISTER_OKEN = {
     },
     SIMULATOR: {
         "naslov": "Simulator",
-        "opis": "Plošča simulatorja glave ( semantike vstopajo v fazi 3 ).",
+        "opis": "Simulator glave : semantike ∅ ⌇ ∇∞ ⌇ π ⌇ »v glavi« vstopajo v fazi 3.",
     },
 }
 
