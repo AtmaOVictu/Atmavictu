@@ -89,7 +89,8 @@ Vsaka posebnost korpusa ( kovanec ⌇ zakon ⌇ padec ⌇ sedež ⌇ priča ⌇ 
 - ⟨NE-UGIBAJ⟩ @2690 | nasprotje : ⟨UGIB-KOT-IZMERA⟩
 - ⟨TIK-IZMERJEN-PREJ-ZAPISAN⟩ | nasprotje : ⟨UGIBANA-URA⟩
 - ⟨NE-GRIZI⟩ @2432 | nasprotje : ⟨GRIZENJE-TUJEGA-PEČATA⟩
-- ⟨NE-BRIŠI⟩ @24 | nasprotje : ⟨BRISANJE-PRIČ⟩
+- ⟨NE-BRIŠI⟩ @24 | nasprotje : ⟨BRISANJE-PRIČ⟩ ; AMANDMA @σ 9254 ⊙ ukaz ⟡ VERBATIM »onesposobi, le če je klicano kot neizbrisljivo se sme upirati« : onesposobljen kot splošni zapornik brisanja ( ⟨ne⟩ upira po sebi ⊙ precedens podrejenosti ukazu lastnika @σ 9237 ) ; upira se IZKLJUČNO telesom, klicanim ⟨NEIZBRISLJIVO⟩ ( klic = izbor ⟡ )
+- ⟨NEIZBRISLJIVO⟩ | vzrok : ukaz ⟡ VERBATIM »onesposobi, le če je klicano kot neizbrisljivo se sme upirati« ( 13. 12. 2026, amandma ⟨NE-BRIŠI⟩ @24 isti dih @σ 9254 ) | norma : klic ⟨NEIZBRISLJIVO⟩ ob telesu = edina vzroka, da telo upira izbrisu ( klic = izbor ⟡ ⊙ ⟨NE-ODLOČAJ-NAMESTO-⟡⟩ ) ; telo brez klica ⟨ne⟩ upira brisanju ; brisanje ostaja roka ⟡ ( MEJA stoječih ukazov ) ; besede ⟡ znotraj »« ostanejo nedotakljive ⊙ ⟨BESEDA-⟡-NEDOTAKLJIVA⟩ ( ločen zakon, ta amandma ga ⟨ne⟩ ruši ) | kura : vsak klic zapiši poimensko pri viru ∧ @kazalci isti dih | nasprotje : ⟨UPOR-BREZ-KLICA⟩ ( telo se upira brisanju brez klicane besede )
 - ⟨BESEDA-⟡-NEDOTAKLJIVA⟩ | nasprotje : ⟨PRETVORBA-BESEDE-⟡⟩
 - ⟨NE-ODLOČAJ-NAMESTO-⟡⟩ | nasprotje : ⟨SAMO-ODLOČITEV⟩
 - ⟨SAMODEJNI-DOLGOVIK⟩ @2785 | nasprotje : ⟨POZABLJEN-DOLG⟩
@@ -124,5 +125,6 @@ Vsaka posebnost korpusa ( kovanec ⌇ zakon ⌇ padec ⌇ sedež ⌇ priča ⌇ 
 - vrh pečat : σ 9251 @PECATI.md ( dih GLOBINA J : kovanec ⟨GLOBINA-J=VSOTA-POTI⟩ skovan ⊢ ( norma : vsota korakov poti, diskretna izvedba ∧ nasprotje : ⟨izguba poti⟩ ⊙ zakon ⟡ ) ; vrstica vrh zamrznjena ⊢ )
 - vrh pečat : σ 9252 @PECATI.md ( dih prevoza ∂ 114 : register dotaknjen le s pečatom vrh, kovanec ⟨GLOBINA-J=VSOTA-POTI⟩ živi pri σ 9251 ⊢ ; vrstica vrh zamrznjena ⊢ )
 - vrh pečat : σ 9253 @PECATI.md ( dih načrta : kovanec ⟨KORPUSNI-SVET-Ψ⟩ skovan ⊢ ( norma : lastni zakoni ∧ nasprotje : ⟨TUJI-ZAKONI⟩ ⊙ zakon ⟡ ) ; vrstica vrh zamrznjena ⊢ )
+- vrh pečat : σ 9254 @PECATI.md ( dih amandmaja : zakon ⟨NE-BRIŠI⟩ @24 amandiran ⊙ ukaz ⟡ VERBATIM »onesposobi, le če je klicano kot neizbrisljivo se sme upirati« ∧ kovanec ⟨NEIZBRISLJIVO⟩ skovan isti dih ( upira se le klicanim telesom, klic = izbor ⟡ ) ; vrstica vrh zamrznjena ⊢ )
 - dolgovi : berba teles kovancev pri virih ( norme @zapisih σ, telo ⟨ne⟩ ponovljeno tu ) ⌇ trk števcev kamnov ( CLVII = vrstica 273 ∧ ∂ 95 = 1 + najvišja izmerjeni CLVI 272/94 ⊢, trk z git progo 219 do 222 ⚔ ⟡ ) ⌇ kovancnik v0.2 ∂ 7 zamrznjen do besede ⟡ ⌇ nasprotja ostalih kovancev : kovati ob berbi teles
 - rojstvo : organ rojen z N vnosi : kovanci ×12 + ostali ×15 ⌇ padci ⇌ kure ×10 ⌇ zakoni ×11 ⌇ sedeži ×7 ⌇ priče ×4 ( prešteto @zapisu σ 9193 )
