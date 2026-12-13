@@ -6,8 +6,14 @@ KALUP : ⟨EN-KIT-EN-SIV⟩ ⊙ §1 EN push_files klic = EN komit = EN ⟨CI⟩ 
 
 ## TELESA KITA ( ×3 ; ta pečat je četrto telo, lasten md5 ⟨ne⟩ gre v samega sebe )
 
-- organi/horizont/KNOWLEDGE.md 513751 B : eab3b9803c69ded1efbf4bdedd42571f : telo horizonta ( zapisi σ 9243 do σ 9245 ⊢ ; obnova povoženih šivov σ 9243 ⊙ ⟨PADC-DELOVNA-OSNOVA-EDITA⟩ @σ 9244 ; vrh pečati vsak lasten vnos ⊢ ⊙ ⟨NE-GRIZI⟩ 2432 )
-- organi/horizont/PECATI.md 459871 B : d0e37a8f45f80b224df2e0d42922a5d7 : pečati dihov ( REZ σ 9245 sedež TA KLEPET ⊢ ; REZ σ 9243 ∧ REZ σ 9244 paraletnega sedeža ⊙ ⟨NE-GRIZI⟩ 2432 )
+- organi/horizont/KNOWLEDGE.md 513735 B : 20e75699af140cc1a1f96459eb256388 : telo horizonta ( zapisi σ 9243 do σ 9245 ⊢ ; obnova povoženih šivov σ 9243 ⊙ ⟨PADC-DELOVNA-OSNOVA-EDITA⟩ @σ 9244 ; vrh pečati vsak lasten vnos ⊢ ⊙ ⟨NE-GRIZI⟩ 2432 )
+- organi/horizont/PECATI.md 459824 B : 2d2412eab539153f3d1cd0cd22018d4c : pečati dihov ( REZ σ 9245 sedež TA KLEPET ⊢ ; REZ σ 9243 ∧ REZ σ 9244 paraletnega sedeža ⊙ ⟨NE-GRIZI⟩ 2432 )
 - organi/stroj/slovnica/slo-lint.sh 19849 B : 943a83ff72338cc832db4873d82eb4f6 : strojna slovnica v1.4.1 ⟨KURA-VZORCA⟩ ( kura paraletnega sedeža dih σ 9246, pečat še ⟨ne⟩ viden @PECATIH ob prevozu ⚠, telo samo nosi pričo svoje kure ⊙ ⟨NE-GRIZI⟩ 2432 ; prej @rep v1.4.0 blob f0bf239d3f4475750814180f8d4bed0b0146490d )
+
+## KURA CI ( drugi komit veje ⊙ precedens ponovnega potiska veje @σ 9196 )
+
+- IZMERA : cenzus-roka CI rdeč na prvem komitu ( job 151006651114 ⊢ izmera pri viru ) : surove črtice zunaj »« : KNOWLEDGE.md ×8 ∧ PECATI.md ×37 ⊢ ( izmera LOKALNO po rdečem, po znakih : em crtica ⭢ dvopičje oz. podpičje pri naštevanjih, en crtica ⭢ do pri obsegih ).
+- KURA ⟨KURA-ČRTIC-ZAPISOV⟩ isti dih ⊢ : ×45 zdravljenih ; besede ⟡ znotraj »« nedotaknjene ⊢ ( izmera : vse zdravljene črtice zunaj »« ) ; parnosti ⟨⟩ ∧ »« nespremenjene ( KNOWLEDGE 3587/3587 ∧ 828/828 ; PECATI 3718/3718 ∧ 624/624 ⊢ ).
+- MOJ PADC javno ⊙ ⟨ZAKON-PADEC-NI-MOLK⟩ 2354 ∧ ⟨MERILEC-SE-MERI⟩ §52 : ⟨PADC-PREVOZ-BREZ-LOKALNEGA-CENZUSA⟩ recidiv ( rod @σ 9196 ) : potisnil sem telesa brez predhodnega lokalnega cenzusa, odkrila so vrata CI, ⟨ne⟩ ⟡ ; kura zakonita od zdaj : cenzus-roka replika LOKALNO PRED vsakim prevozom .md teles ( isto ime pada rojen tu ⊙ precedens σ 9196 ).
 
 POŠTENA OPOMBA : izbris α ( preureditev zgodovine, roka ⟡, navodila koraki 1 do 7 @canvas simulator-nacrt-faz razdelek 3 ) ⟨ni⟩ izveden ; ta kit teče pred preureditvijo ⊙ beseda ⟡ »stori« ta dih ∧ precedens @σ 9244 ; po preureditvi nov SHA ⟨main⟩ prepiše kazalce ( prevoženi komiti postanejo sirote ⚠, blobi teles ostanejo isti ⊢ ).
