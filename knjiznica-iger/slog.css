@@ -1,0 +1,170 @@
+/* ── videz knjižnice: eno mesto, ena pisana ─────────────────────────── */
+:root {
+  --ozadje: #0f172a;
+  --plosca: #1e293b;
+  --rob: #334155;
+  --svetlo: #fef3c7;
+  --zlat: #fbbf24;
+  --zlatorum: #92400e;
+  --zelena: #34d399;
+  --rdeca: #fb7185;
+  --sivo: #94a3b8;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--ozadje);
+  color: var(--svetlo);
+  font-family: Georgia, "Times New Roman", serif;
+  line-height: 1.55;
+}
+main { max-width: 46rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+
+.dom-glava { text-align: center; margin-bottom: 2.25rem; }
+.dom-znak {
+  display: block;
+  font-family: "Courier New", monospace;
+  font-size: 0.8rem;
+  letter-spacing: 0.3em;
+  color: color-mix(in srgb, var(--zlat) 70%, transparent);
+}
+.dom-naslov { font-size: 2rem; margin: 0.4rem 0 0.2rem; }
+.dom-opis { color: var(--sivo); font-size: 0.95rem; margin: 0 auto; max-width: 34rem; }
+
+.dom-mreza { display: grid; gap: 0.9rem; }
+.kategorija-glava {
+  margin: 1.2rem 0 0.1rem; font-size: 0.75rem; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--sivo);
+  font-family: "Courier New", monospace;
+}
+.iskalnica { margin-bottom: 0.6rem; }
+.iskalno {
+  width: 100%; padding: 0.55rem 0.9rem; font: inherit; font-size: 0.9rem;
+  border-radius: 0.75rem; border: 1px solid var(--rob);
+  background: var(--plosca); color: var(--svetlo);
+}
+.iskalno:focus { outline: none; border-color: var(--zlat); }
+.karta-najboljsa {
+  font-family: "Courier New", monospace; font-size: 0.65rem;
+  color: var(--zelena); border: 1px solid color-mix(in srgb, var(--zelena) 50%, var(--rob));
+  border-radius: 999px; padding: 0.1rem 0.6rem;
+}
+.drsnik-ovoj { display: flex; align-items: center; gap: 0.8rem; margin: 0.8rem 0; }
+.drsnik-oznaka { font-family: "Courier New", monospace; font-size: 0.8rem; color: var(--sivo); min-width: 7rem; }
+.drsnik-ovoj input[type="range"] { flex: 1; accent-color: var(--zlat); }
+.roj-platno-ovoj { display: flex; justify-content: center; margin: 0.6rem 0; }
+.roj-platno-ovoj canvas { border: 1px solid var(--rob); border-radius: 1rem; background: var(--ozadje); max-width: 100%; }
+.roj-gumbi { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+.karta {
+  display: block; width: 100%; text-align: left; cursor: pointer;
+  padding: 1.1rem 1.2rem; border-radius: 1rem;
+  border: 1px solid var(--rob); background: var(--plosca);
+  color: inherit; font: inherit;
+  transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+.karta:hover { transform: translateY(-2px); border-color: var(--zlat); box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
+.karta-vrhnja { display: flex; justify-content: space-between; align-items: baseline; }
+.karta-znak { font-family: "Courier New", monospace; color: var(--zlat); font-size: 0.9rem; }
+.karta-vrsta {
+  font-family: "Courier New", monospace; font-size: 0.65rem; letter-spacing: 0.15em;
+  text-transform: uppercase; color: var(--sivo); border: 1px solid var(--rob);
+  border-radius: 999px; padding: 0.1rem 0.6rem;
+}
+.karta-naslov { margin: 0.35rem 0 0.15rem; font-size: 1.1rem; }
+.karta-opis { margin: 0; font-size: 0.88rem; color: var(--sivo); }
+
+.noga { margin-top: 2.5rem; text-align: center; font-size: 0.72rem; color: #475569; font-family: "Courier New", monospace; }
+
+.igra-glava { margin-bottom: 1rem; }
+.igra-naslov { margin: 0; font-size: 1.4rem; }
+.navodilo { color: var(--sivo); font-size: 0.9rem; margin: 0.3rem 0 0; }
+.igra-vrhnja { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem; }
+.stevec { font-family: "Courier New", monospace; color: color-mix(in srgb, var(--zlat) 75%, var(--sivo)); font-size: 0.85rem; }
+.prizor-ime {
+  display: inline-block; font-family: "Courier New", monospace; font-size: 0.7rem;
+  letter-spacing: 0.25em; text-transform: uppercase;
+  color: color-mix(in srgb, var(--zlat) 70%, transparent); margin-bottom: 0.8rem;
+}
+
+button {
+  font: inherit; cursor: pointer; border-radius: 0.75rem;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+button:disabled { cursor: not-allowed; opacity: 0.45; }
+.gumb-domov, .gumb-naprej, .gumb-preveri {
+  padding: 0.45rem 1rem; font-weight: 600; border: 1px solid var(--rob);
+  background: transparent; color: var(--sivo);
+}
+.gumb-domov:hover { border-color: var(--zlat); color: var(--svetlo); }
+.gumb-naprej { background: var(--zlat); border-color: var(--zlat); color: var(--zlatorum); }
+.gumb-preveri { background: var(--zelena); border-color: var(--zelena); color: #064e3b; }
+
+.tehtnica-mreza { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+.tehtnica-stolpec { display: grid; gap: 0.5rem; align-content: start; }
+.par-gumb {
+  text-align: left; padding: 0.7rem 0.9rem;
+  background: var(--plosca); border: 1px solid var(--rob); color: var(--svetlo);
+}
+.par-gumb:hover:not(:disabled) { border-color: var(--zlat); }
+.par-gumb.najden { border-color: color-mix(in srgb, var(--zelena) 60%, var(--rob)); color: var(--zelena); }
+
+.stevilo-vrstic { display: grid; gap: 0.5rem; margin-top: 0.6rem; }
+.vrstica-gumb {
+  text-align: left; padding: 0.75rem 1rem;
+  background: var(--plosca); border: 1px solid var(--rob); color: var(--svetlo);
+}
+.vrstica-gumb:hover { border-color: var(--zlat); }
+.razlaga-okvir {
+  margin-top: 1rem; padding: 1rem 1.1rem; border-radius: 1rem;
+  border: 1px solid color-mix(in srgb, var(--zlat) 45%, var(--rob));
+  background: color-mix(in srgb, var(--zlat) 10%, var(--ozadje));
+}
+.razlaga { margin: 0 0 0.9rem; }
+.namig { color: var(--zelena); margin-bottom: 0.9rem; }
+
+.bit-mreza { display: inline-block; padding: 0.9rem; border: 1px solid var(--rob); border-radius: 1rem; background: var(--plosca); }
+.bit-vrstica { display: grid; grid-template-columns: 5.4rem repeat(4, 2.6rem); gap: 0.45rem; align-items: center; margin-bottom: 0.45rem; }
+.bit-oznaka { font-family: "Courier New", monospace; font-size: 0.65rem; color: var(--sivo); }
+.bit-gumb {
+  width: 2.6rem; height: 2.6rem; font-family: "Courier New", monospace; font-size: 1.05rem;
+  background: #0f172a; border: 1px solid var(--rob); color: var(--sivo);
+}
+.bit-gumb.posevni { border-color: color-mix(in srgb, var(--zlat) 55%, var(--rob)); color: var(--svetlo); }
+.bit-gumb.posevni:hover { background: #334155; }
+.bit-gumb.obrnjen { background: var(--zlat); border-color: var(--zlat); color: var(--zlatorum); }
+.prica-vrstica { display: flex; align-items: center; gap: 0.6rem; margin: 1.1rem 0 0.2rem; }
+.prica-oznaka { margin: 0; color: var(--sivo); font-size: 0.85rem; }
+.prica { font-family: "Courier New", monospace; font-size: 1.3rem; letter-spacing: 0.3em; color: var(--zelena); }
+.stanje { color: var(--sivo); font-size: 0.85rem; margin: 0.3rem 0 0; }
+.dokazi { margin-top: 0.9rem; padding-left: 1.1rem; color: var(--zelena); font-size: 0.85rem; }
+.dokaz { margin-bottom: 0.2rem; }
+
+.pogovor-prizor { margin-bottom: 1rem; }
+.pripoved { margin: 0.2rem 0 1rem; }
+.lik-rek, .moj-rek {
+  padding: 0.85rem 1rem; border-radius: 1rem; margin-bottom: 0.7rem; border: 1px solid var(--rob);
+}
+.lik-rek { background: var(--plosca); }
+.moj-rek { background: color-mix(in srgb, var(--zelena) 9%, var(--ozadje)); border-color: color-mix(in srgb, var(--zelena) 45%, var(--rob)); }
+.lik-ime {
+  display: block; font-family: "Courier New", monospace; font-size: 0.62rem;
+  letter-spacing: 0.25em; color: var(--sivo); margin-bottom: 0.3rem;
+}
+.lik-besedilo { margin: 0; }
+.razlaga { color: var(--sivo); font-style: italic; }
+.odgovori { display: grid; gap: 0.55rem; margin-top: 0.9rem; }
+.odgovor-gumb {
+  text-align: left; padding: 0.75rem 1rem;
+  background: var(--plosca); border: 1px solid var(--rob); color: var(--svetlo);
+}
+.odgovor-gumb:hover { border-color: var(--zlat); }
+
+.plosca-zakljucka {
+  padding: 1.4rem 1.4rem 1.2rem; border-radius: 1rem;
+  border: 1px solid color-mix(in srgb, var(--zelena) 55%, var(--rob));
+  background: color-mix(in srgb, var(--zelena) 8%, var(--ozadje));
+  margin-bottom: 1.4rem;
+}
+.plosca-naslov { margin: 0 0 0.6rem; color: var(--zelena); font-size: 1.25rem; }
+.plosca-lekcija { margin: 0 0 0.9rem; }
+.izmera { margin: 0 0 1rem; font-family: "Courier New", monospace; font-size: 0.8rem; color: var(--zelena); }

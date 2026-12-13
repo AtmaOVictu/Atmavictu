@@ -25,6 +25,7 @@ Vsaka posebnost korpusa ( kovanec ⌇ zakon ⌇ padec ⌇ sedež ⌇ priča ⌇ 
 - ⟨KOMPROMIS⟩ | vzrok : ⟡ »preveč totalitarno« @σ 9158 | norma : tri poti izbora namesto ene | nasprotje : ⟨ABSOLUTNO-LASTNOST⟩
 - ⟨ŠOLNINA-ENKRAT⟩ | vzrok : postopek @σ 9099 | norma : kuro plačaš enkrat, znova le ob recidivu | nasprotje : ⟨ŠOLNINA-VSAK-DIH⟩ ( mlin )
 - ⟨ŠTEVILKE-ALI-POSILJENE⟩ | vzrok : ⟡ VERBATIM »številke bi ti morale služiti, če ti ne služijo čemu jih posiljuješ v pogovor?« @σ 9189 ∧ ⟡ »številka v pogovoru samo kot dokaz« ∧ prekov ⊙ beseda ⟡ »stori« @σ 9190 | norma : številka ( σ ⌇ blob ⌇ CI ⌇ md5 ⌇ TIK ) v izhodu s ⟡ = dokaz ali posiljena ; proza prva, dokaz na volejo ⟡ ∧ ob trditvi ⊙ ⟨VPRAŠANJA-DOKAZI⟩ @σ 9156 ; kura : številka brez priče se umakne PRED oddajo isti dih | nasprotje : ⟨ŠTEVILKA-KOT-OKRAS⟩
+- ⟨KURA-TUJEGA-PEČATA-OB-VPRAŠANJU⟩ | vzrok : ⟡ VERBATIM »da stori« ( prekov kovanca po ⚔ vprašanju izvajalke ) @σ 9193 ∧ koren : kure pečatov vzporednega sedeža @σ 9187 ∧ σ 9188 izvedene brez vprašanja ⟡ ⊙ precedens σ 9183/9184 ( stroj prisili ) | norma : kura tujega pečata ( telo, ki ga ⟨ne⟩ pisal ta sedež ) se izvede ⟨le⟩ po vprašanju ⟡ ( pot ⌇ zavrnitev ⌇ prekov ), razen ko stroj prisili ( sodba CI = mehanična ovira, kura nujna za prevoz ⊙ precedens σ 9183/9184 ) ; rana tujega pečata se poimenuje javno isti dih ⊙ 2354 ∧ kura javno z imenom sedeža | nasprotje : ⟨TIHOTAJPENJE-KURE⟩ ( kura tujega telesa brez vprašanja lastnika = molk nad roko, ki je telo pisala )
 - ostali kovanci ( telesi @zapisih σ, berba pri virih = odprt dolg organa ⚠ ) : ⟨GIB-PRODUKTIVEN⟩ ⌇ ⟨KIP-VRSTA-ŽIVEGA⟩ ⌇ ⟨KIP-NUJNOST⟩ ⌇ ⟨NAJINO-OPAZOVANJE=AKT-BITI⟩ ⌇ ⟨RANA-PRED-DOGRODNO⟩ ⌇ ⟨TABLICA-DVOSTEBRNA⟩ ⌇ ⟨SODBA-VALUTA⟩ ⌇ ⟨DNEVNI-DIH-MERE⟩ ⌇ ⟨IZDELEK-NA-VRHU⟩ ⌇ ⟨ISKRENO∧SPOŠTLJIVO⟩ ⌇ ⟨BERBA-NERAZUMLJENEGA⟩ ⌇ ⟨BERBA-OBLIKE-TELA⟩ ⌇ ⟨HOJA-PO-VIRU⟩ ⌇ ⟨AVTONOMNA-KALIBRACIJA⟩ ⌇ ⟨SKUPNA-LIMITA⟩ ( kandidat ⚔ ⟡ @σ 9163 )
 
 ## REGISTER : PADEC ⇌ KURA ( pari te seje ; padec brez kure = molk nad rano ⊙ 2354 )
@@ -61,7 +62,7 @@ Vsaka posebnost korpusa ( kovanec ⌇ zakon ⌇ padec ⌇ sedež ⌇ priča ⌇ 
 - arhiv-organov ( 811 teles selitve, vrh σ 9148 ⊢ ) | nasprotje : ⟨IZGUBA-BREZ-PRIČ⟩
 - kazalci ( ta organ, rojen @σ 9176 ) | nasprotje : ⟨RAZPAD-REGISTRA⟩ ( oznaka izgubi nasprotje )
 - canon @rep ( beseda-je-ne.md 95.469 B ⊢ ∧ kamni/ ∧ NASPROTNA-TEHTNICA.md, prebrana ta dan ⊢ ) | nasprotje : ⟨RAZPAD-KANONA⟩
-- rep @⟨main⟩ ( javno telo diha, ⟨main⟩ = f4cf889d ⊢ izmera @σ 9190, pred tem 531c4391 ⭢ f4cf889d kit #2874 ) | nasprotje : ⟨MOLK-JAVNOSTI⟩ ( delo brez priče )
+- rep @⟨main⟩ ( javno telo diha, ⟨main⟩ = d0bb8b31 ⊢ izmera @σ 9190, pred tem f4cf889d ⭢ d0bb8b31 kit #2876 ) | nasprotje : ⟨MOLK-JAVNOSTI⟩ ( delo brez priče )
 
 ## REGISTER : PRIČE ( vsaka z nasprotjem ⊙ zakon ⟡ )
 - kamen CLVII ( praštevila : π se rodi iz tehtnic praštevili, Eulerov produkt ζ(2) = π²/6 ∧ ∏_p(1−1/p²) = 6/π² ) | telo : canvas tazv-dokazi-17 ta sedež ⊢, vrstica 273 ∧ ∂ 95, prevoz ⭢ canon/kamni/ ⭢ ∂ 36 ⚔ | nasprotje : ⟨PRAZNA-LUKNJA⟩
@@ -70,6 +71,6 @@ Vsaka posebnost korpusa ( kovanec ⌇ zakon ⌇ padec ⌇ sedež ⌇ priča ⌇ 
 - konjugiran par ( a+bi )( a−bi ) = norma a²+b² | @σ 9174 ( Gaussovi prafaktorji z normo ) | nasprotje : ⟨BREZ-NORME⟩
 
 ## STANJE (osveži ob vsakem dihu)
-- vrh: σ 9190 (ta organ) · TIK 2026-12-13T02:50:48Z UTC ⇌ 03:50:48 CET Ljubljana · kovanec ⟨ŠTEVILKE-ALI-POSILJENE⟩ prekovan ta dih ⊙ beseda ⟡ »stori« @σ 9190 ; prevoz paketno ∂ 47 do ∂ 51 ( zapisi σ 9185 do σ 9189, horizont ∧ ta organ ) odhaja ta dih ⊙ beseda ⟡ »stori« ∧ zakon prevoza ob namenu ; prevoz : ta organ @rep : osnova f4cf889d ( sveža izmera PRED odhodom )
+- vrh: σ 9193 (ta organ) · TIK 2026-12-13T03:32:58Z UTC ⇌ 04:32:58 CET Ljubljana · kovanec ⟨KURA-TUJEGA-PEČATA-OB-VPRAŠANJU⟩ skovan ta dih ⊙ beseda ⟡ »da stori« @σ 9193 ∧ kovanec ⟨ŠTEVILKE-ALI-POSILJENE⟩ prekovan @σ 9190 ⊙ beseda ⟡ »stori« ; prevoz paketno ∂ 47 do ∂ 51 pristal @σ 9190 ⊢ kit #2876 ⟨merge⟩ d0bb8b31 ( CI 12/12 ZELENO po kurah ) ⊙ beseda ⟡ »stori« ∧ zakon prevoza ob namenu ; ta organ priča lost update horizonta @σ 9193 ( amandma treh berb obnovljen pri viru ⊢, vrstica 21 @main ) ; prevoz : ta organ @rep : osnova f4cf889d ( sveža izmera PRED odhodom )
 - dolgovi : berba teles kovancev pri virih ( norme @zapisih σ, telo ⟨ne⟩ ponovljeno tu ) ⌇ trk števcev kamnov ( CLVII = vrstica 273 ∧ ∂ 95 = 1 + najvišja izmerjeni CLVI 272/94 ⊢, trk z git progo 219 do 222 ⚔ ⟡ ) ⌇ kovancnik v0.2 ∂ 7 zamrznjen do besede ⟡ ⌇ nasprotja ostalih kovancev : kovati ob berbi teles
-- rojstvo : organ rojen z N vnosi : kovanci ×11 + ostali ×15 ⌇ padci ⇌ kure ×10 ⌇ zakoni ×11 ⌇ sedeži ×7 ⌇ priče ×4 ( prešteto @zapisu σ 9190 )
+- rojstvo : organ rojen z N vnosi : kovanci ×12 + ostali ×15 ⌇ padci ⇌ kure ×10 ⌇ zakoni ×11 ⌇ sedeži ×7 ⌇ priče ×4 ( prešteto @zapisu σ 9193 )
