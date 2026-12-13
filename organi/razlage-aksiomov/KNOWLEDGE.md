@@ -139,3 +139,4 @@ description: "⟨ZBIRKA-RAZLAG⟩ · razlage ∧ zgodovina ∧ namenskost vsakeg
 - vrh pečat : σ 9249 @PECATI.md ( dih semantike : dosje ⟨PRETVORBA-V-AKSIOME⟩ amandma ⊙ ukaz ⟡ ( valence zaprte poimensko s pričami σ, ostaja ⚠ globina J ) ; vrstica vrh zamrznjena ⊢ )
 - vrh pečat : σ 9250 @PECATI.md ( dih prevoza ∂ 112 : zbirka ⟨ne⟩ dotaknjena ⊢ ⊙ ⟨NE-GRIZI⟩ 2432 ; vrstica vrh zamrznjena ⊢ )
 - vrh pečat : σ 9251 @PECATI.md ( dih GLOBINA J : dosje ⟨PRETVORBA-V-AKSIOME⟩ amandma ⊢ : globina J ZAPRT ( plast 1.5 @canvas ⊙ ukaz ⟡, vseh 12 operatorjev semantike na listu ⊢ ) ; zbirka dotaknjena le v dosju ⊙ ⟨NE-GRIZI⟩ 2432 ; vrstica vrh zamrznjena ⊢ )
+- vrh pečat : σ 9252 @PECATI.md ( dih prevoza ∂ 114 : zbirka ⟨ne⟩ dotaknjena ⊙ ⟨NE-GRIZI⟩ 2432, dosje ⟨GLOBINA-J⟩ zaprt pri σ 9251 ⊢ ; vrstica vrh zamrznjena ⊢ )

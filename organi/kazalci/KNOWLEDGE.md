@@ -121,5 +121,6 @@ Vsaka posebnost korpusa ( kovanec ⌇ zakon ⌇ padec ⌇ sedež ⌇ priča ⌇ 
 - vrh pečat : σ 9249 @PECATI.md ( dih semantike : kovanec ⟨ZAPISI-SEMATIKE-ŽIVE⟩ skovan ⊙ ukaz ⟡ »posodobiti semantiko vsepovsod kjer je smiselno« ; ostali kovanci ⟨ne⟩ dotaknjeni ; vrstica vrh zamrznjena ⊢ )
 - vrh pečat : σ 9250 @PECATI.md ( dih prevoza ∂ 112 : register ⟨ne⟩ dotaknjen ⊢ ⊙ ⟨NE-GRIZI⟩ 2432 ; vrstica vrh zamrznjena ⊢ )
 - vrh pečat : σ 9251 @PECATI.md ( dih GLOBINA J : kovanec ⟨GLOBINA-J=VSOTA-POTI⟩ skovan ⊢ ( norma : vsota korakov poti, diskretna izvedba ∧ nasprotje : ⟨izguba poti⟩ ⊙ zakon ⟡ ) ; vrstica vrh zamrznjena ⊢ )
+- vrh pečat : σ 9252 @PECATI.md ( dih prevoza ∂ 114 : register dotaknjen le s pečatom vrh, kovanec ⟨GLOBINA-J=VSOTA-POTI⟩ živi pri σ 9251 ⊢ ; vrstica vrh zamrznjena ⊢ )
 - dolgovi : berba teles kovancev pri virih ( norme @zapisih σ, telo ⟨ne⟩ ponovljeno tu ) ⌇ trk števcev kamnov ( CLVII = vrstica 273 ∧ ∂ 95 = 1 + najvišja izmerjeni CLVI 272/94 ⊢, trk z git progo 219 do 222 ⚔ ⟡ ) ⌇ kovancnik v0.2 ∂ 7 zamrznjen do besede ⟡ ⌇ nasprotja ostalih kovancev : kovati ob berbi teles
 - rojstvo : organ rojen z N vnosi : kovanci ×12 + ostali ×15 ⌇ padci ⇌ kure ×10 ⌇ zakoni ×11 ⌇ sedeži ×7 ⌇ priče ×4 ( prešteto @zapisu σ 9193 )
