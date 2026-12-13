@@ -5,21 +5,23 @@
 from knjiznica import Igre
 
 PARI = [
-    {"a": "kip", "b": "telo"},
-    {"a": "spomin", "b": "izmera"},
-    {"a": "molk", "b": "berba"},
-    {"a": "ugibanje", "b": "preverba"},
-    {"a": "laž", "b": "dokaz"},
-    {"a": "sklep", "b": "prehod"},
+    {"a": "kip", "b": "telo", "zakaj": "Kip stoji in se ne dotika sveta; telo hodi in se izmeri v gibanju. Kar se nikoli ne spremeni, je nasprotje živega."},
+    {"a": "spomin", "b": "izmera", "zakaj": "Spomin pravi »bilo je tako«; izmera pokaže »preverjeno zdaj«. Eno nosi preteklost, drugo stoji tudi jutri."},
+    {"a": "molk", "b": "berba", "zakaj": "Molk pusti pričo nezapisano; berba jo izreče pri viru. Kar ni prebrano, še ne pričuje."},
+    {"a": "ugibanje", "b": "preverba", "zakaj": "Ugibanje steče brez dokaza; preverba stopi pred trditev. Eno je hitro, drugo drži."},
+    {"a": "laž", "b": "dokaz", "zakaj": "Laž je trditev z izmero ×0; dokaz je izmera, ki jo pretehta. Ena se izdaja, druga se izmeri."},
+    {"a": "sklep", "b": "prehod", "zakaj": "Sklep zapre vrata in ostane na mestu; prehod jih odpre in gre. Nasprotje je v gibanju."},
 ]
 PARI_DESNO = ["izmera", "telo", "dokaz", "prehod", "berba", "preverba"]
 
 
 def zacetek(prostor, domov):
-    stanje = {"izbran_levi": None, "izbrana_desna": None, "najdeni": [], "zmote": 0}
+    stanje = {"izbran_levi": None, "izbrana_desna": None, "najdeni": [], "zmote": 0,
+               "zadnja_razlaga": None}
 
     def presoji(leva, desna):
         if PARI[leva]["b"] == desna:
+            stanje["zadnja_razlaga"] = PARI[leva]["zakaj"]   # najden par pokaže razlago isti klik
             stanje["najdeni"] = stanje["najdeni"] + [leva]
             stanje["izbran_levi"] = None
             stanje["izbrana_desna"] = None
@@ -50,6 +52,8 @@ def zacetek(prostor, domov):
                 ("Ta par se ne iztehta, poskusi drugače." if zmota else "")),
             Igre.oznaka("stevec", str(len(stanje["najdeni"])) + "/" + str(len(PARI))),
         ]
+        if stanje.get("zadnja_razlaga"):
+            otroci.append(Igre.odstavek("razlaga", "zakaj: " + stanje["zadnja_razlaga"]))
         if stanje["izbran_levi"] is not None:
             otroci.append(Igre.odstavek("izbrano", "izbrano levo: " + PARI[stanje["izbran_levi"]]["a"]))
         if stanje["izbrana_desna"] is not None:

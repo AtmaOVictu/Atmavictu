@@ -6,12 +6,18 @@
 
 from knjiznica import Igre
 
+# ZAKON IGRE ⊙ ⟨LAŽ-DEFINIRANA-KOT-LAŽ⟩ @σ 9232 : kalup novih iger nosi zakon,
+# da igra, rojena iz vzorca, zakona ne pozabi.
+ZAKON_IGRE = ("Vsaka trditev v igri nosi izmero; kar je laž, je definirana kot laž "
+              "( izmera ×0 ∧ zakaj ). Igra brez izmere je kip.")
+
 
 def zacetek(prostor, domov):
     Igre.prazno(prostor)
     prostor.otroci.append(Igre.okvir("igra-glava", [
         Igre.glava(2, "igra-naslov", "Ime moje igre"),
         Igre.odstavek("navodilo", "Kratek ukaz igralcu."),
+        Igre.odstavek("zakon", ZAKON_IGRE),
     ]))
     prostor.otroci.append(Igre.okvir("igra-vrhnja", [
         Igre.oznaka("stevec", "1/1"),
