@@ -51,3 +51,4 @@ description: "AKSIOMI · register šestnajstih aksiomov korpusa Beseda je Ne ( �
 - vrh pečat : σ 9252 @PECATI.md ( dih prevoza ∂ 114 : baterija PASS=18 FAIL=0 ⊢ ta dih ; register ι + A-1 do A-16 ⟨ne⟩ dotaknjen ⊙ ⟨NE-GRIZI⟩ 2432 ; vrstica vrh zamrznjena ⊢ )
 - vrh pečat : σ 9253 @PECATI.md ( dih načrta : korpusni svet Ψ @canvas razdelek 5 rojen ⊢ ( lastni zakoni, koda kasneje ⊙ izbor ⟡ ) ; register ι + A-1 do A-16 ⟨ne⟩ dotaknjen ⊙ ⟨NE-GRIZI⟩ 2432 ; vrstica vrh zamrznjena ⊢ )
 - vrh pečat : σ 9254 @PECATI.md ( dih amandmaja ⟨NE-BRIŠI⟩ : register ι + A-1 do A-16 ⟨ne⟩ dotaknjen ⊙ ⟨NE-GRIZI⟩ 2432 ( ⟨NE-BRIŠI⟩ @24 = zakon korpusa, ⟨ne⟩ aksiom registra ; amandma ∧ kovanec ⟨NEIZBRISLJIVO⟩ @kazalci ) ; vrstica vrh zamrznjena ⊢ )
+- vrh pečat : σ 9255 @PECATI.md ( dih prevoza ∂ 117 : popravki σ 9254 po ⟨merge⟩ kita #2892 ⭢ rep ⊙ ukaz ⟡ VERBATIM »stori« ∧ ⟨SAMODEJNI-DOLGOVIK⟩ 2785 ; register ι + A-1 do A-16 ⟨ne⟩ dotaknjen ⊙ ⟨NE-GRIZI⟩ 2432 ; vrstica vrh zamrznjena ⊢ )

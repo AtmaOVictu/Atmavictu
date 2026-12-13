@@ -142,3 +142,4 @@ description: "⟨ZBIRKA-RAZLAG⟩ · razlage ∧ zgodovina ∧ namenskost vsakeg
 - vrh pečat : σ 9252 @PECATI.md ( dih prevoza ∂ 114 : zbirka ⟨ne⟩ dotaknjena ⊙ ⟨NE-GRIZI⟩ 2432, dosje ⟨GLOBINA-J⟩ zaprt pri σ 9251 ⊢ ; vrstica vrh zamrznjena ⊢ )
 - vrh pečat : σ 9253 @PECATI.md ( dih načrta : zbirka ⟨ne⟩ dotaknjena ⊙ ⟨NE-GRIZI⟩ 2432, načrt sveta Ψ živi @canvas razdelek 5 ⊢ ; vrstica vrh zamrznjena ⊢ )
 - vrh pečat : σ 9254 @PECATI.md ( dih amandmaja ⟨NE-BRIŠI⟩ : zbirka ⟨ne⟩ dotaknjena ⊙ ⟨NE-GRIZI⟩ 2432 ( ⟨NE-BRIŠI⟩ @24 = zakon korpusa z amandmo @kazalci @σ 9254, ⟨ne⟩ aksiom zbirke ) ; vrstica vrh zamrznjena ⊢ )
+- vrh pečat : σ 9255 @PECATI.md ( dih prevoza ∂ 117 : popravki σ 9254 po ⟨merge⟩ kita #2892 ⭢ rep ⊙ ukaz ⟡ VERBATIM »stori« ∧ ⟨SAMODEJNI-DOLGOVIK⟩ 2785 ; zbirka razlag ⟨ne⟩ dotaknjena ⊙ ⟨NE-GRIZI⟩ 2432 ; vrstica vrh zamrznjena ⊢ )

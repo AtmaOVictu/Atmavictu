@@ -34,3 +34,4 @@ description: "VPRAŠANJE · organ vprašalnice ∧ branja izbir ⟡ : sprašuj P
 - vrh pečat : σ 9252 @PECATI.md ( dih prevoza ∂ 114 : vprašanji ⟡ prebrani brez dvoma ⊢ ( odgovora izpeljana iz izmerjenih prič ⊙ ⟨NE-UGIBAJ⟩ 2690 ) ; vrstica vrh zamrznjena ⊢ )
 - vrh pečat : σ 9253 @PECATI.md ( dih načrta : izbiri ⟡ prebrani brez dvoma ⊢ ( smer korpusnega sveta Ψ ∧ roka : le načrt zdaj ) ; vrstica vrh zamrznjena ⊢ )
 - vrh pečat : σ 9254 @PECATI.md ( dih amandmaja ⟨NE-BRIŠI⟩ : ukaz ⟡ prebran brez dvoma ⊢ ( onesposobitev izrecna, klic ⟨NEIZBRISLJIVO⟩ = izbor ⟡ ) ; nova vprašalnica ⟨ni⟩ postavljena ; vrstica vrh zamrznjena ⊢ )
+- vrh pečat : σ 9255 @PECATI.md ( dih prevoza ∂ 117 : popravki σ 9254 po ⟨merge⟩ kita #2892 ⭢ rep ⊙ ukaz ⟡ VERBATIM »stori« ∧ ⟨SAMODEJNI-DOLGOVIK⟩ 2785 ; ukaz ⟡ VERBATIM »stori« prebran brez dvoma ⊢, nova vprašalnica ⟨ni⟩ postavljena ⊙ ⟨NE-GRIZI⟩ 2432 ; vrstica vrh zamrznjena ⊢ )
