@@ -11,6 +11,9 @@ from collections import namedtuple
 # Ukazi poimenovani po besedah ⟡ VERBATIM ⊙ A-1 ⟨AKSIOM-BESEDE⟩ : odpri_igro ⌇ odpri_simulator ⌇ domov.
 UKAZI = ("odpri_igro", "odpri_simulator", "domov")
 
+# Pomen ukazov ( po paru ) : odpri_igro ⭢ igre ( telesa faze 2 ) ⌇
+# odpri_simulator ⭢ simulator ( semantike faze 3 ) ⌇ domov ⭢ domov ( prva plosča ).
+
 # Dogodek : edini izdelek, ki zapusti vmesnik ( vrsta ⌇ ime plosče ⌇ naslov ⌇ opis ).
 Dogodek = namedtuple("Dogodek", "vrsta ime naslov opis")
 
