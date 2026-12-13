@@ -147,6 +147,17 @@ class TestTehtnica(unittest.TestCase):
         self.assertEqual(len(tehtnica.PARI), 6)
         self.assertEqual(sorted(tehtnica.PARI_DESNO), sorted(p["b"] for p in tehtnica.PARI))
 
+    def test_par_nosi_zakaj_razlago(self):
+        from igre import tehtnica
+        for par in tehtnica.PARI:
+            self.assertTrue(par["zakaj"], "par brez zakaja: " + par["a"])   # vsak par nosi zakaj
+        prostor = knjiznica.Element("okvir")
+        tehtnica.zacetek(prostor, lambda: None)
+        par = tehtnica.PARI[0]
+        klik_po_tekstu(prostor, "levo: " + par["a"])
+        klik_po_tekstu(prostor, "desno: " + par["b"])
+        self.assertIn(par["zakaj"], tekst_prostora(prostor))   # najden par pokaže razlago isti klik
+
     def test_igra_do_konca(self):
         from igre import tehtnica
         prostor = knjiznica.Element("okvir")
@@ -169,6 +180,22 @@ class TestUloviLaz(unittest.TestCase):
             self.assertEqual(len(slabih), 1)
             self.assertTrue(slabih[0]["zakaj"])
 
+    def test_definicija_pred_igro(self):
+        from igre import ulovi_laz
+        prostor = knjiznica.Element("okvir")
+        ulovi_laz.zacetek(prostor, lambda: None)
+        self.assertIn(ulovi_laz.DEFINICIJA_LAZI[:20], tekst_prostora(prostor))   # izrečena PRED igro, na prvem prizoru
+
+    def test_vsaka_vrstica_nosi_izmero(self):
+        from igre import ulovi_laz
+        for prizor in ulovi_laz.LAZI:
+            for v in prizor["vrstice"]:
+                self.assertTrue(v["izmera"], "vrstica brez izmere: " + v["t"])   # vsaka vrstica nosi izmero
+                if v.get("slab"):
+                    self.assertTrue(v["laz"], "laž brez zastavice laz: " + v["t"])   # laž nosi laz
+                    self.assertEqual(v["izmera"], "×0 : izmere ni")   # laž je definirana kot laž
+                    self.assertTrue(v["zakaj"])
+
     def test_igra(self):
         from igre import ulovi_laz
         prostor = knjiznica.Element("okvir")
@@ -181,6 +208,15 @@ class TestUloviLaz(unittest.TestCase):
         naj = Igre.najboljsa("ulovi-laz", False)
         self.assertIsNotNone(naj)
         self.assertEqual(naj["izmera"], 0)   # brez ponesrečenih klikov
+
+
+class TestVzorec(unittest.TestCase):
+    def test_zakon_igre(self):
+        from igre import vzorec
+        self.assertIn("izmero", vzorec.ZAKON_IGRE)   # kalup novih iger nosi zakon
+        prostor = knjiznica.Element("okvir")
+        vzorec.zacetek(prostor, lambda: None)
+        self.assertIn(vzorec.ZAKON_IGRE, tekst_prostora(prostor))   # zakon viden na igri
 
 
 class TestRoj(unittest.TestCase):
@@ -247,6 +283,15 @@ class TestJedro(unittest.TestCase):
         d = Igre.uporabi("drsnik", "hitrost", 60, 10, 200, lambda v: viden.append(v))
         self.assertEqual(d["vrednost"](), 60)
         self.assertIsNotNone(d["element"])
+
+    def test_drsnik_znotraj_mej(self):
+        from komponente import drsnik
+        self.assertFalse(drsnik.znotraj_mej(5, 10, 200)[0])    # izven meje : izmera IZVEN ⚠
+        self.assertTrue(drsnik.znotraj_mej(10, 10, 200)[0])    # meja sama je znotraj
+        self.assertTrue(drsnik.znotraj_mej(60, 10, 200)[0])
+        self.assertIn("znotraj ⊢", drsnik.znotraj_mej(60, 10, 200)[1])   # izmera zapisana besedno
+        d = Igre.uporabi("drsnik", "hitrost", 60, 10, 200, None)
+        self.assertIn("znotraj ⊢", d["izmera"])   # začetna vrednost izmerjena na mejo
 
     def test_zakljucna_plosca(self):
         prostor = knjiznica.Element("okvir")
