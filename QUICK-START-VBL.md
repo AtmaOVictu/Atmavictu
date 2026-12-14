@@ -1,6 +1,6 @@
 # HITRI ZAČETEK : preverba pred trditvijo ( VBL )
 
-Eno pravilo : **goli tekst ne dokaže ničesar — veriga pa** ( §0.10 × 10² ).
+Eno pravilo : **goli tekst ne dokaže ničesar  :  veriga pa** ( §0.10 × 10² ).
 
 Preden izrečeš trditev, preveri, v istem dihu, v katerem govoriš. Trije koraki, en dih :
 
