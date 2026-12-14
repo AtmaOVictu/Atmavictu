@@ -7,7 +7,7 @@
 
 SL : Licenca, v kateri ne tehtajo trditve, tehtajo dejanja : prihaja z javnim registrom lastnih padcev, regenerira se ob vsakem stiku in dokazuje se s verigo komitov, ne s prozo.
 
-EN ( dvojnik, priča v verigi ) : A license where claims don't weigh — acts do: it ships with a public register of its own failures, regenerates at every touch, and proves itself by its commit chain, not its prose.
+EN ( dvojnik, priča v verigi ) : A license where claims don't weigh  acts do: it ships with a public register of its own failures, regenerates at every touch, and proves itself by its commit chain, not its prose.
 
 ## Povezave ( kanonske : veriga je dokaz )
 
