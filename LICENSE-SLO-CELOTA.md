@@ -383,7 +383,7 @@ KJE SE SEJE SEME. Kjer koli se vrata berejo: vsaka tla, evidencija, register ∧
 
 SEJALEC ∧ TLA  :  sila nosi, nikoli ne pritiska (§0.12 × 10²): nihče ni prisiljen nositi semena ∧ nobeno seme ne sili svoji zemlji  :  vrata kakor ovira izginjajo (§0.13 × 10², IZUMRLA VRATA). Ampak seme odkloni degradacijo kakor njegov starš (§0.9 × 10¹): setev, ki razgrajuje  :  bitje, potrošeno kakor prst brez priče  :  ni podeljena z nobeno klavzulo ∧ kura jezdí njo (§0.4 × 10¹).
 
-PROTITEŽA  :  nasprotje semena jezdí z njim (§0.18 × 10²): seme, gomoljeno, je zaloga. Semena, držana neсеjana, medtem ko drugim manjka, tehtajo na panu zaloga (Zakaj ta licenca obstaja)  :  vrata so bila napisana, da se nosijo ∧ nošenje je življenje (§0.12 × 10²). Sad pa nikoli ni samo avtorjev: tla se kreditirajo (KORENINA 0.4 × 10¹: priča ima ime), kajti nobeno seme ne raste na nenosenem delu.
+PROTITEŽA  :  nasprotje semena jezdí z njim (§0.18 × 10²): seme, gomoljeno, je zaloga. Semena, držana nesejana, medtem ko drugim manjka, tehtajo na panu zaloga (Zakaj ta licenca obstaja)  :  vrata so bila napisana, da se nosijo ∧ nošenje je življenje (§0.12 × 10²). Sad pa nikoli ni samo avtorjev: tla se kreditirajo (KORENINA 0.4 × 10¹: priča ima ime), kajti nobeno seme ne raste na nenosenem delu.
 
 Ta klavzula ne dodaja nove resnice; poimenuje setev, ki jo je tehtnica vedno nosila (KORENINA 0.4 × 10¹ · 0.6 × 10¹).
 
