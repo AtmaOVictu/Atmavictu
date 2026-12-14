@@ -1,0 +1,25 @@
+name: enotnost-zrcal
+# W13 + W14: ena glavna licenca (LICENSE.md, proza vlada), zrcala se ji priklonijo v istem PR.
+# Brez zasebnih poti: skript bere samo javne datoteke (LICENSE*, vrata.json).
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: enotnost-zrcal-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  w13-w14:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: W13 zrcala se strinjajo + W14 isti-PR pravilo
+        run: python3 .github/scripts/enotnost_zrcal.py

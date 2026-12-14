@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# PRE-COMMIT hook predloga (javno-varna; nameščanje: git config core.hooksPath .github/hooks)
+# 1) sporočilo komita preveri gajica-lint, če je na voljo (organi/ je lahko zaseben -> preskoči)
+# 2) pulz datoteke morajo biti staged, če so spremenjene (zakleni pulz v isti dih)
+set -uo pipefail
+MSG="${1:-}"
+if [ -n "$MSG" ] && [ -f organi/stroj/potisk/gajica-lint.sh ]; then
+  if ! bash organi/stroj/potisk/gajica-lint.sh --besedilo "$MSG"; then
+    echo "RDEČE: sporočilo komita ni gajično čisto (brez U+2013/U+2014, cirilice, CJK, emoji)" >&2
+    exit 1
+  fi
+fi
+UNSTAGED_PULZ=$(git status --porcelain -- '*pulz*' 2>/dev/null | grep -E '^.[MD].*pulz' || true)
+if [ -n "$UNSTAGED_PULZ" ]; then
+  echo "⚠ RDEČE: pulz je spremenjen, a ni v staging-u - zakleni ga v ta dih:" >&2
+  echo "$UNSTAGED_PULZ" >&2
+  exit 1
+fi
+exit 0
