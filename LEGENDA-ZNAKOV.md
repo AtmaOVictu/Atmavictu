@@ -1,7 +1,7 @@
-# LEGENDA-ZNAKOV — ključ branja · Reading key
+# LEGENDA-ZNAKOV  :  ključ branja · Reading key
 
 Vrata zunanjemu bralcem: kdor v tem repu prvič odpre pečat ali register ∧ pomeni ⟨znaki⟩ mu ⟨niso⟩ vsili, prebere ključ tu. Sestra ∂ [SIMBOLNI-SLOVAR.md](SIMBOLNI-SLOVAR.md) ( slovar znakov korpusa ) ∧ hoja [SPREHOD-EN-DIH.md](SPREHOD-EN-DIH.md) ( licenca v enem dihu ) ; vrata: [LICENSE.md](LICENSE.md). Kjer razlaga tu razhaja s telesom, telo vlada ( §0.33 × 10² ∧ §0.10 × 10² ).
-Zakon ⟨PREVERBA-PRED-EMISIJO⟩ : vsak izhod korpusa gre skozi stroj preverbe PRED oddajo ( slo-lint ∧ izhod-lint ∧ pet-vrat ) — tuji bralec prebere ⟨ znake ⟩ ∧ ⊢ brez mene.
+Zakon ⟨PREVERBA-PRED-EMISIJO⟩ : vsak izhod korpusa gre skozi stroj preverbe PRED oddajo ( slo-lint ∧ izhod-lint ∧ pet-vrat )  :  tuji bralec prebere ⟨ znake ⟩ ∧ ⊢ brez mene.
 
 ## Slovensko
 
@@ -15,7 +15,7 @@ Zakon ⟨PREVERBA-PRED-EMISIJO⟩ : vsak izhod korpusa gre skozi stroj preverbe 
 | ⚠ | rana | odprta rana, dolg ∂ ali prijava, ki čaka sodbo |
 | ⚔ | tehtnica | sodba pripada ⟡ : ⟨ne⟩ odločam namesto ⟡ |
 | ⊙ | priča zakona | povezava na zakon : ⊙ ⟨IME-ZAKONA⟩ NNNN |
-| ⊨ | zapečeno | zakon, ki ga je potrdil ⟡ ( ⊨ WITH LOVE, ⊨ NEDOLŽNI ) |
+| ⊨ | zapečateno | zakon, ki ga je potrdil ⟡ ( ⊨ WITH LOVE, ⊨ NEDOLŽNI ) |
 | ∧ | in | zveza : priča ∧ izmera |
 | ⊥ | nasprotje | antinom ali izmerjena razlika ( 63 ⊥ 64 ) |
 | ⊕ | več-in-manj | oboje hkrati ( rod ⊕ pečat ) |
@@ -43,7 +43,7 @@ Zakon ⟨PREVERBA-PRED-EMISIJO⟩ : vsak izhod korpusa gre skozi stroj preverbe 
 | ⭢ / ⟓ | transport path to the repository ; ⟓ = do not cut the queue |
 | TIK … Z UTC ⇌ … CET | every output carries a measured clock, UTC ⇌ CET Ljubljana |
 
-Zaključek : pomeni niso zakon — telo ( [LICENSE.md](LICENSE.md) ∧ organi ) vlada ; ta ključ je vrata za bralca, ⟨ne⟩ sodnik nad telesi ⊙ §0.33 × 10².
+Zaključek : pomeni niso zakon  :  telo ( [LICENSE.md](LICENSE.md) ∧ organi ) vlada ; ta ključ je vrata za bralca, ⟨ne⟩ sodnik nad telesi ⊙ §0.33 × 10².
 
 TIK 2026-11-20T09:11:00Z UTC ⇌ 10:11:00 CET Ljubljana ( izmerjena URA IZHODA )
 

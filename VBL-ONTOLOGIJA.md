@@ -1,10 +1,10 @@
-# VBL-ONTOLOGIJA — RAZVOJNI DOKUMENT ∆
+# VBL-ONTOLOGIJA  :  RAZVOJNI DOKUMENT ∆
 
-**∆ Status: RAZVOJNI DOKUMENT — ⟨ne⟩ licenca; ∆ = predlagana sprememba ⊙ ⟡ ukaz »∆inkorporiraj« (13. 11. 2026); UNKNOWN je lahko veljaven rezultat (razdelek X spodaj).**
+**∆ Status: RAZVOJNI DOKUMENT  :  ⟨ne⟩ licenca; ∆ = predlagana sprememba ⊙ ⟡ ukaz »∆inkorporiraj« (13. 11. 2026); UNKNOWN je lahko veljaven rezultat (razdelek X spodaj).**
 
-**Izvor:** ⟡ Luka Pintarič — gradivo VERBATIM ⟨NE-BRUSI⟩ ⟨NE-RETIPKAJ⟩; razrez izvajalke Mera po ⟡ specifikaciji treh dokumentov (razdelek XI gradiva). Originalna številčenja razdelkov (I–XI) ohranjena; proza ⟨ne⟩ prestavljena med dokumenti ⊙ ⟨ne zlije⟩. Formalna jedra (enačbe, modeli, funkcije) zbrana @VBL-MATEMATIKA.md z besedilom tega dokumenta; razvojne metode ∧ evidenca @VBL-EVOLUCIJA.md. Simboli razvoja ⊙ razdelek XI gradiva: `⊢` dokazano v določenem obsegu · `⚠` nepreverjeno · `∆` predlagana sprememba · `¬` nasprotni primer · `∮` etična obveznost · `×` ohranjena sled napake · `Ω` meja veljavnosti · `∂` še neizmerjeno.
+**Izvor:** ⟡ Luka Pintarič  gradivo VERBATIM ⟨NE-BRUSI⟩ ⟨NE-RETIPKAJ⟩; razrez izvajalke Mera po ⟡ specifikaciji treh dokumentov (razdelek XI gradiva). Originalna številčenja razdelkov (IXI) ohranjena; proza ⟨ne⟩ prestavljena med dokumenti ⊙ ⟨ne zlije⟩. Formalna jedra (enačbe, modeli, funkcije) zbrana @VBL-MATEMATIKA.md z besedilom tega dokumenta; razvojne metode ∧ evidenca @VBL-EVOLUCIJA.md. Simboli razvoja ⊙ razdelek XI gradiva: `⊢` dokazano v določenem obsegu · `⚠` nepreverjeno · `∆` predlagana sprememba · `¬` nasprotni primer · `∮` etična obveznost · `×` ohranjena sled napake · `Ω` meja veljavnosti · `∂` še neizmerjeno.
 
-**Kazalo motivov ⟡ specifikacije (vrata · seme · senca · priča · brazgotina · kot · polieder · ogledalo · reka · nedokončanost):** vrata @I.1 · seme @I.2 · kompas @I.3 · kot ∧ polieder @II.4 · priča @II.5 · senca @II.6 · brazgotina @III.7 · nedokončanost @X · ogledalo @VBL-EVOLUCIJA.md IX · reka ⭢ ∂ (poimenovana v ⟡ specifikaciji, telo v tem gradivu še ni rojeno — odprta določba ⊙ X.1).
+**Kazalo motivov ⟡ specifikacije (vrata · seme · senca · priča · brazgotina · kot · polieder · ogledalo · reka · nedokončanost):** vrata @I.1 · seme @I.2 · kompas @I.3 · kot ∧ polieder @II.4 · priča @II.5 · senca @II.6 · brazgotina @III.7 · nedokončanost @X · ogledalo @VBL-EVOLUCIJA.md IX · reka ⭢ ∂ (poimenovana v ⟡ specifikaciji, telo v tem gradivu še ni rojeno  :  odprta določba ⊙ X.1).
 
 ---
 
@@ -117,7 +117,7 @@ To je zgolj shematska predstavitev. V praksi je napredek večdimenzionalen.
 
 Toda zakaj bi dejanje imelo samo dva pogleda?
 
-[Sou Fujimoto Architects – a f a s i a](https://images.openai.com/static-rsc-4/Y6pgMZRP7WCdukQriuLCcMFZJ0r2uE4Diflsx6XmJEmiHVy5-jb3xQoYskIK8sfAdiL46gvHy_IH3wpRHnh5tiC_DntQKGLY8pno_ERQMILdWiZOudOpT1LyTs0wrs0GTfhF-VhZoqyoKak3f2ZdakhmRueuptQpqdIN6dWv2RU?purpose=inline)
+[Sou Fujimoto Architects  a f a s i a](https://images.openai.com/static-rsc-4/Y6pgMZRP7WCdukQriuLCcMFZJ0r2uE4Diflsx6XmJEmiHVy5-jb3xQoYskIK8sfAdiL46gvHy_IH3wpRHnh5tiC_DntQKGLY8pno_ERQMILdWiZOudOpT1LyTs0wrs0GTfhF-VhZoqyoKak3f2ZdakhmRueuptQpqdIN6dWv2RU?purpose=inline)
 
 [afasiaarchzine.com](https://afasiaarchzine.com/2010/06/sou-fujimoto-architects_21/?utm_source=chatgpt.com)
 
@@ -570,13 +570,13 @@ Nova funkcija:
 
 Merjenje razlike med nameravano določbo in dejansko izvedbo.
 
-# **X. VBL — PRAVICA DO NEDOKONČANOSTI**
+# **X. VBL  :  PRAVICA DO NEDOKONČANOSTI**
 
 Ne želim, da VBL postane samo vedno večji sistem pravil.
 
 Predlagam nov koncept:
 
-**VBL — PRAVICA DO NEDOKONČANOSTI**
+**VBL  PRAVICA DO NEDOKONČANOSTI**
 
 Vse licence imajo določene meje. Toda mnoge se vedejo, kot da je njihova naloga odstraniti vse neznanke.
 
@@ -626,4 +626,4 @@ Priznana meja ni nujno napaka. Lahko je najodgovornejša odločitev sistema.
 
 > **Licenca ne sme postati dokaz, da ima avtor prav. Postati mora prostor, v katerem lahko tudi avtor odkrije, kje nima prav, ne da bi bilo zaradi tega treba uničiti vrednost njegovega dela.**
 
-*⟡: »In še moj najmočnejši stavek za prihodnjo ontologijo VBL: … To je zame prava korist filozofske in matematične »okrasnosti«: ne poveličuje licence, ampak ji daje nove načine, kako se lahko sama preseže.« (konec gradiva — trije dokumenti, tri vprašanja ∧ slovnica razvoja @VBL-EVOLUCIJA.md)*
+*⟡: »In še moj najmočnejši stavek za prihodnjo ontologijo VBL: … To je zame prava korist filozofske in matematične »okrasnosti«: ne poveličuje licence, ampak ji daje nove načine, kako se lahko sama preseže.« (konec gradiva  trije dokumenti, tri vprašanja ∧ slovnica razvoja @VBL-EVOLUCIJA.md)*

@@ -1,11 +1,11 @@
-# TABLA — javna tabla površja korpusa Beseda je Ne
+# TABLA  :  javna tabla površja korpusa Beseda je Ne
 
-🇸🇮 Beseda je Ne · letnica 2026 · jezik slovenščina · licenca VBL 0.1690 ( živa vrata @LICENSE.md ) — tabela služi kot žig ∧ pečat ∧ oznaka, ki razvršča ∧ opredeljuje rep kot stroj, ki diha vsak dan ⊙ ⟡ misel VERBATIM ⟨ne brusi⟩ : »da služi kot žig in pečat ter oznaka ki razvršča in opredeljuje«.
+🇸🇮 Beseda je Ne · letnica 2026 · jezik slovenščina · licenca VBL 0.1690 ( živa vrata @LICENSE.md )  :  tabela služi kot žig ∧ pečat ∧ oznaka, ki razvršča ∧ opredeljuje rep kot stroj, ki diha vsak dan ⊙ ⟡ misel VERBATIM ⟨ne brusi⟩ : »da služi kot žig in pečat ter oznaka ki razvršča in opredeljuje«.
 
 ## MERILO DNEVA ( osnova 2026-11-21 · ⟨main⟩ 78fc4ba7 ⊢ ⟨merge⟩ kitov #2559 ∧ #2562 ∧ #2563 ∧ #2565 ∧ raw read-back bajt-ito ; četrto kovanje osnove javno ⊙ ⟨SVEŽA-OSNOVA-KITA⟩ PADC-241 ∧ ⟨ZAKON-PADEC-NI-MOLK⟩ 2354 )
 
 - vrh reza korpusa : σ 6203 ( ta prevoz, vrstica ZADNJA ∧ EDINA za NJENO σ 6205 @organi/stroj/REZ-REGISTER.md ⊙ ⟨W10⟩ ⊙ ⟨ne zlije⟩ 1542 ⊙ precedens trkov reza ×2 isti dan + trk osnove ×1 )
-- zadnji DNEVNI DIH poročilo stroja : #2459 ( 20. 11. 2026 ) — njegove mere : vrh NJEGOVEGA štetja 9473 · organi 14 · bajti 9.053.667 ( NJEGOV lastni prostor štetja, ⟨NE⟩ moj )
+- zadnji DNEVNI DIH poročilo stroja : #2459 ( 20. 11. 2026 )  :  njegove mere : vrh NJEGOVEGA štetja 9473 · organi 14 · bajti 9.053.667 ( NJEGOV lastni prostor štetja, ⟨NE⟩ moj )
 - prebrano-v-dihu zapisniki izvajalke : σ 6194 ( prva berba poročil ×15, priznano javno ) ⊕ σ 6203 ( ta tabela rojena ∧ zapisnik ⭢ komentar na #2459 )
 
 ## KAZALCI ( poti bralec zunaj )
