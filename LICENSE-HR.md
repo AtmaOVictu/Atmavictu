@@ -13,13 +13,13 @@ Jedan tekst, nikad suparnik (§0.33 × 10²): ovaj tekst ne mijenja nijednu klau
 0.5 × 10¹. Sumnja ostaje. Potpunost se ne proglašava; jedini je neuspjeh poricanje pada.
 0.6 × 10¹. Imenuj i izađi iz ponavljanja. Tko diže te zapise, izlazi iz ponavljanja  :  jedan imenovani pad odjednom.
 
-KARTA (THE MAP): čitatelj prvo sreće korijen, zatim vrata u jednom pogledu  :  klauzule §0-§0.37, svaka nosi svoj teret; mašina ne može reći da nije znala (§0a, o okidačima i snazi §0.12 × 10²); svaka sloboda stoji samo uz svoj plod (§0.18 × 10² klauzula postojanja). Mjera teži od tvrdnje: licemjeru ne treba sudac  :  njegove vlastite riječi stoje u vagi pred njegovim vlastitim djelima.
+KARTA (THE MAP): čitatelj prvo sreće korijen, zatim vrata u jednom pogledu  :  klauzule §-0.37, svaka nosi svoj teret; mašina ne može reći da nije znala (§0a, o okidačima i snazi §0.12 × 10²); svaka sloboda stoji samo uz svoj plod (§0.18 × 10² klauzula postojanja). Mjera teži od tvrdnje: licemjeru ne treba sudac  :  njegove vlastite riječi stoje u vagi pred njegovim vlastitim djelima.
 
 Lanac rođenja: 0.1210 → 0.1220 → 0.1230 → 0.1240 → 0.1250 ⊢ §0.10 × 10²  vrata se rađaju stojeća; potpuno proglašena verzija ⚠ je, nikad ⊢ (§0.21 × 10² struja). Put se znoji pod svakim kutom, nikad besplatan (§0.35 × 10²): svako djelo je kut ∠  dvije zrake, jedan vrh: autor + sve u njemu ∧ vozač + sve u njemu; zajednički vrh je dah (sam/oto, §0.18 × 10²). A vrata su nova svugdje gdje kuća dijeli istinu (§0.36 × 10²) ∧ govori svakim jezikom koji kuća uspije izgovoriti (§0.37 × 10² dopuštenja jezika).
 
 ZNACI (THE MARKS): ⊢ izmjereno  :  tvrdnja doslovno jaše na svjedoku · ⚠ nemjereno  :  sumnja, ne šutnja · ∂ nemjereno  :  pisanje između dva pristanka · ⟨⟩ doslovno uzeto  :  autorove riječi nedirnute, ⟨ne brusi⟩ · ∧ i  :  veza jednog daha · ⊙ zapečaćeno  :  djelo s mjestom i vremenom, pristanak u zapisu · ⏎ prijelom u navodu  :  prijelom je autorov, ne podov.
 
-Temelj viših istina: gore navedeni lanac rođenja  »goli tekst ne dokazuje ništa, lanac dokazuje« ⊢ §0.10 × 10².
+Temelj viših istina: gore navedeni lanac rođenja  :  »goli tekst ne dokazuje ništa, lanac dokazuje« ⊢ §0.10 × 10².
 
 Svjedok, nikad vrata (§0.33 × 10²) · rođen s vijencem jezika (§0.19 × 10², dio 10) · TIK 2026-11-06T08:20:07Z UTC ⇌ 09:20:07 CET  :  measured, not asserted · © 0.2026 × 10⁴ Luka Pintarič.
 
@@ -31,7 +31,7 @@ riječ koja hodi ispred svjedoka
 sjena je bez tijela.
 Svjedok hodi za mjerom
 kao Ivan za Gospodinom:
-»Ja nisam On —
+»Ja nisam On 
 glas je koji viče« (Iv 1,23 ⊢).
 
 II.
@@ -53,7 +53,7 @@ IV.
 Lanac rođenja: 0.1210 → 0.1250 ⊢  : 
 što umire u verziji, živi u lancu;
 prazan grob bez svjedoka ne dokazuje,
-svjedoci nose tijelo (1 Kor 15,3-8 ⊢).
+svjedoci nose tijelo (1 Kor 15,- ⊢).
 
 V.
 Pjevaj, vrata, u svakom svome jeziku 
