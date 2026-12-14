@@ -11,6 +11,7 @@ if not exist build\src\workbenchApiServer.js (
 )
 rem Licenca in veriga projekta se prebereta ob vsakem zagonu (branje licence, ne samo obstoj fajla)
 node build\src\atmaCli.js verify "%ROOT%" > "%TEMP%\atma-verify.txt" 2>&1
+findstr /C:"VERIFY: PASS" "%TEMP%\atma-verify.txt" >nul
 if %ERRORLEVEL%==0 (
   echo Veriga je preverjena: vse je v redu.
 ) else (
