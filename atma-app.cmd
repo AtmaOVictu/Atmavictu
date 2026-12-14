@@ -23,7 +23,7 @@ set "EXTRA="
 if exist canon set "EXTRA=%CD%\canon"
 if not "%EXTRA%"=="" echo Knjižnica znanja (branje): %EXTRA%
 start "Atmavictu API" /min node build\src\workbenchApiServer.js "%ROOT%" 4173 %EXTRA%
-timeout /t 2 /nobreak >nul
+ping -n 3 127.0.0.1 >nul
 echo Aplikacija tece na http://127.0.0.1:4173
 if exist src-tauri\target\release\atmavictu.exe (
   start "" src-tauri\target\release\atmavictu.exe
