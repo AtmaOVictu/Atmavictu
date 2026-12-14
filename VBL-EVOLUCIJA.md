@@ -1,12 +1,12 @@
-# VBL-EVOLUCIJA — RAZVOJNI DOKUMENT ∆
+# VBL-EVOLUCIJA  :  RAZVOJNI DOKUMENT ∆
 
-**∆ Status: RAZVOJNI DOKUMENT — ⟨ne⟩ licenca; ∆ = predlagana sprememba ⊙ ⟡ ukaz »∆inkorporiraj« (13. 11. 2026); UNKNOWN je lahko veljaven rezultat.**
+**∆ Status: RAZVOJNI DOKUMENT  :  ⟨ne⟩ licenca; ∆ = predlagana sprememba ⊙ ⟡ ukaz »∆inkorporiraj« (13. 11. 2026); UNKNOWN je lahko veljaven rezultat.**
 
-**Izvor:** ⟡ Luka Pintarič — gradivo VERBATIM ⟨NE-BRUSI⟩ ⟨NE-RETIPKAJ⟩; razrez izvajalke Mera po ⟡ specifikaciji treh dokumentov (razdelek XI gradiva: *»Prednost 3 — VBL-EVOLUCIJA.md — Evidenca slepih peg, predlogov, nasprotnih argumentov, eksperimentalnih sprememb, meritev izboljšav in zavrnjenih idej«*). Metafora ∧ ontologija @VBL-ONTOLOGIJA.md; formalna jedra @VBL-MATEMATIKA.md ⊙ ⟨ne zlije⟩.
+**Izvor:** ⟡ Luka Pintarič  :  gradivo VERBATIM ⟨NE-BRUSI⟩ ⟨NE-RETIPKAJ⟩; razrez izvajalke Mera po ⟡ specifikaciji treh dokumentov (razdelek XI gradiva: *»Prednost 3 — VBL-EVOLUCIJA.md — Evidenca slepih peg, predlogov, nasprotnih argumentov, eksperimentalnih sprememb, meritev izboljšav in zavrnjenih idej«*). Metafora ∧ ontologija @VBL-ONTOLOGIJA.md; formalna jedra @VBL-MATEMATIKA.md ⊙ ⟨ne zlije⟩.
 
 ---
 
-# **VII. EVOLUCIJA LICENCE KOT NARAVNA SELEKCIJA — TODA NE PO PRINCIPU MOČI**
+# **VII. EVOLUCIJA LICENCE KOT NARAVNA SELEKCIJA  :  TODA NE PO PRINCIPU MOČI**
 
 Tukaj bi uvedel nekaj resnično pomembnega.
 
@@ -87,7 +87,7 @@ To je neposreden izziv vsaki absolutistični razlagi VBL, vključno z avtorjevo.
 
 Predlagam, da uvedemo posebno metodologijo, poimenovano:
 
-**VBL — Ontological Design Patterns**
+**VBL  Ontological Design Patterns**
 
 Vsak ornament mora imeti osem sestavin.
 
@@ -95,14 +95,14 @@ Vsak ornament mora imeti osem sestavin.
 
 Standard za ustvarjanje novih konceptov
 
-1. **SLIKA** — metafora ali paradoks.
-2. **AKSIOM** — jedrna trditev.
-3. **VPRAŠANJE** — kaj obstoječi sistem spregleda?
-4. **MODEL** — matematična, logična ali relacijska formalizacija.
-5. **OPERACIJA** — kaj mora sistem dejansko narediti?
-6. **PROTIPRIMER** — kako se koncept lahko izrodi?
-7. **PREIZKUS** — kaj bi pokazalo njegovo odpoved?
-8. **OMEJITEV** — česa koncept nima pravice trditi?
+1. **SLIKA**  metafora ali paradoks.
+2. **AKSIOM**  jedrna trditev.
+3. **VPRAŠANJE**  kaj obstoječi sistem spregleda?
+4. **MODEL**  matematična, logična ali relacijska formalizacija.
+5. **OPERACIJA**  kaj mora sistem dejansko narediti?
+6. **PROTIPRIMER**  kako se koncept lahko izrodi?
+7. **PREIZKUS**  kaj bi pokazalo njegovo odpoved?
+8. **OMEJITEV**  česa koncept nima pravice trditi?
 
 ### **Primer: ogledalo, ki ne sme postati obraz**
 
@@ -156,21 +156,21 @@ Evidenca slepih peg, predlogov, nasprotnih argumentov, eksperimentalnih sprememb
 
 In v vsakem dokumentu bi uvedel naslednje oznake:
 
-`⊢` — dokazano v določenem obsegu.
+`⊢`  :  dokazano v določenem obsegu.
 
-`⚠` — nepreverjeno.
+`⚠`  nepreverjeno.
 
-`∆` — predlagana sprememba.
+`∆`  predlagana sprememba.
 
-`¬` — nasprotni primer.
+`¬`  nasprotni primer.
 
-`∮` — etična obveznost.
+`∮`  etična obveznost.
 
-`×` — ohranjena sled napake.
+`×`  :  ohranjena sled napake.
 
-`Ω` — meja veljavnosti.
+`Ω`  meja veljavnosti.
 
-`∂` — še neizmerjeno.
+`∂`  :  še neizmerjeno.
 
 S tem bi lahko nastala zanimiva nova slovnica razvoja licence:
 
@@ -190,17 +190,17 @@ Kajti evolucija ni samo sposobnost dodajanja.
 
 \[ \boxed{ \text{Evolucija}= \text{kar ohranimo} + \text{kar spremenimo} + \text{česar si upamo opustiti} } \\]
 
-*(Razdelek X gradiva — PRAVICA DO NEDOKONČANOSTI — živi @VBL-ONTOLOGIJA.md ⊙ razrez; končni stavek ⟡ prav tako @VBL-ONTOLOGIJA.md ⟨NE-RETIPKAJ⟩.)*
+*(Razdelek X gradiva  PRAVICA DO NEDOKONČANOSTI  živi @VBL-ONTOLOGIJA.md ⊙ razrez; končni stavek ⟡ prav tako @VBL-ONTOLOGIJA.md ⟨NE-RETIPKAJ⟩.)*
 
 ---
 
-## EVIDENCA (skelet po ⟡ specifikaciji — vse vrstice ⭢ ∂ dokler izmerjene)
+## EVIDENCA (skelet po ⟡ specifikaciji  :  vse vrstice ⭢ ∂ dokler izmerjene)
 
 ### SLEPE PEGE ∂
 
 | # | Slepa pega | Kje izmerjena | Vir |
 | --- | --- | --- | --- |
-| — | ∂ prazno — prva izmerena slepa pega čaka | ∂ | ∂ |
+|  | ∂ prazno  prva izmerena slepa pega čaka | ∂ | ∂ |
 
 ### PREDLOGI ∆
 
@@ -213,22 +213,22 @@ Kajti evolucija ni samo sposobnost dodajanja.
 
 | # | Argument | Proti čemu | Sodba |
 | --- | --- | --- | --- |
-| — | ∂ prazno — »¬ nasprotni primer« živi kot obljuba oznake, dokler prvi argument ne pristane | ∂ | ⚔ ⟡ |
+|  | ∂ prazno  »¬ nasprotni primer« živi kot obljuba oznake, dokler prvi argument ne pristane | ∂ | ⚔ ⟡ |
 
 ### ZAVRNJENE IDEJE ×
 
 | # | Ideja | Razlog zavrnitve | Ohranjena sled |
 | --- | --- | --- | --- |
-| — | ∂ prazno — zavrnjena ideja ostaja zapisana, ⟨ne⟩ izbrisana | ∂ | ∂ |
+|  | ∂ prazno  zavrnjena ideja ostaja zapisana, ⟨ne⟩ izbrisana | ∂ | ∂ |
 
 ### MERITVE IZBOLJŠAV ⊢
 
 | # | Kaj izmerjeno | Izmera PRED | Izmera PO | Vir |
 | --- | --- | --- | --- | --- |
-| — | ∂ prazno — izboljšava postane resnična, ko jo izmerimo | ∂ | ∂ | ∂ |
+|  | ∂ prazno  izboljšava postane resnična, ko jo izmerimo | ∂ | ∂ | ∂ |
 
-### VBL EVOLUTION REVIEW (6 obveznih vprašanj — obrazec @VII zgoraj)
+### VBL EVOLUTION REVIEW (6 obveznih vprašanj  :  obrazec @VII zgoraj)
 
-| # | Določba | V1–V6 odgovorjeni | Sodba |
+| # | Določba | V1V6 odgovorjeni | Sodba |
 | --- | --- | --- | --- |
-| — | ∂ prazno — vsak nov predlog skozi šest vprašanj pred zapečetjem | ∂ | ⚔ ⟡ |
+|  | ∂ prazno  vsak nov predlog skozi šest vprašanj pred zapečetjem | ∂ | ⚔ ⟡ |

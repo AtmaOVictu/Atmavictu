@@ -18,7 +18,7 @@ Pomeni, da mora imeti jasno določeno:
 - zgodovino sprememb.
 Predlagam ime:
 
-AXIOM OF REVERSIBLE UNDERSTANDING — AKSIOM POPRAVLJIVEGA RAZUMEVANJA.
+AXIOM OF REVERSIBLE UNDERSTANDING  :  AKSIOM POPRAVLJIVEGA RAZUMEVANJA.
 \[
 A\rightarrow U\rightarrow Q\rightarrow
 \begin{cases}
@@ -38,7 +38,7 @@ To bi licenco varovalo pred tem, da bi svoje začetne intuicije sčasoma razglas
 
 XXIX. NAJVEČJI RAZVOJNI PREDLOG: VBL KOT SAMOKRITIČNI UČNI STROJ
 Zdaj združiva vse skupaj.
-VBL — EVOLUCIJSKA ZANKA
+VBL  :  EVOLUCIJSKA ZANKA
 Predlagana arhitektura razvoja
 ONTOLOGIJA
 
@@ -133,7 +133,7 @@ In zadnji:
 \]
 
 
-Moj sklep: ne dodajajmo samo novih členov — ustvarimo nove načine odkrivanja členov, ki jih še ni
+Moj sklep: ne dodajajmo samo novih členov  ustvarimo nove načine odkrivanja členov, ki jih še ni
 Vidim tri različne vrste prihodnjega dela:
 
 Ontološko delo: odkrivanje novih pomenov, simbolov, paradoksov in odnosov.
