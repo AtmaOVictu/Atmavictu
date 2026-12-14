@@ -1,9 +1,9 @@
 {
   "license": "VBL — Verification Before Assertion License",
-  "version": "0.1730 × 10⁴",
+  "version": "0.1700 × 10⁴",
   "law": "§0a(a) — identification of covered material by manifest; §0a(b) rides beneath: LICENSE.md carries itself",
-  "measured_at_date": "2.2 × 10¹. 0.11 × 10². 0.2026 × 10⁴",
-  "measured_against": "RODOVA SESTER 0.1710–0.1730 ( rez σ 6310–6312, 22. 11. 2026 ) : measured_against → živa vrata = rod 0.1730 ⊨ IPA-SESTRA ⊙ ⟡ UKAZ VERBATIM ⟨ne brusi⟩ ⚔ ⟨BESEDA-⟡-NEDOTAKNJIVA⟩: »stori to« ⊙ ⟨ZAKON-DAJ=RECI⟩ @σ 5586 ∧ ⟨STORI-VSAK-IZBOR⟩ σ 5522 ( sestre : rod 0.1710 ⊨ ETIKA-VRATA · rod 0.1720 ⊨ GAJICA-SESTRA · rod 0.1730 ⊨ IPA-SESTRA ) ⊕ vrstica 1 telesa ostaja rod 0.1700 ⊙ ⟨NE-BRIŠI⟩ 24 ∧ prejšnja osnova @87075f99",
+  "measured_at_date": "1.4 × 10¹. 0.12 × 10². 0.2026 × 10⁴",
+  "measured_against": "ROJSTVO VRAT 0.1700 ( rez σ 6237, 21. 11. 2026 ) : živa vrata = rod 0.1700 ⊨ ZLO-VRATA — proza telesa @⟨main⟩ 5b485cfc : 125.645 B · md5 0f103ee42f1e3f56dbcbdfeb8197c9a3 · sha256 a84408507e8f4fb01556fb9540b397ffa329aee45aa6ebd7f27cf2eef81651c2 ⊙ izmerjeno pri viru 14. 12. 2026 ( ⟨date -u⟩ 2026-12-14T05:32:56Z ∧ ⟨md5sum⟩ ∧ ⟨sha256sum⟩ ∧ ⟨git ls-files -s⟩ = ⟨git hash-object⟩ = 5b485cfc ) ; sestre 0.1710 ∧ 0.1720 ∧ 0.1730 ( rez σ 6310–6312, 22. 11. 2026 ) so SESTRSKI ZAPISI rojstev, ⟨ne⟩ živa vrata ⊙ KURA σ 6474 : prejšnja izdaja tega manifesta je merila verzijo 0.1730 nad zapisi rojstev, ⟨ne⟩ nad telesom licence — napačna izmera ⊥ ⟨NE-UGIBAJ⟩ 2690 ∧ ⟨ZAKON-PADEC-NI-MOLK⟩ 2354 ; glava reizdana 14. 12. 2026 isti dih ( PADC-456 )",
   "items": [
     {
       "path": "LICENSE.md",
