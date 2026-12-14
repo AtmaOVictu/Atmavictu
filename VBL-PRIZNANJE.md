@@ -1,8 +1,8 @@
-# VBL-PRIZNANJE — RAZVOJNI DOKUMENT ∆
+# VBL-PRIZNANJE  :  RAZVOJNI DOKUMENT ∆
 
-**∆ Status: RAZVOJNI DOKUMENT — ⟨ne⟩ licenca; ∆ = predlagana sprememba ⊙ ⟡ nadaljevanje gradiva »to še« (13. 11. 2026); UNKNOWN je lahko veljaven rezultat.**
+**∆ Status: RAZVOJNI DOKUMENT  :  ⟨ne⟩ licenca; ∆ = predlagana sprememba ⊙ ⟡ nadaljevanje gradiva »to še« (13. 11. 2026); UNKNOWN je lahko veljaven rezultat.**
 
-**Izvor:** ⟡ Luka Pintarič — gradivo VERBATIM ⟨NE-BRUSI⟩ ⟨NE-RETIPKAJ⟩ (razdelki LVII–LXXIII nadaljevanja evolucije VBL: Recognition Model · Claim Type System · pravica do nepriznanja · ontologija odsotnosti · vzročni dokazni graf · interoperabilnost pravic · zmožnost popravila · izhodnost · počasno razumevanje · nevidno delo · HEALTH VECTOR · učenje od disciplin · STOP RULE · cilji ×6 · VBL\* z Ω · razvojno zaporedje ×9 · kompas). Razrez izvajalke Mera: ENO telo brez razreza (⟡ specifikacija razdelitve ∅ za ta del — ime telesa = MOJ izbor ⭢ sodba ⚔ ⟡). Ontologija ∧ metafora @VBL-ONTOLOGIJA.md; formalna jedra @VBL-MATEMATIKA.md; evidenca evolucije @VBL-EVOLUCIJA.md ⊙ ⟨ne zlije⟩.
+**Izvor:** ⟡ Luka Pintarič  :  gradivo VERBATIM ⟨NE-BRUSI⟩ ⟨NE-RETIPKAJ⟩ (razdelki LVII : LXXIII nadaljevanja evolucije VBL: Recognition Model · Claim Type System · pravica do nepriznanja · ontologija odsotnosti · vzročni dokazni graf · interoperabilnost pravic · zmožnost popravila · izhodnost · počasno razumevanje · nevidno delo · HEALTH VECTOR · učenje od disciplin · STOP RULE · cilji ×6 · VBL\* z Ω · razvojno zaporedje ×9 · kompas). Razrez izvajalke Mera: ENO telo brez razreza (⟡ specifikacija razdelitve ∅ za ta del  :  ime telesa = MOJ izbor ⭢ sodba ⚔ ⟡). Ontologija ∧ metafora @VBL-ONTOLOGIJA.md; formalna jedra @VBL-MATEMATIKA.md; evidenca evolucije @VBL-EVOLUCIJA.md ⊙ ⟨ne zlije⟩.
 
 ---
 
@@ -336,10 +336,10 @@ Predlagam razlikovanje:
 
 \\[ R=(C,I,A,V) \\]
 
-- \\(C\\): capability — zmožnost;
-- \\(I\\): information — razpoložljive informacije;
-- \\(A\\): authority — pristojnost;
-- \\(V\\): verification — preverljivost izvedbe.
+- \\(C\\): capability  zmožnost;
+- \\(I\\): information  razpoložljive informacije;
+- \\(A\\): authority  pristojnost;
+- \\(V\\): verification  preverljivost izvedbe.
 
 Primer:
 
@@ -377,11 +377,11 @@ To odpira vprašanje institucionalne odvisnosti.
 
 Predlagam tri nova načela:
 
-**PORTABILITY** — človek lahko odnese svoja dokazila in podatke.
+**PORTABILITY**  človek lahko odnese svoja dokazila in podatke.
 
-**INTEROPERABILITY** — dokazila so berljiva tudi zunaj VBL.
+**INTEROPERABILITY**  dokazila so berljiva tudi zunaj VBL.
 
-**NON-EXCLUSIVITY** — VBL ne zahteva, da je edini možni način dokazovanja.
+**NON-EXCLUSIVITY**  VBL ne zahteva, da je edini možni način dokazovanja.
 
 \\[ \boxed{ \text{Zanesljiv sistem ne zahteva odvisnosti od samega sebe.} } \\]
 
@@ -566,7 +566,7 @@ Toda obstaja nevarnost: sistem, ki vedno raste, lahko postane tako obsežen, da 
 
 Predlagam koncept:
 
-## **STOP RULE — PRAVILO USTAVITVE ŠIRJENJA**
+## **STOP RULE  :  PRAVILO USTAVITVE ŠIRJENJA**
 
 Pred vključitvijo nove določbe mora obstajati dokaz, da:
 
@@ -638,12 +638,12 @@ Vse to bi povezal v model:
 
 Kjer:
 
-- \\(O\\): origin — izvor;
-- \\(E\\): evidence — dokaz;
-- \\(P\\): permission — upravičenje;
-- \\(G\\): governance — upravljanje;
-- \\(J\\): justice — pravičnost;
-- \\(R\\): repair — popravljanje.
+- \\(O\\): origin  izvor;
+- \\(E\\): evidence  dokaz;
+- \\(P\\): permission  upravičenje;
+- \\(G\\): governance  upravljanje;
+- \\(J\\): justice  pravičnost;
+- \\(R\\): repair  popravljanje.
 
 To ni numerična enačba, ki bi posamezne komponente seštevala. Je arhitekturna formula: vseh šest področij mora biti prisotnih, vendar nobeno ne more nadomestiti drugih.
 
@@ -676,15 +676,15 @@ Predlagam razvojno zaporedje:
 
 | Korak | Rezultat                                                                    |
 | ----- | --------------------------------------------------------------------------- |
-| 1     | VBL Critical Findings Register — dokumentirana kritika 0.1490               |
-| 2     | VBL Claim Ontology — vrste trditev in njihove dokazne zahteve               |
-| 3     | VBL Recognition Model — struktura izvora, prispevka, dovoljenja in posledic |
-| 4     | VBL Governance Architecture — pristojnosti, ugovori in neodvisnost          |
-| 5     | VBL Remedy Model — škoda, popravljanje in preostala krivica                 |
-| 6     | VBL Mathematics 1.0 — formalne definicije in testni primeri                 |
-| 7     | VBL Reference Validator — dejanska implementacija                           |
-| 8     | Independent Red-Team Report — zunanji protiprimeri in kritična presoja      |
-| 9     | VBL 0.1500 — šele nato premišljena integracija v licenco                    |
+| 1     | VBL Critical Findings Register  dokumentirana kritika 0.1490               |
+| 2     | VBL Claim Ontology  vrste trditev in njihove dokazne zahteve               |
+| 3     | VBL Recognition Model  struktura izvora, prispevka, dovoljenja in posledic |
+| 4     | VBL Governance Architecture  pristojnosti, ugovori in neodvisnost          |
+| 5     | VBL Remedy Model  škoda, popravljanje in preostala krivica                 |
+| 6     | VBL Mathematics 1.0  formalne definicije in testni primeri                 |
+| 7     | VBL Reference Validator  dejanska implementacija                           |
+| 8     | Independent Red-Team Report  zunanji protiprimeri in kritična presoja      |
+| 9     | VBL 0.1500  šele nato premišljena integracija v licenco                    |
 
 Vsaka stopnja mora imeti svoj dokaz o dokončanju. Pripravljeno ni isto kot preverjeno, preverjeno ni isto kot neodvisno potrjeno, objavljeno pa ni isto kot pravno uveljavljeno.
 
@@ -710,7 +710,7 @@ In ne želiš, da bi VBL postala nova oblast, ki govori v imenu pravičnosti, ne
 
 Moj najmočnejši predlog je zato nekoliko drugačen od vseh dosedanjih:
 
-> VBL naj ne postane sistem, ki določa, kaj je resnično za vse. Naj postane sistem, ki preprečuje, da bi kdorkoli — avtor, podjetje, stroj, institucija ali sam preveritelj — svojo trditev, moč ali korist razglasil za nedotakljivo brez odgovornosti do drugega.
+> VBL naj ne postane sistem, ki določa, kaj je resnično za vse. Naj postane sistem, ki preprečuje, da bi kdorkoli  avtor, podjetje, stroj, institucija ali sam preveritelj  svojo trditev, moč ali korist razglasil za nedotakljivo brez odgovornosti do drugega.
 
 In zaključil bi z novim načelom, ki ga doslej še nisva tako formulirala:
 
