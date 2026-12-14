@@ -18,7 +18,11 @@ if %ERRORLEVEL%==0 (
   echo POZOR: preverba ni uspela - preglej izpis spodaj, potem nadaljuj.
   type "%TEMP%\atma-verify.txt"
 )
-start "Atmavictu API" /min node build\src\workbenchApiServer.js "%ROOT%" 4173
+rem Knjižnica znanja (corpus) se priključi kot dodatna, samo za branje
+set "EXTRA="
+if exist canon set "EXTRA=%CD%\canon"
+if not "%EXTRA%"=="" echo Knjižnica znanja (branje): %EXTRA%
+start "Atmavictu API" /min node build\src\workbenchApiServer.js "%ROOT%" 4173 %EXTRA%
 timeout /t 2 /nobreak >nul
 echo Aplikacija tece na http://127.0.0.1:4173
 if exist src-tauri\target\release\atmavictu.exe (
