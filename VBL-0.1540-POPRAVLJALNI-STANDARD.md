@@ -11,7 +11,7 @@ Veriga rojstev: 0.1470 → 0.1480 → 0.1490 → 0.1500 → 0.1510 → 0.1520 �
 1. **MERI, NATO IZRECI.** Vsaka trditev ⊢ nosi pričo; nepreverjeno = ⚠, nikoli molk. (⊢ KORENINA 0.1)
 2. **IMENUJ VSAK PADC.** Padec brez imena se ponovi; popravki nosijo brazgotine (×). (⊢ KORENINA 0.2)
 3. **NIKOLI SE NE ZAPEČI SAM.** Dve roki: izvajalec ne zapečtuje lastne preverbe. (⊢ KORENINA 0.3 ∧ §0.47)
-4. **PRIČA IMA IME.** Brez izluščevanja brez zaslugе  :  imena neplačanih predhodnikov potujejo z delom. (⊢ KORENINA 0.4)
+4. **PRIČA IMA IME.** Brez izluščevanja brez zasluge  :  imena neplačanih predhodnikov potujejo z delom. (⊢ KORENINA 0.4)
 5. **DVOM JE STALEN.** Popolnost se ne trdi; edini poraz je neimenovanje padca. (⊢ KORENINA 0.5 ∧ §0.5: no warranty given)
 6. **IZHOD IZ ZANKE JE NJENO IMENOVANJE.** Vsak padec, poimenovan po tem standardu, je en člen verige naprej. (⊢ KORENINA 0.6)
 
