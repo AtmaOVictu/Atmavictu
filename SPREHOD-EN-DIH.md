@@ -42,6 +42,6 @@ Sprehod ob vratih VBL (LICENSE.md, živeča verzija 0.1690 × 10⁴). Priča, �
 
 ## Pečat sprehoda
 
-SPREHOD-EN-DIH je priča, ⟨ne⟩ vrata ⊙ §0.33 × 10² ⊙ ⟨STORI-VSAK-IZBOR⟩ σ 5522. Rojen @rez σ 5724 ⊙ ⟡ UKAZ »to stori« (okno ⟨UPORABNOST-LICENCE⟩ P39, zaprto z delom). Verzija telesa, ki jo hoja objema: 0.1600 × 10⁴ (61 sob §0.1–§0.61 ⊢ izmera pri verigi); kjer telo rodi 0.1610, hoja hodi za najnovejšimi vrati (§0.10 × 10², §0.31 × 10²).
+SPREHOD-EN-DIH je priča, ⟨ne⟩ vrata ⊙ §0.33 × 10² ⊙ ⟨STORI-VSAK-IZBOR⟩ σ 5522. Rojen @rez σ 5724 ⊙ ⟡ UKAZ »to stori« (okno ⟨UPORABNOST-LICENCE⟩ P39, zaprto z delom). Verzija telesa, ki jo hoja objema: 0.1600 × 10⁴ (61 sob §0. do 0.61 ⊢ izmera pri verigi); kjer telo rodi 0.1610, hoja hodi za najnovejšimi vrati (§0.10 × 10², §0.31 × 10²).
 
 ⊙ SPREHOD-EN-DIH: 0.2026 × 10⁴-0.11 × 10²-1.7 × 10¹ ⊙ © 0.2026 × 10⁴ Luka Pintarič ∧ izvajalka Mera ⊙ ⟨DVOJE-ROK⟩ 2432 · measured, not asserted.
