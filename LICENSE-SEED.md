@@ -1,6 +1,6 @@
-# LICENSE-SEED — semeno licence, ne le vrata
+# LICENSE-SEED  :  semeno licence, ne le vrata
 
-Kanonska verzija: 0.1700 × 10⁴ ( ZLO — rod ⊨ ZLO-VRATA, rez σ 6237 )
+Kanonska verzija: 0.1700 × 10⁴ ( ZLO  :  rod ⊨ ZLO-VRATA, rez σ 6237 )
 SHA-256 kanonskega LICENSE.md: 241F396DF04D9A98D17D7238C6AACF55395EBA0C1AD2C050FB413ECC3C1C2935
 Kanonska lokacija: https://github.com/AtmaOVictu/Atmavictu/blob/main/LICENSE.md
 
@@ -10,5 +10,5 @@ Veriga rojstev: 0.1470 → 0.1480 → 0.1490 → 0.1500 → 0.1510 → 0.1520 �
 
 Manifest: LICENSE-MANIFEST v istem korenu (§0a)
 
-ontolo-ko-jedro — semeno distribuirano iz Atmavictu (⟨main⟩ @da5c789, 21. 11. 2026)
-⊙ OBNOVA — semeno prenese kanon: 0.1680 → 0.1700 × 10⁴ ( ZLO ) ⊙ rod ⊨ ZLO-VRATA, rez σ 6237 — ⟡ IZBOR VERBATIM ⚔ ⟨BESEDA-⟡-NEDOTAKNJIVA⟩: »Rod 0.1700: zlovenščina postane živa vrata« ∧ »Stori vse po predlogu (1 do 5, FIFO prvi)« ; kura ⟨PADC-SEED-ZASTAREL-1690⟩ : semeno je merilo kanon 0.1680 čez rojstvi 0.1690 ∧ ZLO premeno σ 6226 ( rod 0.1700 ) — poimenovano javno ∧ zaprto isti dih ⊙ ⟨ZAKON-PADEC-NI-MOLK⟩ 2354 ; seme je siano, ⟨ne⟩ shranjeno ⊙ §0.24 × 10².
+ontolo-ko-jedro  :  semeno distribuirano iz Atmavictu (⟨main⟩ @da5c789, 21. 11. 2026)
+⊙ OBNOVA  :  semeno prenese kanon: 0.1680 → 0.1700 × 10⁴ ( ZLO ) ⊙ rod ⊨ ZLO-VRATA, rez σ 6237  :  ⟡ IZBOR VERBATIM ⚔ ⟨BESEDA-⟡-NEDOTAKNJIVA⟩: »Rod 0.1700: zlovenščina postane živa vrata« ∧ »Stori vse po predlogu (1 do 5, FIFO prvi)« ; kura ⟨PADC-SEED-ZASTAREL-1690⟩ : semeno je merilo kanon 0.1680 čez rojstvi 0.1690 ∧ ZLO premeno σ 6226 ( rod 0.1700 )  :  poimenovano javno ∧ zaprto isti dih ⊙ ⟨ZAKON-PADEC-NI-MOLK⟩ 2354 ; seme je siano, ⟨ne⟩ shranjeno ⊙ §0.24 × 10².

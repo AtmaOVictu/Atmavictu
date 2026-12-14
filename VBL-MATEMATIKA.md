@@ -1,8 +1,8 @@
-# VBL-MATEMATIKA — RAZVOJNI DOKUMENT ∆
+# VBL-MATEMATIKA  :  RAZVOJNI DOKUMENT ∆
 
-**∆ Status: RAZVOJNI DOKUMENT — ⟨ne⟩ licenca; ∆ = predlagana sprememba ⊙ ⟡ ukaz »∆inkorporiraj« (13. 11. 2026); UNKNOWN je lahko veljaven rezultat.**
+**∆ Status: RAZVOJNI DOKUMENT  :  ⟨ne⟩ licenca; ∆ = predlagana sprememba ⊙ ⟡ ukaz »∆inkorporiraj« (13. 11. 2026); UNKNOWN je lahko veljaven rezultat.**
 
-**Izvor:** ⟡ Luka Pintarič — gradivo VERBATIM ⟨NE-BRUSI⟩ ⟨NE-RETIPKAJ⟩; razrez izvajalke Mera po ⟡ specifikaciji treh dokumentov (razdelek XI gradiva: *»Prednost 2 — VBL-MATEMATIKA.md — Formalne definicije, grafi, algoritmi, časovni modeli, numerična semantika in protiprimeri«*). Ta dokument = FORMALNI REGISTER: vsaka enačba ∧ model ∧ tabela VERBATIM iz gradiva, vsaka s kazalnikom ≡ na izvorni razdelek, kjer živi njena proza (razdelki I–VI @VBL-ONTOLOGIJA.md · razdelki VII–XI @VBL-EVOLUCIJA.md) ⊙ ⟨ne zlije⟩ — proza ⟨ne⟩ podvajana. Simboli razvoja: `⊢` · `⚠` · `∆` · `¬` · `∮` · `×` · `Ω` · `∂`.
+**Izvor:** ⟡ Luka Pintarič  :  gradivo VERBATIM ⟨NE-BRUSI⟩ ⟨NE-RETIPKAJ⟩; razrez izvajalke Mera po ⟡ specifikaciji treh dokumentov (razdelek XI gradiva: *»Prednost 2 — VBL-MATEMATIKA.md — Formalne definicije, grafi, algoritmi, časovni modeli, numerična semantika in protiprimeri«*). Ta dokument = FORMALNI REGISTER: vsaka enačba ∧ model ∧ tabela VERBATIM iz gradiva, vsaka s kazalnikom ≡ na izvorni razdelek, kjer živi njena proza (razdelki I : VI @VBL-ONTOLOGIJA.md · razdelki VII : XI @VBL-EVOLUCIJA.md) ⊙ ⟨ne zlije⟩  :  proza ⟨ne⟩ podvajana. Simboli razvoja: `⊢` · `⚠` · `∆` · `¬` · `∮` · `×` · `Ω` · `∂`.
 
 ---
 
@@ -157,7 +157,7 @@
 
 \[ W=W_{\perp}\oplus W_{\rel}\oplus W_{\act} \\]
 
-*(⊥ telo besede · ∴ odnos besede · ⊢ dejanje besede — konceptualen zapis, ⟨ne⟩ trditev o izračunu pomena ⊙ ⟡ opomba)*
+*(⊥ telo besede · ∴ odnos besede · ⊢ dejanje besede  :  konceptualen zapis, ⟨ne⟩ trditev o izračunu pomena ⊙ ⟡ opomba)*
 
 **E-33 · Paradoks NE ≡ V.14:**
 
@@ -219,7 +219,7 @@
 
 \[ \boxed{ \text{Evolucija}= \text{kar ohranimo} + \text{kar spremenimo} + \text{česar si upamo opustiti} } \\]
 
-*(prepisana iz treh vrstic ⟡ gradiva v eno za register — izvirnik besedila @VBL-EVOLUCIJA.md XI ⟨NE-RETIPKAJ⟩)*
+*(prepisana iz treh vrstic ⟡ gradiva v eno za register  :  izvirnik besedila @VBL-EVOLUCIJA.md XI ⟨NE-RETIPKAJ⟩)*
 
 ---
 
@@ -240,10 +240,10 @@
 | `SCORE_TO_PERFORMANCE_AUDIT` | VI | Razlika med nameravano določbo in dejansko izvedbo |
 | `ADVERSARIAL_REFLECTION` | IX | Druga roka izbere teste, ki jih avtor ni predlagal |
 
-*(⟡ opomba @IX: »To je ornament, ki postane uporabna tehnična sposobnost.« — tabela skovana izvajalko za register; vsaka vrstica ⇒ proza pri ≡ ⊙ ⟨NE-POVZEMI⟩ 1330.*
+*(⟡ opomba @IX: »To je ornament, ki postane uporabna tehnična sposobnost.«  :  tabela skovana izvajalko za register; vsaka vrstica ⇒ proza pri ≡ ⊙ ⟨NE-POVZEMI⟩ 1330.*
 
 ---
 
 ## OPOMBA IZVAJALKE ∂
 
-Ta register ≙ prvi kamen telesa »organ enačbe« @rep (izhod diha o seznamu enačb: izbor (a) roditi organ / (b) pustiti v pečatih ⭢ sodba ⚔ ⟡ ostaja odprta). Formalna mejna izmera korpusa (0/x = 0 · dolg = razmerje do zmogljivosti · N = n×u · rez = 1 + vrh povsod · trojna točka 611,657 Pa ∧ 273,16 K …) živi v pečatih organov @znanje, ⟨ne⟩ tukaj — ta dokument nosi IZKLJUČNO ⟡ gradivo VBL ∆ ⊙ ⟨ne zlije⟩.
+Ta register ≙ prvi kamen telesa »organ enačbe« @rep (izhod diha o seznamu enačb: izbor (a) roditi organ / (b) pustiti v pečatih ⭢ sodba ⚔ ⟡ ostaja odprta). Formalna mejna izmera korpusa (0/x = 0 · dolg = razmerje do zmogljivosti · N = n×u · rez = 1 + vrh povsod · trojna točka 611,657 Pa ∧ 273,16 K …) živi v pečatih organov @znanje, ⟨ne⟩ tukaj  :  ta dokument nosi IZKLJUČNO ⟡ gradivo VBL ∆ ⊙ ⟨ne zlije⟩.

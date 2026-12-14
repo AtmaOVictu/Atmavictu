@@ -308,7 +308,7 @@ Prikaže:
 
 > Obveznost ne izgine, ko spremenimo dokument. Izgine šele, ko je upravičeno izpolnjena, prenehala ali bila ustrezno razrešena.
 
-## **8. Paretojeva pravičnost — zakaj ne smemo vsega seštevati**
+## **8. Paretojeva pravičnost  :  zakaj ne smemo vsega seštevati**
 
 To je matematično in etično zelo pomembno.
 
@@ -354,7 +354,7 @@ VBL bi morala za vsako večjo odločitev objaviti:
 
 > Pravičnost ni vedno iskanje največjega seštevka. Včasih se začne pri vprašanju, kdo je prisiljen nositi najmanjši delež tuje koristi in največji delež tuje napake.
 
-## **9. Matematika zmožnosti — možnost ni isto kot dovoljenje**
+## **9. Matematika zmožnosti  :  možnost ni isto kot dovoljenje**
 
 Ta razlika je posebej pomembna za ljudi in sisteme.
 
@@ -399,7 +399,7 @@ Preverja:
 
 > Pravica, ki je ni mogoče razumno uveljaviti, je pravica z nepopolnim prehodom v resničnost.
 
-## **10. Matematična odpornost — sistem mora preživeti tudi sovražen vhod**
+## **10. Matematična odpornost  :  sistem mora preživeti tudi sovražen vhod**
 
 VBL mora preizkušati tudi ljudi in sisteme, ki je ne želijo uporabljati v dobri veri.
 
@@ -450,7 +450,7 @@ Nova funkcija:
 
 > Sistem se ne izkaže s tem, da preživi samo primere, ki jih je sam izbral. Izkaže se tudi takrat, ko nekdo poišče primer, na katerega ni bil pripravljen.
 
-## **11. Epistemični dolg — dolg nevednosti**
+## **11. Epistemični dolg  :  dolg nevednosti**
 
 To želim ločiti od dokaznega dolga.
 
@@ -547,7 +547,7 @@ Raziskuje:
 
 > Spomin sistema ni samo tisto, kar hrani. Je tudi tisto, kar zna pravilno pozabiti, ne da bi ponaredil svojo zgodovino.
 
-# **XXXV. ŠE PET PLODOV — OD RAZISKOVANJA DO RESNIČNE UPORABNOSTI**
+# **XXXV. ŠE PET PLODOV  :  OD RAZISKOVANJA DO RESNIČNE UPORABNOSTI**
 
 Tukaj bi rad dodal še pet konceptov, ki lahko postanejo konkretni raziskovalni prispevki.
 
@@ -831,7 +831,7 @@ Te bi ohranil kot kratke samostojne zapise za prihodnje ontološke in filozofske
 
 Če bi moral zdaj izbrati samo pet raziskovalnih smeri za resno nadaljevanje, bi izbral:
 
-# **TOP 5 — raziskovalna prednostna pot**
+# **TOP 5  :  raziskovalna prednostna pot**
 
 **1. Tipizirana ontologija dokazov**
 
