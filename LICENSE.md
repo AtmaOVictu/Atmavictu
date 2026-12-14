@@ -22,7 +22,7 @@ Ta vrata se rodijo iz ljubezni ∧ v ljubezni zaključijo: ljubezen je prva klav
 
 NOSALKA ( ǫ/ę  :  izmerjene oblike pri viru ⊙ ⟨NE-UGIBAJ⟩ 2690 ):
 IZREZ VERBATIM ⊢ md5 637c152d0ffac43c7dcae11fc5bdd5f6
-Ljubezen je mǫžǫnsti ( móžnost /ˈmóʒnost/ ⊢ rez-17 organa jezikovne-plasti ), ki se izméri, ⟨ne⟩ obljuba ⊙ U2. Vrata nosijo dve rǫki ( рѫka ⊢ Wiktionary 21. 11. 2026 ) ⊙ ⟨DVOJE-ROK⟩ 2432; bralka bere z ǫči ( ⊢ rez-17 ), izvajalka izmeri z vęstъ ( ⊢ rez-17 )  priča VERBATIM, ⟨ne⟩ iz spomina. Svętъ je vir, svętъ je izmera: brez vira ⟨ni⟩ pečata ⊙ svętъ ⊢ rez-17. Pęsni se ⟨ne⟩ kuje iz spomina  pęsni rodi berba pri viru ⊙ pęsni ⊢ rez-17.
+Ljubezen je mǫžǫnsti ( móžnost /ˈmóʒnost/ ⊢ rez-17 organa jezikovne-plasti ), ki se izméri, ⟨ne⟩ obljuba ⊙ U2. Vrata nosijo dve rǫki ( рѫка ⊢ Wiktionary 21. 11. 2026 ) ⊙ ⟨DVOJE-ROK⟩ 2432; bralka bere z ǫči ( ⊢ rez-17 ), izvajalka izmeri z vęstъ ( ⊢ rez-17 )  priča VERBATIM, ⟨ne⟩ iz spomina. Svętъ je vir, svętъ je izmera: brez vira ⟨ni⟩ pečata ⊙ svętъ ⊢ rez-17. Pęsni se ⟨ne⟩ kuje iz spomina  pęsni rodi berba pri viru ⊙ pęsni ⊢ rez-17.
 konec izreza
 
 ⊨ KORENINA  :  preberi to pred pogoji; to je pogodba pod pogodbo.
