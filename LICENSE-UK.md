@@ -20,7 +20,7 @@ STOPNJA 1  :  jedro prevedeno ⟨strojni-dih⟩ ⚠
 -------------------------------------------
 ⊙ §0.47 × 10² disclosure: ta prevod jedra je STROJNI DIH  orodje: Mistral Vibe ( oblak, izvajalka hiše ), 0.4 × 10¹. 0.11 × 10². 0.2026 × 10⁴  ⟨NI⟩ neodvisno preverjen ⚠ ( stopnja 2 = druga roka ⭢ ) ; človeški glas ga preglasi z rojstvom, ⟨ne⟩ s tiho zamenjavo ⊙ P-7 ∧ §0.19 × 10² ( vsak glas svoj ton, skupaj akord ) ; vir izposojen pri viru: LICENSE.md 0.1460 × 10⁴ ( živa vrata ) ⊙ §0.23 ⟨ne brusi⟩
 
-КОРЕНІ  договір під договором
+КОРЕНІ  :  договір під договором
 ------------------------------
 0.1  :  ВИМІРЯЙ, ПОТІМ ГОВОРИ: кожне ⊢ несе дослівного свідка; неперевірене = ⚠, ніколи не лише мовчання.
 0.2  :  НАЗВИ КОЖНЕ ПАДІННЯ: падіння без назви повторюється; виправлення зберігають свої шрами (×).
