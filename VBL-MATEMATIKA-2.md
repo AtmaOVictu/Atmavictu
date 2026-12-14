@@ -1,4 +1,4 @@
-SKLOP MATEMATIKA — VBL
+SKLOP MATEMATIKA  :  VBL
 Matematična formalizacija licence, dokazovanja, odgovornosti in popravljanja posledic
 Predlagam, da matematika v VBL ne bo zgolj dodatek, ki razlaga že zapisane določbe. Postane naj formalni jezik za preverjanje, ali sistem počne to, kar trdi, da počne.
 
@@ -12,11 +12,11 @@ Začniva z arhitekturo.
 \]
 
 Kjer so:
-- \(T\) — trditev (Claim)
-- \(E\) — dokaz (Evidence)
-- \(I\) — interpretacija (Interpretation)
-- \(C\) — zaključek (Conclusion)
-- \(A\) — dejanje (Action)
+- \(T\)  trditev (Claim)
+- \(E\)  dokaz (Evidence)
+- \(I\)  interpretacija (Interpretation)
+- \(C\)  zaključek (Conclusion)
+- \(A\)  dejanje (Action)
 To ni zgolj zaporedje. Vsak prehod zahteva svojo utemeljitev.
 \[
 T\xrightarrow{E}I\xrightarrow{J}C\xrightarrow{R}A
@@ -174,30 +174,30 @@ Ne smemo ustvariti neskončne hierarhije oblastnikov. Potrebujemo omejeno, plura
 
 To je razlika med sistemom, ki si pripisuje nezmotljivost, in sistemom, ki zna dokazati svoje omejitve.
 9. Predlagana struktura matematičnega sklopa
-VBL — Mathematics 1.0
+VBL  :  Mathematics 1.0
 Predlagana vsebinska arhitektura
-1. M1 — Logika trditve
+1. M1  :  Logika trditve
 
    Resničnost, negacija, protislovje, negotovost.
-2. M2 — Teorija dokazov
+2. M2  :  Teorija dokazov
 
    Izvor, neodvisnost, zanesljivost in dokazna moč.
-3. M3 — Časovna matematika
+3. M3  :  Časovna matematika
 
    Čas dogodka, opazovanja, zapisa in veljavnosti.
-4. M4 — Graf odgovornosti
+4. M4  :  Graf odgovornosti
 
    Trditve, dokazi, odločitve, akterji in posledice.
-5. M5 — Matematična etika
+5. M5  :  Matematična etika
 
    Sorazmernost, dostojanstvo, neenakost dokaznega bremena.
-6. M6 — Dokazni dolg
+6. M6  :  Dokazni dolg
 
    Neizpolnjene obveznosti, ugovori in popravila.
-7. M7 — Verifikacija verifikatorja
+7. M7  :  Verifikacija verifikatorja
 
    Neodvisnost, konflikti interesov in samopreverjanje.
-8. M8 — Formalna dokazljivost
+8. M8  :  Formalna dokazljivost
 
    Invarianti, testni primeri, protiprimeri in strojno preverjanje.
 
