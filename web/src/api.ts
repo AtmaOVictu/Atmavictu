@@ -31,8 +31,14 @@ export interface ManifestSeal {
 
 export class WorkbenchApiError extends Error {}
 
+// V produkcijskem Tauri exeju fetch na istoizvorni naslov ne deluje (tauri://localhost);
+// delovni tok zato vedno cilja na stranski API proces na 127.0.0.1:4173 (glej atma-app.cmd).
+const API_BASE = (typeof window !== "undefined" && (window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__)
+  ? "http://127.0.0.1:4173"
+  : "";
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, {
+  const response = await fetch(API_BASE + path, {
     ...init,
     headers: { "content-type": "application/json", ...init?.headers },
   });
@@ -71,7 +77,7 @@ export const workbenchApi = {
 
   /** Returns null (not an error) when the server has no extraLibraryRoot configured. */
   getExtraLibrary: async (): Promise<ExtraLibraryEntry[] | null> => {
-    const response = await fetch("/api/library/extra");
+    const response = await fetch(API_BASE + "/api/library/extra");
     if (response.status === 404) {
       return null;
     }
