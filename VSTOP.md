@@ -1,4 +1,4 @@
-# Atmavictu — začni tukaj
+# Atmavictu - začni tukaj
 
 Lokalna delovna miza za knjige: zajameš vhodno besedilo, ga razrežeš na odlomke in potrjen odlomek vstaviš v poglavje svoje knjige. Vse ostane na tvojem računalniku.
 
@@ -11,7 +11,7 @@ atma-app.cmd C:\moj\projekt
 
 Ob zagonu se licenca in veriga projekta preverita samodejno; če je kaj narobe, to izpiše po človeško.
 
-## Kaj lahko narediš zdaj — en primer
+## Kaj lahko narediš zdaj - en primer
 
 1. Odpri `http://127.0.0.1:4173`
 2. Zajemi besedilo (npr. vsebino kakega dokumenta)
@@ -23,12 +23,12 @@ Ob zagonu se licenca in veriga projekta preverita samodejno; če je kaj narobe, 
 
 - Vse je lokalno: manifest `book.workbench.json` v mapi projekta
 - Nič ne gre na internet
-- Vsaka sprememba je zapisana v verigi — nič se ne izgubi
+- Vsaka sprememba je zapisana v verigi - nič se ne izgubi
 - Kadarkoli lahko izvoziš backup (bundle) projekta
 
 ## Licenca
 
-Vse v tem repozitoriju je pod licenco VBL — preberi `LICENSE.md`. Kratko: prosto uporabljaš, citiraš in gradiš naprej; licenca in avtorstvo potujeta s vsako kopijo.
+Vse v tem repozitoriju je pod licenco VBL - preberi `LICENSE.md`. Kratko: prosto uporabljaš, citiraš in gradiš naprej; licenca in avtorstvo potujeta s vsako kopijo.
 
 ## Pomoč (če kaj ne veš)
 
