@@ -186,6 +186,7 @@ export const tauriApi = {
   defaultProjectRoot: () => invoke<string>("default_project_root"),
   openStructureWindow: () => invoke<void>("open_structure_window"),
   openVnosWindow: () => invoke<void>("open_vnos_window"),
+  openMapaWindow: () => invoke<void>("open_mapa_window"),
   registerSummary: (projectRoot: string) => invoke<RegisterSummary>("register_summary", { projectRoot }),
   runSnippet: (projectRoot: string, language: string, code: string) => invoke<SnippetResult>("run_snippet", { projectRoot, language, code }),
   openFolderPath: async (): Promise<string | null> => {
