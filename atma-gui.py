@@ -116,11 +116,24 @@ def build_freshness():
     return True, (src_m is not None and src_m > exe_m)
 
 
+_BUILD_LOCK = threading.Lock()
+
+
 def ensure_fresh_build(log=print):
-    """Če so viri novejši od exeja, najprej zgradi web/dist in nato exe. Brez ročnih korakov."""
+    """Če so viri novejši od exeja, najprej zgradi web/dist in nato exe. Brez ročnih korakov.
+    En sam gradbeni proces naenkrat (zaklep + double-check), da se cargo build-i
+    ne zaletijo v file lock nad target/ (»Blocking waiting for file lock«)."""
     exists, stale = build_freshness()
     if not stale:
         return True
+    with _BUILD_LOCK:
+        exists, stale = build_freshness()
+        if not stale:
+            return True
+        return _build_now(log, exists)
+
+
+def _build_now(log, exists):
     src_m = _sources_mtime()
     log("viri so novejši od exeja (ali exe manjka) - gradim...")
     dist_dir = os.path.join(APP_DIR, "web", "dist")
@@ -164,9 +177,10 @@ class AtmaGui(tk.Tk):
         super().__init__()
         self.title("Atmavictu")
         self.project_root = project_root
+        self.configure(bg="#1e1e1e")
 
-        tk.Label(self, text="Atmavictu - lokalna aplikacija", font=("TkDefaultFont", 14, "bold")).pack(pady=(10, 2))
-        tk.Label(self, text=f"projekt: {project_root}", wraplength=560).pack(pady=2)
+        tk.Label(self, text="Atmavictu - lokalna aplikacija", font=("TkDefaultFont", 14, "bold"), bg="#1e1e1e", fg="#e6e6e6").pack(pady=(10, 2))
+        tk.Label(self, text=f"projekt: {project_root}", wraplength=560, bg="#1e1e1e", fg="#9aa0aa").pack(pady=2)
 
         bar = ttk.Frame(self)
         bar.pack(pady=6)
@@ -181,9 +195,9 @@ class AtmaGui(tk.Tk):
         ttk.Button(bar, text="Odpri register", command=self.on_open_register).grid(row=0, column=8, padx=4)
         ttk.Button(bar, text="Igra - gojišče (okno)", command=self.on_igra).grid(row=0, column=9, padx=4)
 
-        self.stats = tk.Text(self, height=8, width=76, state="disabled", bg="#f4f4f4")
+        self.stats = tk.Text(self, height=8, width=76, state="disabled", bg="#16181d", fg="#e6e6e6")
         self.stats.pack(padx=10, pady=4, fill="x")
-        self.status = tk.Text(self, height=10, width=76, state="disabled")
+        self.status = tk.Text(self, height=10, width=76, state="disabled", bg="#1e1e1e", fg="#e6e6e6")
         self.status.pack(padx=10, pady=4, fill="both", expand=True)
 
         self.log("Pripravljen.")
@@ -203,9 +217,13 @@ class AtmaGui(tk.Tk):
     def _launch_exe(self, args=()):
         """V ozadju zagotovi svež exe (brez ročnih korakov) in ga zažene."""
         def job() -> None:
-            if ensure_fresh_build(log=self._gui_log):
+            ok = ensure_fresh_build(log=self._gui_log)
+            if ok:
                 subprocess.Popen([EXE, *args], cwd=APP_DIR)
                 self._gui_log("Lokalna aplikacija (exe) zagnana - svež build, brez streznika, strošek 0.")
+            elif os.path.exists(EXE):
+                subprocess.Popen([EXE, *args], cwd=APP_DIR)
+                self._gui_log("Gradnja ni uspela, zaganjjam OBstoječi exe (morda zastarel) - razlog je zgoraj v logu.")
             else:
                 self._gui_log("NI exeja - namesti cargo in node, nato znova zaženi; brez lokalne aplikacije ni zagona.")
         threading.Thread(target=job, daemon=True).start()

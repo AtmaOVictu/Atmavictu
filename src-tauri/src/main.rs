@@ -314,6 +314,39 @@ fn igra_poteza(project_root:String,celice:Vec<String>,pravilo:String,dokaz:Optio
   Ok(json!({"poteza":full,"veriga":if veriga_ok{"PASS"}else{"FAIL"},"zadnjiHash":zadnji}))
 }
 
+/// Iskanje čez vse projektne vire hkrati (manifest, register, igra, canon). Brez omrežja.
+#[command]
+fn poisci_vse(project_root:String,query:String)->Result<Value,String>{
+  let root=Path::new(&project_root);
+  let q=query.trim().to_lowercase();
+  let mut zadetki:Vec<Value>=Vec::new();
+  if q.is_empty(){return Ok(json!({"zadetki":[],"stevilo":0}))}
+  let mut push=|vir:&str,pot:&str,line:&str,zadetki:&mut Vec<Value>|{
+    let l=line.trim();
+    if l.is_empty(){return}
+    if l.to_lowercase().contains(&q){
+      let idx=l.to_lowercase().find(&q).unwrap_or(0);
+      let start=idx.saturating_sub(40);
+      let end=(start+120).min(l.len());
+      let predogled=format!("…{}…",&l[start..end]);
+      zadetki.push(json!({"vir":vir,"pot":pot,"predogled":predogled}));
+    }
+  };
+  if let Ok(m)=fs::read_to_string(root.join("book.workbench.json")){push("manifest","book.workbench.json",&m,&mut zadetki);}
+  if let Ok(t)=fs::read_to_string(root.join("REGISTER-PREVERJANJ.jsonl")){for line in t.lines(){push("register","REGISTER-PREVERJANJ.jsonl",line,&mut zadetki);if zadetki.len()>=200{break}}}
+  if let Ok(t)=fs::read_to_string(root.join("igra.jsonl")){for line in t.lines(){push("igra","igra.jsonl",line,&mut zadetki);if zadetki.len()>=200{break}}}
+  if let Ok(_canon)=find_canon(root){
+    let r=project_root.clone();
+    for f in list_canon(r)?{
+      if zadetki.len()>=200{break}
+      if let Ok(c)=read_canon_file(project_root.clone(),f.clone()){
+        if c.len()<=200_000{let pot=format!("canon/{f}");push("canon",&pot,&c,&mut zadetki);}
+      }
+    }
+  }
+  Ok(json!({"zadetki":zadetki,"stevilo":zadetki.len()}))
+}
+
 /// Simulacija "kaj če": validira potezo in vrne predviden hash, NE zapiše v verigo.
 #[command]
 fn igra_simuliraj(project_root:String,celice:Vec<String>,pravilo:String,dokaz:Option<Vec<String>>)->Result<Value,String>{
@@ -458,6 +491,26 @@ fn open_igra_window(app: tauri::AppHandle) -> Result<(), String> {
   }
   fn preberi_poteze_test(root:&Path)->Vec<Value>{igra_preberi_verigo(root).unwrap().0}
   #[test]
+  fn poisci_vse_najde_v_vseh_virih(){
+    let root=std::env::temp_dir().join(format!("poisci-{}",uuid::Uuid::new_v4()));
+    fs::create_dir_all(root.join("canon")).unwrap();
+    fs::write(root.join("book.workbench.json"),serde_json::to_string(&json!({"manifestVersion":"2","incomingTexts":[{"id":"incoming-0001","title":"iskalni-pojem v naslovu"}],"fragments":[],"insertions":[],"concepts":[]})).unwrap()).unwrap();
+    fs::write(root.join("REGISTER-PREVERJANJ.jsonl"),r#"{"case_event":{"caseId":"C-1","type":"case.created","payload":{"claim":"iskalni-pojem v registru"}}}"#).unwrap();
+    fs::write(root.join("LICENSE-OSNOVA.md"), osnova_md()).unwrap();
+    igra_poteza(root.to_string_lossy().to_string(),vec!["pogoj".into(),"posledica".into()],"iskalni-pojem v potezi".into(),None).unwrap();
+    fs::write(root.join("canon/iskalnik.md"),"vsebina z iskalni-pojem noter").unwrap();
+    let r=root.to_string_lossy().to_string();
+    let res=poisci_vse(r.clone(),"ISKALNI-POJEM".into()).unwrap();
+    let viri:Vec<&str>=res["zadetki"].as_array().unwrap().iter().filter_map(|z|z["vir"].as_str()).collect();
+    assert!(viri.contains(&"manifest"));
+    assert!(viri.contains(&"register"));
+    assert!(viri.contains(&"igra"));
+    assert!(viri.contains(&"canon"));
+    let prazno=poisci_vse(r.clone(),"   ".into()).unwrap();
+    assert_eq!(prazno["stevilo"],0);
+    let _=fs::remove_dir_all(&root);
+  }
+  #[test]
   fn backup_vkljucuje_igro_in_osnovo(){
     let root=std::env::temp_dir().join(format!("igra-bkp-{}",uuid::Uuid::new_v4()));
     let target=std::env::temp_dir().join(format!("igra-bkp-t-{}",uuid::Uuid::new_v4()));
@@ -544,4 +597,4 @@ fn read_canon_file(project_root:String,rel:String)->Result<String,String>{
   fs::read_to_string(canon).map_err(|e|e.to_string())
 }
 
-fn main(){tauri::Builder::default().plugin(tauri_plugin_log::Builder::default().build()).plugin(tauri_plugin_dialog::init()).plugin(tauri_plugin_fs::init()).setup(|app|{let args:Vec<String>=std::env::args().collect();if args.iter().any(|a| a=="--struktura"){open_structure_window(app.handle().clone())?; }if args.iter().any(|a| a=="--vnos"){open_vnos_window(app.handle().clone(), None)?; }if args.iter().any(|a| a=="--mapa"){open_mapa_window(app.handle().clone())?; }if args.iter().any(|a| a=="--igra"){open_igra_window(app.handle().clone())?; }Ok(())}).invoke_handler(tauri::generate_handler![read_manifest,verify_manifest,read_seal,verify_wreath,detect_drift,cli_script_path,default_project_root,register_summary,open_structure_window,open_vnos_window,open_mapa_window,open_igra_window,igra_stanje,igra_poteza,igra_simuliraj,igra_preveri,focus_main_window,run_snippet,run_cli,list_cases,create_case,add_case_evidence,record_case_review,add_case_action,update_case_action,export_project_backup,preview_backup,restore_backup,export_case_bundle,preview_case_import,import_case_bundle,list_canon,read_canon_file]).run(tauri::generate_context!()).expect("error building desktop app")}
+fn main(){tauri::Builder::default().plugin(tauri_plugin_log::Builder::default().build()).plugin(tauri_plugin_dialog::init()).plugin(tauri_plugin_fs::init()).setup(|app|{let args:Vec<String>=std::env::args().collect();if args.iter().any(|a| a=="--struktura"){open_structure_window(app.handle().clone())?; }if args.iter().any(|a| a=="--vnos"){open_vnos_window(app.handle().clone(), None)?; }if args.iter().any(|a| a=="--mapa"){open_mapa_window(app.handle().clone())?; }if args.iter().any(|a| a=="--igra"){open_igra_window(app.handle().clone())?; }Ok(())}).invoke_handler(tauri::generate_handler![read_manifest,verify_manifest,read_seal,verify_wreath,detect_drift,cli_script_path,default_project_root,register_summary,open_structure_window,open_vnos_window,open_mapa_window,open_igra_window,igra_stanje,igra_poteza,igra_simuliraj,igra_preveri,poisci_vse,focus_main_window,run_snippet,run_cli,list_cases,create_case,add_case_evidence,record_case_review,add_case_action,update_case_action,export_project_backup,preview_backup,restore_backup,export_case_bundle,preview_case_import,import_case_bundle,list_canon,read_canon_file]).run(tauri::generate_context!()).expect("error building desktop app")}

@@ -11,6 +11,54 @@ body {
   background: #fafafa;
 }
 
+.search-results {
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid #ccc;
+  background: #fff;
+  max-height: 220px;
+  overflow: auto;
+  font-size: 13px;
+}
+
+/* temna tema: spremenljivke + prepis inline barv v pomožnih oknih */
+body.dark {
+  color: #e6e6e6;
+  background: #16181d;
+}
+body.dark .workbench {
+  background: #16181d;
+}
+body.dark .search-results {
+  background: #1f232b;
+  border-color: #3a3f4a;
+}
+body.dark [style*="#fafafa"] {
+  background: #1f232b !important;
+}
+body.dark [style*="background: #fff"] {
+  background: #1f232b !important;
+}
+body.dark [style*="background:#fff"] {
+  background: #1f232b !important;
+}
+body.dark [style*="color: #555"] {
+  color: #9aa0aa !important;
+}
+body.dark [style*="border: 1px solid #ccc"],
+body.dark [style*="border: 1px solid #ddd"] {
+  border-color: #3a3f4a !important;
+}
+body.dark textarea,
+body.dark input[type="text"] {
+  background: #16181d;
+  color: #e6e6e6;
+  border: 1px solid #3a3f4a;
+}
+body.dark .status-bar {
+  background: #0f1115;
+  color: #e6e6e6;
+}
+
 .status-bar {
   display: flex;
   gap: 1.5rem;

@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { AktivnaKnjigaPanel } from "./components/AktivnaKnjigaPanel";
 import { KnjiznicaPanel } from "./components/KnjiznicaPanel";
@@ -10,6 +10,7 @@ import { WitnessesPanel } from "./components/WitnessesPanel";
 import { VblCasesPanel } from "./components/VblCasesPanel";
 import { LocalTerminalPanel } from "./components/LocalTerminalPanel";
 import { tauriApi, workbenchApi } from "./api";
+import type { SearchResult } from "./types";
 import { useWorkbench } from "./useWorkbench";
 import { StrukturaView } from "./StrukturaView";
 import { VnosKodeView } from "./VnosKodeView";
@@ -32,6 +33,20 @@ export function App() {
   }
 
   const { manifest, verify, library, tree, extraLibrary, concepts, analysis, overview, error, isLoading, runAction, projectRoot, selectProject } = useWorkbench();
+
+  const [tema, setTema] = useState<string>(() => (typeof localStorage !== "undefined" && localStorage.getItem("atma-tema")) || "svetla");
+  const [iskanje, setIskanje] = useState("");
+  const [zadetki, setZadetki] = useState<SearchResult | null>(null);
+
+  useEffect(() => {
+    document.body.classList.toggle("dark", tema === "temna");
+    try { localStorage.setItem("atma-tema", tema); } catch { /* ni pomembno */ }
+  }, [tema]);
+
+  const poisci = useCallback(async () => {
+    if (!projectRoot || iskanje.trim().length === 0) { setZadetki(null); return; }
+    setZadetki(await tauriApi.poisciVse(projectRoot, iskanje.trim()));
+  }, [projectRoot, iskanje]);
 
   const openProject = useCallback(async () => {
     const selected = await tauriApi.openFolder();
@@ -98,7 +113,39 @@ export function App() {
         >
           Igra - gojišče (svoje okno)
         </button>
+        <input
+          type="text"
+          value={iskanje}
+          onChange={(e) => setIskanje(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter") void poisci(); }}
+          placeholder="Išči čez vse (canon, manifest, register, igra)…"
+          style={{ marginLeft: 12, padding: "3px 8px", minWidth: 260 }}
+        />
+        <button type="button" className="link-button" style={{ marginLeft: 6 }} onClick={() => void poisci()}>
+          Išči
+        </button>
+        <button
+          type="button"
+          className="link-button"
+          style={{ marginLeft: 12 }}
+          onClick={() => setTema(tema === "temna" ? "svetla" : "temna")}
+          title="Preklopi temo"
+        >
+          Tema: {tema === "temna" ? "temna" : "svetla"}
+        </button>
       </header>
+      {zadetki && (
+        <div className="search-results">
+          <strong>{zadetki.stevilo}</strong> zadetkov za „{iskanje}“:
+          <ul>
+            {zadetki.zadetki.slice(0, 50).map((z, i) => (
+              <li key={i}>
+                <code>{z.vir}</code> · <code>{z.pot}</code> — {z.predogled}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <ManifestStatusBar manifest={manifest} verify={verify} error={error} />
       <PregledPanel overview={overview} extraLibrary={extraLibrary} onChanged={() => void runAction(async () => undefined)} />
       <main className="panes">
