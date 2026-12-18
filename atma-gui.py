@@ -3,8 +3,10 @@
 # Vse logika ostane v TypeScript jedru (node build/src); to okno preverja, zaganja, prikazuje bistvo.
 import json
 import os
+import shutil
 import subprocess
 import sys
+import threading
 import tkinter as tk
 from tkinter import filedialog, ttk
 
@@ -69,6 +71,88 @@ def register_stats(project_root: str) -> dict:
     return {"vrstic": n, "poVrsti": counts}
 
 
+
+def _newest_mtime(paths):
+    """Najnovejši mtime med datotekami/mapami; None če nič ne obstaja."""
+    newest = None
+    for p in paths:
+        if os.path.isfile(p):
+            m = os.path.getmtime(p)
+        elif os.path.isdir(p):
+            m = max(
+                (os.path.getmtime(os.path.join(d, f)) for d, _subs, files in os.walk(p) for f in files),
+                default=0,
+            )
+        else:
+            continue
+        newest = m if newest is None else max(newest, m)
+    return newest
+
+
+def _sources_mtime():
+    """Najnovejši mtime vseh virov, ki vplivajo na exe (UI, rust, konfiguracija, dist)."""
+    viri = [
+        os.path.join(APP_DIR, "web", "src"),
+        os.path.join(APP_DIR, "src-tauri", "src"),
+        os.path.join(APP_DIR, "src-tauri", "tauri.conf.json"),
+        os.path.join(APP_DIR, "src-tauri", "Cargo.toml"),
+        os.path.join(APP_DIR, "web", "dist"),
+    ]
+    return _newest_mtime(viri)
+
+
+def build_freshness():
+    """Vrne (exe obstaja, ali je exe zastarel glede na vire)."""
+    if not os.path.exists(EXE):
+        return False, True
+    exe_m = os.path.getmtime(EXE)
+    src_m = _sources_mtime()
+    return True, (src_m is not None and src_m > exe_m)
+
+
+def ensure_fresh_build(log=print):
+    """Če so viri novejši od exeja, najprej zgradi web/dist in nato exe. Brez ročnih korakov."""
+    exists, stale = build_freshness()
+    if not stale:
+        return True
+    src_m = _sources_mtime()
+    log("viri so novejši od exeja (ali exe manjka), gradim...")
+    dist_dir = os.path.join(APP_DIR, "web", "dist")
+    web_src_m = _newest_mtime([os.path.join(APP_DIR, "web", "src")])
+    dist_m = _newest_mtime([dist_dir])
+    if dist_m is None or (web_src_m is not None and web_src_m > dist_m):
+        log("gradim web/dist (npm --prefix web run build)...")
+        web_dir = os.path.join(APP_DIR, "web")
+        try:
+            # npm je na Windows npm.cmd (ne ga zažene CreateProcess brez lupine)
+            r = subprocess.run(f'npm --prefix "{web_dir}" run build', shell=True, cwd=APP_DIR)
+        except OSError as e:
+            log(f"NAPAKA pri gradnji web/dist: {e}")
+            return exists
+        if r.returncode != 0:
+            log("NAPAKA pri gradnji web/dist")
+            return exists
+    log("gradim exe (cargo build --release)...")
+    # cargo sam ne zazna vedno sprememb v web/dist (vgrajeni viri), zato prisilno
+    # osvežim main.rs: prevajalnik nato ponovno vgradi svež dist v exe.
+    main_rs = os.path.join(APP_DIR, "src-tauri", "src", "main.rs")
+    if os.path.exists(main_rs):
+        os.utime(main_rs, None)
+    cargo = shutil.which("cargo") or "cargo"
+    try:
+        r = subprocess.run([cargo, "build", "--release"], cwd=os.path.join(APP_DIR, "src-tauri"))
+    except OSError as e:
+        log(f"NAPAKA pri gradnji exeja: {e}")
+        return exists
+    if r.returncode != 0:
+        log("NAPAKA pri gradnji exeja")
+        return exists
+    if not os.path.exists(EXE) or os.path.getmtime(EXE) < src_m:
+        log("POZOR: exe po gradnji še vedno ni svež (mtime ni napredoval).")
+        return False
+    log("exe je svež.")
+    return True
+
 class AtmaGui(tk.Tk):
     def __init__(self, project_root: str) -> None:
         super().__init__()
@@ -98,6 +182,26 @@ class AtmaGui(tk.Tk):
         self.log("Pripravljen.")
         self.on_verify()
         self.on_refresh()
+        threading.Thread(target=self._ensure_build_bg, daemon=True).start()
+
+    def _gui_log(self, line: str) -> None:
+        """log iz katerekoli niti varno preusmeri v glavno nit (tkinter ni niten)."""
+        self.after(0, self.log, line)
+
+    def _ensure_build_bg(self) -> None:
+        ok = ensure_fresh_build(log=self._gui_log)
+        if not ok:
+            self._gui_log("POZOR: exeja ni mogoče zgraditi; če obstaja stari, ga bom uporabil.")
+
+    def _launch_exe(self, args=()):
+        """V ozadju zagotovi svež exe (brez ročnih korakov) in ga zažene."""
+        def job() -> None:
+            if ensure_fresh_build(log=self._gui_log):
+                subprocess.Popen([EXE, *args], cwd=APP_DIR)
+                self._gui_log("Lokalna aplikacija (exe) zagnana - svež build, brez streznika, strošek 0.")
+            else:
+                self._gui_log("NI exeja - namesti cargo in node ter znova zaženi; brez lokalne aplikacije ni zagona.")
+        threading.Thread(target=job, daemon=True).start()
 
     def log(self, line: str) -> None:
         self.status.configure(state="normal")
@@ -149,33 +253,21 @@ class AtmaGui(tk.Tk):
             self.log(f"Register še ne obstaja ({REGISTER}) - ustvari se ob prvem primeru (VBL).")
 
     def on_start(self) -> None:
-        if os.path.exists(EXE):
-            subprocess.Popen([EXE], cwd=APP_DIR)
-            self.log("Lokalna aplikacija (exe) zagnana - UI teče lokalno v oknu, brez streznika; revizija VBL prek nativnih ukazov.")
-        else:
-            self.log("NI exeja (src-tauri\target\release\atmavictu.exe) - zgradi ga: cd src-tauri && cargo build --release. Brez lokalne aplikacije ni zagona.")
+        self._launch_exe()
+        self.log("Zaganjam lokalno aplikacijo (exe) - UI teče lokalno v oknu, brez streznika; revizija VBL prek nativnih ukazov.")
         self.on_refresh()
 
     def on_mapa(self) -> None:
-        if os.path.exists(EXE):
-            subprocess.Popen([EXE, "--mapa"], cwd=APP_DIR)
-            self.log("Okno MAPA zagnano - kaj aplikacija počne, mapirano in razloženo na enem mestu.")
-        else:
-            self.log("NI exeja - zgradi ga: cd src-tauri && cargo build --release.")
+        self._launch_exe(("--mapa",))
+        self.log("Zaganjam okno MAPA - kaj aplikacija počne, mapirano in razloženo na enem mestu.")
 
     def on_vnos(self) -> None:
-        if os.path.exists(EXE):
-            subprocess.Popen([EXE, "--vnos"], cwd=APP_DIR)
-            self.log("Okno VNOS KODE zagnano - prilepi kodo/tekst, aplikacija izvede lokalno, knjiži in sortira. Brez strežnika, strošek 0.")
-        else:
-            self.log("NI exeja - zgradi ga: cd src-tauri && cargo build --release.")
+        self._launch_exe(("--vnos",))
+        self.log("Zaganjam okno VNOS KODE - prilepi kodo/tekst, aplikacija izvede lokalno, knjiži in sortira. Brez strežnika, strošek 0.")
 
     def on_structure(self) -> None:
-        if os.path.exists(EXE):
-            subprocess.Popen([EXE, "--struktura"], cwd=APP_DIR)
-            self.log("Okno STRUKTURA (mreža projekta) zagnano - venec, veriga dogodkov, mreža projekta, omrežje in strošek. Vse lokalno, brez zunanjega omrežja, strošek 0.")
-        else:
-            self.log("NI exeja - zgradi ga: cd src-tauri && cargo build --release.")
+        self._launch_exe(("--struktura",))
+        self.log("Zaganjam okno STRUKTURA (mreža projekta) - venec, veriga dogodkov, mreža projekta, omrežje in strošek. Vse lokalno, brez zunanjega omrežja, strošek 0.")
 
 
 def main() -> None:
