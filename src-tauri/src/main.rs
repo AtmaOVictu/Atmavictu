@@ -59,7 +59,7 @@ fn get_case(root:&Path,id:&str)->Result<Value,String>{cases(root)?.into_iter().f
     fs::write(root.join("canon/a.md"),"vsebina").unwrap();
     let r=root.to_string_lossy().to_string();
     assert!(read_canon_file(r.clone(),"../sealed.txt".into()).is_err());
-    assert!(read_canon_file(r.clone(),"C:\abs.txt".into()).is_err());
+    assert!(read_canon_file(r.clone(), r"C:bs.txt".into()).is_err());
     assert_eq!(read_canon_file(r.clone(),"a.md".into()).unwrap(),"vsebina");
     assert_eq!(list_canon(r.clone()).unwrap(),vec!["a.md".to_string()]);
     let _=fs::remove_dir_all(&root);
