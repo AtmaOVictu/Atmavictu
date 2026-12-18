@@ -128,7 +128,6 @@ test("verifyIgraChain: dokaz, ki ne kaže na obstoječo potezo, je FAIL", async 
     await rm(root, { recursive: true, force: true });
   }
 });
-
 test("verifyOsnovaSeal: PASS ob ujemanju, FAIL ob prirejeni osnovi", async () => {
   const root = await makeRoot();
   try {
