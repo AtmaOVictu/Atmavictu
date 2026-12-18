@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 # Atmavictu - vstopno in kontrolno okno (python tkinter). Edina datoteka za zagon je atma-app.cmd.
-# Vse logika ostane v TypeScript jedru (node build/src); to okno samo preverja, zaganja in odpira.
+# Vse logika ostane v TypeScript jedru (node build/src); to okno preverja, zaganja, prikazuje bistvo.
 import json
 import os
 import subprocess
 import sys
 import tkinter as tk
+import urllib.request
 import webbrowser
-from tkinter import filedialog, messagebox, ttk
+from tkinter import filedialog, ttk
 
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 CLI = os.path.join(APP_DIR, "build", "src", "atmaCli.js")
 SERVER = os.path.join(APP_DIR, "build", "src", "workbenchApiServer.js")
 EXE = os.path.join(APP_DIR, "src-tauri", "target", "release", "atmavictu.exe")
+REGISTER = "REGISTER-PREVERJANJ.jsonl"
 PORT = 4173
 URL = f"http://127.0.0.1:{PORT}/"
 
@@ -21,16 +23,37 @@ def run_verify(project_root: str) -> tuple[bool, str]:
     """Preveri verigo projekta prek TS jedra. Vrne (ok, izpis)."""
     if not os.path.exists(CLI):
         return False, "manjka build - najprej: npm install && npm test"
-    proc = subprocess.run(
-        ["node", CLI, "verify", project_root],
-        capture_output=True, text=True, cwd=APP_DIR,
-    )
+    proc = subprocess.run(["node", CLI, "verify", project_root], capture_output=True, text=True, cwd=APP_DIR)
     out = (proc.stdout + proc.stderr).strip()
     return ("VERIFY: PASS" in out), out
 
 
+def manifest_overview(project_root: str) -> dict:
+    """Bistvo projekta direktno iz lokalnega manifesta (brez streznika)."""
+    path = os.path.join(project_root, "book.workbench.json")
+    try:
+        m = json.load(open(path, encoding="utf-8"))
+    except Exception:
+        return {}
+    return {
+        "incomingTotal": len(m.get("incomingTexts", [])),
+        "fragmentTotal": len(m.get("fragments", [])),
+        "insertionTotal": len(m.get("insertions", [])),
+        "conceptTotal": len(m.get("concepts", [])),
+        "chapters": m.get("chapters", []),
+    }
+
+
+def canon_count() -> int:
+    """Število datotek v lokalni knjižnici znanja (canon), samo branje."""
+    root = os.path.join(APP_DIR, "canon")
+    n = 0
+    for _dir, _sub, files in os.walk(root):
+        n += len(files)
+    return n
+
+
 def start_api(project_root: str) -> subprocess.Popen | None:
-    """Zazeni lokalni API strežnik (127.0.0.1). Vrne proces ali None."""
     if not os.path.exists(SERVER):
         return None
     extra = os.path.join(APP_DIR, "canon")
@@ -38,6 +61,27 @@ def start_api(project_root: str) -> subprocess.Popen | None:
     if os.path.isdir(extra):
         args.append(extra)
     return subprocess.Popen(args, cwd=APP_DIR, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def register_stats(project_root: str) -> dict:
+    """Število dogodkov v hash-vezanem registerju preverjanj (lokalno, append-only)."""
+    path = os.path.join(project_root, REGISTER)
+    if not os.path.exists(path):
+        return {"vrstic": 0, "poVrsti": {}}
+    counts: dict[str, int] = {}
+    n = 0
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            if not line.strip():
+                continue
+            n += 1
+            try:
+                row = json.loads(line)
+                kind = row.get("method") or row.get("case_event", {}).get("event_type", "?")
+            except Exception:
+                kind = "?"
+            counts[kind] = counts.get(kind, 0) + 1
+    return {"vrstic": n, "poVrsti": counts}
 
 
 class AtmaGui(tk.Tk):
@@ -48,23 +92,25 @@ class AtmaGui(tk.Tk):
         self.api_proc: subprocess.Popen | None = None
 
         tk.Label(self, text="Atmavictu - lokalna aplikacija", font=("TkDefaultFont", 14, "bold")).pack(pady=(10, 2))
-        tk.Label(self, text=f"projekt: {project_root}", wraplength=520).pack(pady=2)
+        tk.Label(self, text=f"projekt: {project_root}", wraplength=560).pack(pady=2)
 
         bar = ttk.Frame(self)
-        bar.pack(pady=8)
-        ttk.Button(bar, text="Preveri verigo", command=self.on_verify).grid(row=0, column=0, padx=4)
-        ttk.Button(bar, text="Zaženi aplikacijo", command=self.on_start).grid(row=0, column=1, padx=4)
-        ttk.Button(bar, text="Izberi projekt…", command=self.on_pick).grid(row=0, column=2, padx=4)
-        ttk.Button(bar, text="Odpri mapo", command=self.on_open_dir).grid(row=0, column=3, padx=4)
+        bar.pack(pady=6)
+        ttk.Button(bar, text="Zaženi aplikacijo", command=self.on_start).grid(row=0, column=0, padx=4)
+        ttk.Button(bar, text="Preveri verigo", command=self.on_verify).grid(row=0, column=1, padx=4)
+        ttk.Button(bar, text="Osvježi podatke", command=self.on_refresh).grid(row=0, column=2, padx=4)
+        ttk.Button(bar, text="Izberi projekt…", command=self.on_pick).grid(row=0, column=3, padx=4)
+        ttk.Button(bar, text="Odpri mapo", command=self.on_open_dir).grid(row=0, column=4, padx=4)
+        ttk.Button(bar, text="Odpri register", command=self.on_open_register).grid(row=0, column=5, padx=4)
 
-        self.status = tk.Text(self, height=14, width=72, state="disabled")
-        self.status.pack(padx=10, pady=6, fill="both", expand=True)
-        self.log("Pripravljen. Veriga se preveri ob zagonu aplikacije.")
+        self.stats = tk.Text(self, height=8, width=76, state="disabled", bg="#f4f4f4")
+        self.stats.pack(padx=10, pady=4, fill="x")
+        self.status = tk.Text(self, height=10, width=76, state="disabled")
+        self.status.pack(padx=10, pady=4, fill="both", expand=True)
 
-        ok, out = run_verify(self.project_root)
-        self.log(("VERIGA OK: " if ok else "POZOR: ") + (out.splitlines()[-1] if out else ""))
-        if not ok:
-            self.log(out)
+        self.log("Pripravljen.")
+        self.on_verify()
+        self.on_refresh()
 
     def log(self, line: str) -> None:
         self.status.configure(state="normal")
@@ -72,37 +118,64 @@ class AtmaGui(tk.Tk):
         self.status.see("end")
         self.status.configure(state="disabled")
 
+    def set_stats(self, text: str) -> None:
+        self.stats.configure(state="normal")
+        self.stats.delete("1.0", "end")
+        self.stats.insert("1.0", text)
+        self.stats.configure(state="disabled")
+
     def on_verify(self) -> None:
         ok, out = run_verify(self.project_root)
-        self.log(("Veriga je preverjena: vse je v redu." if ok else "POZOR: preverba ni uspela.") )
-        if not ok:
-            self.log(out)
+        self.log("Veriga je preverjena: vse je v redu." if ok else "POZOR: preverba ni uspela:\n" + out)
+
+    def on_refresh(self) -> None:
+        ov = manifest_overview(self.project_root)
+        ver_ok, _ = run_verify(self.project_root)
+        lib_n = canon_count()
+        reg = register_stats(self.project_root)
+        vrste = ", ".join(f"{k}×{v}" for k, v in sorted(reg["poVrsti"].items())) or "prazno"
+        self.set_stats(
+            f"veriga: {'OK' if ver_ok else 'NAPAKA'}   "
+            f"vhodni teksti: {ov.get('incomingTotal', 0)}   odlomki: {ov.get('fragmentTotal', 0)}   "
+            f"vstavki: {ov.get('insertionTotal', 0)}   pojmi: {ov.get('conceptTotal', 0)}   "
+            f"poglavja: {len(ov.get('chapters', []))}\n"
+            f"knjižnica znanja (canon): {lib_n} datotek   register preverjanj: {reg['vrstic']} dogodkov ({vrste})"
+        )
+        self.log("Podatki osveženi.")
 
     def on_pick(self) -> None:
         chosen = filedialog.askdirectory(initialdir=self.project_root, title="Izberi mapo projekta")
         if chosen:
             self.project_root = chosen
             self.log(f"projekt: {chosen}")
+            self.on_verify()
+            self.on_refresh()
 
     def on_open_dir(self) -> None:
         os.startfile(self.project_root)  # type: ignore[attr-defined]
 
+    def on_open_register(self) -> None:
+        path = os.path.join(self.project_root, REGISTER)
+        if os.path.exists(path):
+            os.startfile(path)  # type: ignore[attr-defined]
+        else:
+            self.log(f"Register še ne obstaja ({REGISTER}) - ustvari se ob prvem primeru (VBL).")
+
     def on_start(self) -> None:
-        if self.api_proc is None:
-            self.api_proc = start_api(self.project_root)
-            self.log(f"API teče na {URL}" if self.api_proc else "API ni uspelo zagnati (manjka build?).")
         if os.path.exists(EXE):
             subprocess.Popen([EXE], cwd=APP_DIR)
-            self.log("Namizna aplikacija (exe) zagnana.")
+            self.log("Lokalna aplikacija (exe) zagnana - UI teče lokalno v oknu, brez streznika; revizija VBL prek nativnih ukazov.")
         else:
+            if self.api_proc is None:
+                self.api_proc = start_api(self.project_root)
             webbrowser.open(URL)
-            self.log(f"Odprt brskalnik: {URL}")
+            self.log(f"Ni exeja - rezerva: lokalni API + brskalnik {URL}")
+        self.on_refresh()
 
 
 def main() -> None:
     root = sys.argv[1] if len(sys.argv) > 1 else os.getcwd()
-    app = AtmaGui(os.path.abspath(root))
-    app.mainloop()
+    AtmaGui(os.path.abspath(root)).mainloop()
 
 
 if __name__ == "__main__":
