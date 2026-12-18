@@ -743,29 +743,41 @@ class VnosKodeOkno(tk.Toplevel):
 MAPA_BESEDILO = """Mapa aplikacije - kaj počne Atmavictu in kako (vse lokalno, brez strežnika, strošek 0)
 
 ZAGON (edina datoteka za dvoklik)
-  atma-app.cmd  -> odpre python kontrolno okno (atma-gui.py); brez njega ni zagona
-  atma-gui.py   -> kontrolno okno: preverjanje verige, gumbi za okna, pregled bistva
-  src-tauri/target/release/atmavictu.exe -> lokalna namizna aplikacija (če obstaja)
+  atma-app.cmd  -> odpre PYTHON kontrolno okno (atma-gui.py); brez njega ni zagona
+  atma-gui.py   -> kontrolno okno: VSI gumbi odprejo python (tkinter) okna
+  exe (src-tauri/target/release/atmavictu.exe) -> samo še prek gumba "Zaženi aplikacijo (exe)":
+                   vgrajen HTML UI (stari vmesnik); za osnovno delo ni potreben
 
-OKNA APLIKACIJE (vsa python/tkinter ali exe webview, lokalno)
-  Struktura  - mreža: veriga, register, canon, besede, celice, igra, iskanje
-  Vnos kode  - prilepiš kodo/tekst -> knjiži v manifest (capture), sortira
-  Mapa       - ta razlaga
-  Drevo      - projekt kot drevo (kot na GitHubu), klik na datoteko = branje
-  Oblak      - oblak ključnih besed; klik na besedo filtrira celice
-  Igra       - gojišče (ward: ai stem cells): celice iz LICENSE-OSNOVA.md v poteze,
-               vsaka poteza hash-vezana v igra.jsonl
-  Celica     - okno ene celice znanja (naslov, opis, formula, ključne besede, vsebina)
+GUMBI KONTROLNEGA OKNA (kaj kateri zares naredi)
+  Zaženi aplikacijo (exe)  -> odpre exe z HTML vmesnikom (delovna miza: odlomki, vstavitve, poglavja)
+  Struktura (python okno) -> veriga (verify), manifest, register, canon, besede, celice, igra, iskanje po vseh virih
+  Vnos kode (python okno) -> ZAJEM teksta/kode v manifest (capture). NE izvaja kode, NE sortira v poglavja.
+  Mapa (python okno)      -> ta razlaga
+  Drevo (python okno)     -> projekt kot drevo; klik na datoteko prebere vsebino (varno, znotraj projekta)
+  Oblak (python okno)     -> oblak ključnih besed iz canon; klik na besedo filtrira celice,
+                             dvojni klik na celico odpre okno celice
+  Igra (python okno)      -> gojišče (ward): celice iz LICENSE-OSNOVA.md v poteze;
+                             zapis/simuliraj/preveri, vsaka poteza hash-vezana v igra.jsonl
+  Preveri verigo          -> node atmaCli.js verify (veriga + pečat OSNOVE); brez manifesta = projekt še ni začet
+  Osveži podatke         -> bistvo projekta (manifest, register, canon) v vrstici stanja
+  Izberi projekt…        -> izbereš projektno mapo; veriga se preveri takoj
+  Odpri mapo / Odpri register -> projektna mapa / REGISTER-PREVERJANJ.jsonl v Raziskovalcu
 
-TOK PODATKOV (vsak korak zapisan in preverljiv)
-  vir (incoming/*.txt) -> vhodni tekst (book.workbench.json) -> odlomek -> vstavitev -> poglavje
-  veriga dogodkov: REGISTER-PREVERJANJ.jsonl (hash-vezana, append-only)
-  veriga potez: igra.jsonl (hash-vezana) + pečat OSNOVE v LICENSE-MANIFEST
+TOK PODATKOV (kar python okna zares počnejo)
+  vnos (koda/tekst) -> capture -> incoming/<id>.txt + vhodni tekst v book.workbench.json
+  igra poteza        -> igra.jsonl (hash-vezana vrstica: previousHash + sha256)
+  odlomki/vstavitve/poglavja -> samo še v exe UI (delovna miza), NE v python oknih
+
+VERIGE (vse hash-vezano, preverljivo z verify)
+  REGISTER-PREVERJANJ.jsonl - dogodki VBL (append-only)
+  igra.jsonl                 - poteze igre
+  LICENSE-MANIFEST          - pečati (SHA-256) licenc; verify preveri verigo + pečat OSNOVE
 
 PRAVILA
-  canon/ je knjižnica znanja (samo branje); celica = ena canon datoteka
-  branje datotek je varno: pot ostane znotraj projekta, binarne/velike samo označene
-  igra: poteza mora imeti pogoj+posledico (pravilo OSNOVE), dokaz mora kazati na obstoječ hash
+  canon/ je samo za branje; celica = ena canon datoteka (naslov, opis, formula, ključne besede, vsebina)
+  branje datotek je varno: pot ostane znotraj projekta; binarne/>1 MB samo označene, ne izpisane
+  igra: poteza mora vsebovati celici pogoj+posledica (pravilo OSNOVE); dokaz mora kazati na obstoječ hash
+  ob napaki se izjema zapiše v pano okna - okno ne pade
 """
 
 
@@ -794,7 +806,7 @@ class AtmaGui(tk.Tk):
 
         bar = ttk.Frame(self)
         bar.pack(pady=6)
-        ttk.Button(bar, text="Zaženi aplikacijo", command=self.on_start).grid(row=0, column=0, padx=4)
+        ttk.Button(bar, text="Zaženi aplikacijo (exe)", command=self.on_start).grid(row=0, column=0, padx=4)
         ttk.Button(bar, text="Struktura (python okno)", command=self.on_structure).grid(row=0, column=1, padx=4)
         ttk.Button(bar, text="Vnos kode (python okno)", command=self.on_vnos).grid(row=0, column=2, padx=4)
         ttk.Button(bar, text="Mapa (python okno)", command=self.on_mapa).grid(row=0, column=3, padx=4)
@@ -902,7 +914,7 @@ class AtmaGui(tk.Tk):
 
     def on_start(self) -> None:
         self._launch_exe()
-        self.log("Zaganjam lokalno aplikacijo (exe) - UI teče lokalno v oknu, brez streznika; revizija VBL prek nativnih ukazov.")
+        self.log("Zaganjam EXE z vgrajenim HTML vmesnikom (delovna miza: odlomki, vstavitve, poglavja). Vsa ostala okna so python. Brez strežnika, strošek 0.")
         self.on_refresh()
 
     def on_mapa(self) -> None:
