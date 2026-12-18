@@ -1,7 +1,7 @@
-# LICENSE-OSNOVA - ward (ai stem cells)
+# LICENSE-OSNOVA - gojišče (ward: ai stem cells)
 
-Osnova igre "ward": varovano lokalno območje, kjer iz osnovnih celic logike
-grajimo pravila in poteze. Brez AI, brez strežnika, brez zunanjega omrežja.
+Osnova igre "gojišče" (angleško ward): zaščiten lokalni prostor, kjer iz osnovnih
+celic logike grajimo pravila in poteze. Brez AI, brez strežnika, brez zunanjega omrežja.
 
 ## Kaj je celica
 
@@ -18,7 +18,7 @@ Poteza sestavi pravilo iz izbranih celic in besedila pravila. Zapiše se v
 
 ```json
 {
-  "osnova": "ward-ai-stem-cells",
+  "osnova": "gojišče-ward-ai-stem-cells",
   "verzija": 1,
   "celice": ["trditev", "pogoj", "posledica", "dokaz", "pravilo", "poteza", "veriga", "hash"],
   "pravila": {

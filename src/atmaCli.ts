@@ -9,6 +9,7 @@ import { getManifestPath, readManifestFromFile } from "./workbenchManifestReposi
 import { LEKSIKON_VERSION, buildLeksikon, buildLookupMap, coinKey, type LeksikonMeta } from "./leksikonZakonov.js";
 import { readOrgans, readLeksikonJsonl, writeLeksikon } from "./leksikonZakonovRepository.js";
 import { detectWreathDrift, readDeedWitnesses, readLivingDoor, verifyWreath } from "./wreath/index.js";
+import { verifyIgra } from "./igraChain.js";
 
 export type AtmaCliCommand =
   | {
@@ -342,11 +343,18 @@ async function runVerifyCommand(projectRoot: string): Promise<string> {
   }
 
   const result = validateManifest(parsedManifest as WorkbenchManifest);
-  if (result.isValid) {
-    return ["VERIFY: PASS", "ERRORS: 0"].join("\n");
+  const igra = verifyIgra(projectRoot);
+  if (result.isValid && igra.ok) {
+    return [...igra.lines, "VERIFY: PASS", "ERRORS: 0"].join("\n");
   }
 
-  return renderVerifyFailure(result.errors);
+  const igraErrors = igra.ok
+    ? []
+    : [
+        ...igra.chain.napake,
+        ...(igra.seal.status !== "PASS" ? [`OSNOVA PECAT: ${igra.seal.status}`] : []),
+      ];
+  return renderVerifyFailure([...result.errors, ...igraErrors]);
 }
 
 function renderVerifyFailure(errors: readonly string[]): string {

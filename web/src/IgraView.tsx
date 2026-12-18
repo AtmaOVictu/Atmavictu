@@ -13,7 +13,7 @@ const box: React.CSSProperties = {
 const h: React.CSSProperties = { margin: "2px 0 8px 0", fontSize: 15 };
 
 /**
- * Igra "ward" (ai stem cells): celice logike so zapečatene v LICENSE-OSNOVA.md,
+ * Igra "gojišče" (ward: ai stem cells): celice logike so zapečatene v LICENSE-OSNOVA.md,
  * poteze se zapisujejo hash-vezano v igra.jsonl. Brez AI, brez strežnika.
  */
 export function IgraView() {
@@ -73,7 +73,7 @@ export function IgraView() {
 
   return (
     <div style={{ padding: 16, fontFamily: "sans-serif", maxWidth: 960 }}>
-      <h1 style={{ fontSize: 19, margin: "0 0 4px 0" }}>Igra — ward (ai stem cells)</h1>
+      <h1 style={{ fontSize: 19, margin: "0 0 4px 0" }}>Igra — gojišče (ward: ai stem cells)</h1>
       <div style={{ color: "#555", marginBottom: 8 }}>
         projekt: {root ?? "…"} · osnova: LICENSE-OSNOVA.md (zapečatena v LICENSE-MANIFEST) · veriga potez: igra.jsonl
       </div>
