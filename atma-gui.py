@@ -6,17 +6,12 @@ import os
 import subprocess
 import sys
 import tkinter as tk
-import urllib.request
-import webbrowser
 from tkinter import filedialog, ttk
 
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 CLI = os.path.join(APP_DIR, "build", "src", "atmaCli.js")
-SERVER = os.path.join(APP_DIR, "build", "src", "workbenchApiServer.js")
 EXE = os.path.join(APP_DIR, "src-tauri", "target", "release", "atmavictu.exe")
 REGISTER = "REGISTER-PREVERJANJ.jsonl"
-PORT = 4173
-URL = f"http://127.0.0.1:{PORT}/"
 
 
 def run_verify(project_root: str) -> tuple[bool, str]:
@@ -53,16 +48,6 @@ def canon_count() -> int:
     return n
 
 
-def start_api(project_root: str) -> subprocess.Popen | None:
-    if not os.path.exists(SERVER):
-        return None
-    extra = os.path.join(APP_DIR, "canon")
-    args = ["node", SERVER, project_root, str(PORT)]
-    if os.path.isdir(extra):
-        args.append(extra)
-    return subprocess.Popen(args, cwd=APP_DIR, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-
-
 def register_stats(project_root: str) -> dict:
     """Število dogodkov v hash-vezanem registerju preverjanj (lokalno, append-only)."""
     path = os.path.join(project_root, REGISTER)
@@ -89,7 +74,6 @@ class AtmaGui(tk.Tk):
         super().__init__()
         self.title("Atmavictu")
         self.project_root = project_root
-        self.api_proc: subprocess.Popen | None = None
 
         tk.Label(self, text="Atmavictu - lokalna aplikacija", font=("TkDefaultFont", 14, "bold")).pack(pady=(10, 2))
         tk.Label(self, text=f"projekt: {project_root}", wraplength=560).pack(pady=2)
@@ -166,10 +150,7 @@ class AtmaGui(tk.Tk):
             subprocess.Popen([EXE], cwd=APP_DIR)
             self.log("Lokalna aplikacija (exe) zagnana - UI teče lokalno v oknu, brez streznika; revizija VBL prek nativnih ukazov.")
         else:
-            if self.api_proc is None:
-                self.api_proc = start_api(self.project_root)
-            webbrowser.open(URL)
-            self.log(f"Ni exeja - rezerva: lokalni API + brskalnik {URL}")
+            self.log("NI exeja (src-tauri\target\release\atmavictu.exe) - zgradi ga: cd src-tauri && cargo build --release. Brez lokalne aplikacije ni zagona.")
         self.on_refresh()
 
 
