@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import threading
+import traceback
 import tkinter as tk
 from tkinter import filedialog, ttk
 
@@ -414,20 +415,36 @@ class CelicaOkno(tk.Toplevel):
 class DrevoOkno(tk.Toplevel):
     """Drevo projekta (kot na GitHubu) + branje dokumentov: klik na datoteko odpre vsebino."""
 
+    BINARNE_PRIPONE = (".png", ".ico", ".jpg", ".exe", ".bin", ".zip", ".dll", ".pdb", ".woff", ".ttf")
+
     def __init__(self, master: tk.Tk, project_root: str) -> None:
         super().__init__(master)
         self.project_root = project_root
         self.title("Atmavictu · drevo projekta (branje dokumentov)")
-        self.geometry("1100x700")
+        self.geometry("1150x720")
+        vrh = ttk.Frame(self)
+        vrh.pack(fill="x", padx=8, pady=(6, 0))
+        self.info_lbl = ttk.Label(vrh, text=f"projekt: {project_root}")
+        self.info_lbl.pack(side="left")
+        ttk.Button(vrh, text="Osveži drevo", command=self.osvezi).pack(side="right")
         paned = ttk.Panedwindow(self, orient="horizontal")
-        paned.pack(fill="both", expand=True)
+        paned.pack(fill="both", expand=True, padx=8, pady=6)
         levo = ttk.Frame(paned)
-        self.tree = ttk.Treeview(levo, selectmode="browse")
+        self.tree = ttk.Treeview(levo, selectmode="browse", columns=("velikost",), show="tree headings")
+        self.tree.heading("#0", text="projekt (klik na datoteko = preberi)")
+        self.tree.heading("velikost", text="velikost")
+        self.tree.column("#0", width=430, stretch=True)
+        self.tree.column("velikost", width=90, stretch=False, anchor="e")
+        self.tree.tag_configure("mapa", foreground="#8a5a00", font=("TkDefaultFont", 9, "bold"))
+        self.tree.tag_configure("datoteka", foreground="#1a1a1a")
+        self.tree.tag_configure("binarna", foreground="#b00020")
+        self.tree.tag_configure("velika", foreground="#6a3fb5")
         self.tree.pack(fill="both", expand=True)
         self.tree.bind("<<TreeviewSelect>>", self._on_select)
-        ttk.Button(levo, text="Osveži drevo", command=self.osvezi).pack(fill="x")
         paned.add(levo, weight=1)
         desno = ttk.Frame(paned)
+        self.vsebina_hdr = ttk.Label(desno, text="Izberi datoteko v drevesu.", foreground="#555")
+        self.vsebina_hdr.pack(fill="x")
         self.vsebina = tk.Text(desno, wrap="none", font=("Consolas", 9))
         self.vsebina.pack(fill="both", expand=True)
         paned.add(desno, weight=2)
@@ -445,34 +462,66 @@ class DrevoOkno(tk.Toplevel):
         self._vstavi("", d["drevo"])
         naslov = f"drevo: {d['steviloVozlisc']} vozlišč" + (" (deloma presekano)" if d["presekano"] else "")
         self.title(f"Atmavictu · drevo projekta - {naslov}")
+        self.info_lbl.configure(text=f"projekt: {self.project_root}  ·  {naslov}  ·  klik na datoteko prebere vsebino")
 
-    def _vstavi(self, parent: str, vozlisce: dict) -> None:
+    def _vstavi(self, parent: str, vozlisce: dict, globina: int = 0) -> None:
         pot = vozlisce["pot"]
-        iid = self.tree.insert(parent, "end", iid=pot or ".", text=vozlisce["ime"] + ("/" if vozlisce["vrsta"] == "mapa" else f"  ({vozlisce.get('velikost', 0)} B)"), open=False)
+        if vozlisce["vrsta"] == "mapa":
+            oznaka, tag = "📁", ("mapa",)
+            tekst = vozlisce["ime"] + "/"
+            velikost = ""
+            open_ = globina < 1
+        else:
+            velikost_b = vozlisce.get("velikost", 0)
+            oznaka = "🖻" if vozlisce["ime"].lower().endswith(self.BINARNE_PRIPONE) else "📄"
+            tag = ("binarna",) if oznaka == "🖻" else ("velika",) if velikost_b > 100_000 else ("datoteka",)
+            tekst = f"{oznaka} {vozlisce['ime']}"
+            velikost = self._fmt_velikost(velikost_b)
+            open_ = False
+        iid = self.tree.insert(parent, "end", iid=pot or ".", text=tekst, values=(velikost,), open=open_, tags=tag)
         for o in vozlisce.get("otroci", []):
-            self._vstavi(iid, o)
+            self._vstavi(iid, o, globina + 1)
+
+    @staticmethod
+    def _fmt_velikost(n: int) -> str:
+        if n < 1024:
+            return f"{n} B"
+        if n < 1024 * 1024:
+            return f"{n / 1024:.1f} KB"
+        return f"{n / (1024 * 1024):.1f} MB"
 
     def _on_select(self, _ev=None) -> None:
-        sel = self.tree.selection()
-        if not sel or not hasattr(self, "_drevo_cache"):
-            return
-        pot = sel[0]
-        vozlisce = self._najdi(self._drevo_cache, pot)
-        if vozlisce is None or vozlisce["vrsta"] != "datoteka":
-            return
         try:
-            v = cli_json("beri", self.project_root, pot)
+            sel = self.tree.selection()
+            if not sel or not hasattr(self, "_drevo_cache"):
+                return
+            pot = sel[0]
+            vozlisce = self._najdi(self._drevo_cache, pot)
+            if vozlisce is None or vozlisce["vrsta"] != "datoteka":
+                return
+            try:
+                v = cli_json("beri", self.project_root, pot)
+            except Exception as e:
+                self.vsebina_hdr.configure(text=f"{pot} · NAPAKA", foreground="#b00020")
+                self.vsebina.delete("1.0", "end")
+                self.vsebina.insert("end", f"Napaka pri branju {pot}:\n{e}")
+                return
         except Exception as e:
+            # klik ne sme nikoli vreči iz okna - napako zapišemo v pano
+            self.vsebina_hdr.configure(text="NAPAKA pri izbiri", foreground="#b00020")
             self.vsebina.delete("1.0", "end")
-            self.vsebina.insert("end", f"Napaka: {e}")
+            self.vsebina.insert("end", f"Napaka pri izbiri v drevesu:\n{traceback.format_exc()}")
             return
         self.vsebina.delete("1.0", "end")
         if v.get("binarna"):
+            self.vsebina_hdr.configure(text=f"{pot} · {self._fmt_velikost(v['velikost'])} · binarna datoteka - vsebina ni prikazana", foreground="#b00020")
             self.vsebina.insert("end", f"{pot} - binarna datoteka ({v['velikost']} B), vsebina ni prikazana")
         elif v.get("presekano"):
+            self.vsebina_hdr.configure(text=f"{pot} · {self._fmt_velikost(v['velikost'])} · presekano", foreground="#b00020")
             self.vsebina.insert("end", f"{pot} - {v.get('sporocilo')}")
         else:
-            self.vsebina.insert("end", f"{pot} ({v['velikost']} B)\n\n{v.get('vsebina') or '(prazna datoteka)'}")
+            self.vsebina_hdr.configure(text=f"{pot} · {self._fmt_velikost(v['velikost'])}", foreground="#1a7a1a")
+            self.vsebina.insert("end", v.get("vsebina") or "(prazna datoteka)")
 
     def _najdi(self, vozlisce: dict, pot: str):
         if vozlisce["pot"] == pot:
