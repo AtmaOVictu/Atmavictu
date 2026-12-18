@@ -163,6 +163,10 @@ fn register_summary(project_root: String) -> Result<RegisterSummary, String> {
   Ok(RegisterSummary { vrstic: events.len(), zadnji_hash: events.last().map(|e| e.hash.clone()), po_vrsti: counts.into_iter().collect() })
 }
 
+fn urlencoding_escape(s: &str) -> String {
+  s.chars().map(|c| if c.is_ascii_alphanumeric() || c == '-' || c == '_' || c == '.' || c == '~' { c.to_string() } else { format!("%{:02X}", c as u32) }).collect()
+}
+
 /// Postavi glavno okno aplikacije v ospredje.
 #[command]
 fn focus_main_window(app: tauri::AppHandle) -> Result<(), String> {
@@ -189,13 +193,20 @@ fn open_mapa_window(app: tauri::AppHandle) -> Result<(), String> {
 
 /// Odpre svoje okno "Vnos kode" (prilepi kodo/tekst, jo aplikacija izvede, knjiži in sortira).
 #[command]
-fn open_vnos_window(app: tauri::AppHandle) -> Result<(), String> {
+fn open_vnos_window(app: tauri::AppHandle, incoming_id: Option<String>) -> Result<(), String> {
   use tauri::{WebviewWindowBuilder, WebviewUrl};
+  let hash = match &incoming_id {
+    Some(id) if !id.is_empty() => format!("#/vnos?id={}", urlencoding_escape(id)),
+    _ => "#/vnos".to_string(),
+  };
   if let Some(w) = app.get_webview_window("vnos") {
+    let url = WebviewUrl::App(format!("index.html{hash}").into());
+    let _ = w.eval(format!("window.location.hash = {:?};", hash));
     w.set_focus().map_err(|e| e.to_string())?;
+    let _ = url;
     return Ok(());
   }
-  WebviewWindowBuilder::new(&app, "vnos", WebviewUrl::App("index.html#/vnos".into()))
+  WebviewWindowBuilder::new(&app, "vnos", WebviewUrl::App(format!("index.html{hash}").into()))
     .title("Atmavictu · vnos kode (izvedi, knjiži, sortira)")
     .inner_size(900.0, 760.0)
     .build()
@@ -287,4 +298,4 @@ fn read_canon_file(project_root:String,rel:String)->Result<String,String>{
   fs::read_to_string(canon).map_err(|e|e.to_string())
 }
 
-fn main(){tauri::Builder::default().plugin(tauri_plugin_log::Builder::default().build()).plugin(tauri_plugin_dialog::init()).plugin(tauri_plugin_fs::init()).setup(|app|{let args:Vec<String>=std::env::args().collect();if args.iter().any(|a| a=="--struktura"){open_structure_window(app.handle().clone())?; }if args.iter().any(|a| a=="--vnos"){open_vnos_window(app.handle().clone())?; }if args.iter().any(|a| a=="--mapa"){open_mapa_window(app.handle().clone())?; }Ok(())}).invoke_handler(tauri::generate_handler![read_manifest,verify_manifest,read_seal,verify_wreath,detect_drift,cli_script_path,default_project_root,register_summary,open_structure_window,open_vnos_window,open_mapa_window,focus_main_window,run_snippet,run_cli,list_cases,create_case,add_case_evidence,record_case_review,add_case_action,update_case_action,export_project_backup,preview_backup,restore_backup,export_case_bundle,preview_case_import,import_case_bundle,list_canon,read_canon_file]).run(tauri::generate_context!()).expect("error building desktop app")}
+fn main(){tauri::Builder::default().plugin(tauri_plugin_log::Builder::default().build()).plugin(tauri_plugin_dialog::init()).plugin(tauri_plugin_fs::init()).setup(|app|{let args:Vec<String>=std::env::args().collect();if args.iter().any(|a| a=="--struktura"){open_structure_window(app.handle().clone())?; }if args.iter().any(|a| a=="--vnos"){open_vnos_window(app.handle().clone(), None)?; }if args.iter().any(|a| a=="--mapa"){open_mapa_window(app.handle().clone())?; }Ok(())}).invoke_handler(tauri::generate_handler![read_manifest,verify_manifest,read_seal,verify_wreath,detect_drift,cli_script_path,default_project_root,register_summary,open_structure_window,open_vnos_window,open_mapa_window,focus_main_window,run_snippet,run_cli,list_cases,create_case,add_case_evidence,record_case_review,add_case_action,update_case_action,export_project_backup,preview_backup,restore_backup,export_case_bundle,preview_case_import,import_case_bundle,list_canon,read_canon_file]).run(tauri::generate_context!()).expect("error building desktop app")}

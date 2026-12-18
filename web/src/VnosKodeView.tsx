@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { setTauriProjectRoot, tauriApi, workbenchApi, WorkbenchApiError } from "./api";
 import type { IncomingText, SnippetResult } from "./types";
@@ -30,13 +30,32 @@ export function VnosKodeView() {
   const [result, setResult] = useState<SnippetResult | null>(null);
   const [log, setLog] = useState<string[]>([]);
 
+  const onPickIncomingRef = useRef<(id: string) => Promise<void>>(async () => {});
+
   useEffect(() => {
     (async () => {
       const r = await tauriApi.defaultProjectRoot();
       setRoot(r);
       setTauriProjectRoot(r);
+      const mf = await workbenchApi.getManifest();
+      setChapters((mf.chapters ?? []).map((c) => c.path));
+      setIncomingList(mf.incomingTexts ?? []);
+      const fromHash = new URLSearchParams(window.location.hash.split("?")[1] ?? "").get("id");
+      if (fromHash && mf.incomingTexts.some((i) => i.id === fromHash)) {
+        await onPickIncomingRef.current(fromHash);
+      }
     })();
+    const onHash = () => {
+      const fromHash = new URLSearchParams(window.location.hash.split("?")[1] ?? "").get("id");
+      if (fromHash) void onPickIncomingRef.current(fromHash);
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
   }, []);
+
+  useEffect(() => {
+    onPickIncomingRef.current = onPickIncoming;
+  });
 
   const say = (line: string) => setLog((prev) => [...prev, line]);
 
