@@ -457,6 +457,29 @@ fn open_igra_window(app: tauri::AppHandle) -> Result<(), String> {
     let _=fs::remove_dir_all(&root);
   }
   fn preberi_poteze_test(root:&Path)->Vec<Value>{igra_preberi_verigo(root).unwrap().0}
+  #[test]
+  fn backup_vkljucuje_igro_in_osnovo(){
+    let root=std::env::temp_dir().join(format!("igra-bkp-{}",uuid::Uuid::new_v4()));
+    let target=std::env::temp_dir().join(format!("igra-bkp-t-{}",uuid::Uuid::new_v4()));
+    fs::create_dir_all(&root).unwrap();fs::create_dir_all(&target).unwrap();
+    fs::write(root.join("book.workbench.json"),serde_json::to_string(&json!({"manifestVersion":"2","incomingTexts":[],"fragments":[],"insertions":[],"concepts":[]})).unwrap()).unwrap();
+    fs::write(root.join("LICENSE-OSNOVA.md"), osnova_md()).unwrap();
+    fs::write(root.join("LICENSE-MANIFEST"),"{\"items\":[]}").unwrap();
+    igra_poteza(root.to_string_lossy().to_string(),vec!["pogoj".into(),"posledica".into()],"ce A potem B".into(),None).unwrap();
+    let b=local_bundles::export_project(&root).unwrap();
+    assert!(b.contains("igra.jsonl"));
+    assert!(b.contains("LICENSE-OSNOVA.md"));
+    assert!(b.contains("LICENSE-MANIFEST"));
+    let p=local_bundles::restore_project(&target,&b,true).unwrap();
+    assert!(p.valid);
+    assert!(target.join("igra.jsonl").is_file());
+    assert!(target.join("LICENSE-OSNOVA.md").is_file());
+    let chain=igra_preberi_verigo(&target).unwrap();
+    assert_eq!(chain.0.len(),1);
+    assert!(chain.1);
+    let _=fs::remove_dir_all(&root);
+    let _=fs::remove_dir_all(&target);
+  }
 }
 
 #[cfg(test)]mod canon_tests{

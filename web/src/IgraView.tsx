@@ -208,6 +208,40 @@ export function IgraView() {
       </div>
 
       <div style={box}>
+        <h2 style={h}>Rast verige skozi čas (kumulativno število potez po occurredAt)</h2>
+        {(stanje?.poteze ?? []).length < 2 ? (
+          <div style={{ color: "#555" }}>graf rasti potrebuje vsaj 2 potezi.</div>
+        ) : (
+          (() => {
+            const pts = (stanje?.poteze ?? [])
+              .map((p) => ({ t: new Date(p.occurredAt).getTime(), n: p.seq }))
+              .sort((a, b) => a.t - b.t);
+            const t0 = pts[0]!.t;
+            const t1 = pts[pts.length - 1]!.t;
+            const span = Math.max(1, t1 - t0);
+            const w = 640;
+            const h = 90;
+            const x = (t: number) => 30 + ((t - t0) / span) * (w - 60);
+            const y = (n: number) => h - 20 - ((n - 1) / Math.max(1, pts.length - 1)) * (h - 40);
+            const line = pts.map((p, i) => `${i === 0 ? "M" : "L"}${x(p.t)},${y(p.n)}`).join(" ");
+            return (
+              <svg width={w} height={h} style={{ border: "1px solid #ddd", background: "#fff", maxWidth: "100%" }}>
+                <line x1={30} y1={h - 20} x2={w - 30} y2={h - 20} stroke="#999" />
+                <line x1={30} y1={10} x2={30} y2={h - 20} stroke="#999" />
+                <path d={line} fill="none" stroke="#0645ad" strokeWidth={2} />
+                {pts.map((p, i) => (
+                  <circle key={i} cx={x(p.t)} cy={y(p.n)} r={3} fill="#0645ad" />
+                ))}
+                <text x={30} y={h - 6} fontSize={10} fill="#555">{new Date(t0).toLocaleString()}</text>
+                <text x={w - 30} y={h - 6} fontSize={10} fill="#555" textAnchor="end">{new Date(t1).toLocaleString()}</text>
+                <text x={34} y={20} fontSize={10} fill="#555">potez: {pts.length}</text>
+              </svg>
+            );
+          })()
+        )}
+      </div>
+
+      <div style={box}>
         <h2 style={h}>Graf verige potez (klik na vozlišče za podrobnosti; puščice = dokaz)</h2>
         {(stanje?.poteze ?? []).length === 0 ? (
           <div style={{ color: "#555" }}>graf je prazen — še ni potez.</div>
