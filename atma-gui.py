@@ -82,11 +82,12 @@ class AtmaGui(tk.Tk):
         bar.pack(pady=6)
         ttk.Button(bar, text="Zaženi aplikacijo", command=self.on_start).grid(row=0, column=0, padx=4)
         ttk.Button(bar, text="Struktura (okno)", command=self.on_structure).grid(row=0, column=1, padx=4)
-        ttk.Button(bar, text="Preveri verigo", command=self.on_verify).grid(row=0, column=2, padx=4)
-        ttk.Button(bar, text="Osvježi podatke", command=self.on_refresh).grid(row=0, column=3, padx=4)
-        ttk.Button(bar, text="Izberi projekt…", command=self.on_pick).grid(row=0, column=4, padx=4)
-        ttk.Button(bar, text="Odpri mapo", command=self.on_open_dir).grid(row=0, column=5, padx=4)
-        ttk.Button(bar, text="Odpri register", command=self.on_open_register).grid(row=0, column=6, padx=4)
+        ttk.Button(bar, text="Vnos kode (okno)", command=self.on_vnos).grid(row=0, column=2, padx=4)
+        ttk.Button(bar, text="Preveri verigo", command=self.on_verify).grid(row=0, column=3, padx=4)
+        ttk.Button(bar, text="Osvježi podatke", command=self.on_refresh).grid(row=0, column=4, padx=4)
+        ttk.Button(bar, text="Izberi projekt…", command=self.on_pick).grid(row=0, column=5, padx=4)
+        ttk.Button(bar, text="Odpri mapo", command=self.on_open_dir).grid(row=0, column=6, padx=4)
+        ttk.Button(bar, text="Odpri register", command=self.on_open_register).grid(row=0, column=7, padx=4)
 
         self.stats = tk.Text(self, height=8, width=76, state="disabled", bg="#f4f4f4")
         self.stats.pack(padx=10, pady=4, fill="x")
@@ -153,6 +154,13 @@ class AtmaGui(tk.Tk):
         else:
             self.log("NI exeja (src-tauri\target\release\atmavictu.exe) - zgradi ga: cd src-tauri && cargo build --release. Brez lokalne aplikacije ni zagona.")
         self.on_refresh()
+
+    def on_vnos(self) -> None:
+        if os.path.exists(EXE):
+            subprocess.Popen([EXE, "--vnos"], cwd=APP_DIR)
+            self.log("Okno VNOS KODE zagnano - prilepi kodo/tekst, aplikacija izvede lokalno, knjiži in sortira. Brez strežnika, strošek 0.")
+        else:
+            self.log("NI exeja - zgradi ga: cd src-tauri && cargo build --release.")
 
     def on_structure(self) -> None:
         if os.path.exists(EXE):

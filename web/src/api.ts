@@ -17,6 +17,7 @@ import type {
   WreathVerification,
   WreathDriftResult,
   RegisterSummary,
+  SnippetResult,
   WorkbenchManifest,
   VblCase,
 } from "./types";
@@ -184,7 +185,9 @@ export const workbenchApi = {
 export const tauriApi = {
   defaultProjectRoot: () => invoke<string>("default_project_root"),
   openStructureWindow: () => invoke<void>("open_structure_window"),
+  openVnosWindow: () => invoke<void>("open_vnos_window"),
   registerSummary: (projectRoot: string) => invoke<RegisterSummary>("register_summary", { projectRoot }),
+  runSnippet: (projectRoot: string, language: string, code: string) => invoke<SnippetResult>("run_snippet", { projectRoot, language, code }),
   openFolderPath: async (): Promise<string | null> => {
     const result = await open({ directory: true, multiple: false });
     if (Array.isArray(result)) return result[0] ?? null;

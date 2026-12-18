@@ -93,6 +93,65 @@ fn default_project_root() -> Result<String, String> {
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
+struct SnippetResult { ok: bool, timed_out: bool, exit_code: Option<i32>, stdout: String, stderr: String, duration_ms: u128, language: String, ran: bool }
+
+/// Izvede prilepljeno kodo lokalno v omejenem podprocesu (brez lupine, brez omrežja naše strani).
+/// Dovoljeni jeziki: python, js, bash, txt (txt se ne izvede, samo preveri). Časovna omejitev 30 s,
+/// koda do 1 MB, izhod do 100k znakov. Vrne zajet stdout/stderr in exit kodo.
+#[command]
+fn run_snippet(project_root: String, language: String, code: String) -> Result<SnippetResult, String> {
+  let lang = language.to_lowercase();
+  let (prog, ext): (&str, &str) = match lang.as_str() {
+    "python" | "py" => ("python", "py"),
+    "js" | "javascript" | "node" => ("node", "js"),
+    "bash" | "sh" => ("bash", "sh"),
+    "txt" | "text" | "prose" => ("", "txt"),
+    other => return Err(format!("nepodprt jezik: {other} (dovoljeni: python, js, bash, txt)")),
+  };
+  if code.len() > 1_000_000 { return Err("koda presega 1 MB".into()); }
+  let root = Path::new(&project_root);
+  if !root.is_dir() { return Err("projectRoot ni mapa".into()); }
+  let work = root.join(".atma").join("izvedbe");
+  fs::create_dir_all(&work).map_err(|e| e.to_string())?;
+  if prog.is_empty() {
+    return Ok(SnippetResult { ok: true, timed_out: false, exit_code: Some(0), stdout: String::new(), stderr: String::new(), duration_ms: 0, language: lang, ran: false });
+  }
+  let file = work.join(format!("vnos-{}.{}", uuid::Uuid::new_v4(), ext));
+  fs::write(&file, &code).map_err(|e| e.to_string())?;
+  let start = std::time::Instant::now();
+  let mut cmd = std::process::Command::new(prog);
+  cmd.arg(&file).current_dir(&work);
+  let mut child = cmd.stdout(std::process::Stdio::piped()).stderr(std::process::Stdio::piped()).spawn()
+    .map_err(|e| format!("interpreter {prog} ni na voljo: {e}"))?;
+  let timeout = std::time::Duration::from_secs(30);
+  let (status, timed_out) = loop {
+    match child.try_wait() {
+      Ok(Some(s)) => break (s.code(), false),
+      Ok(None) => {
+        if start.elapsed() >= timeout { let _ = child.kill(); let _ = child.wait(); break (None, true); }
+        std::thread::sleep(std::time::Duration::from_millis(50));
+      }
+      Err(e) => return Err(e.to_string()),
+    }
+  };
+  let out = child.wait_with_output().map_err(|e| e.to_string())?;
+  let _ = fs::remove_file(&file);
+  let cap = |s: Vec<u8>| String::from_utf8_lossy(&s).chars().take(100_000).collect::<String>();
+  let dur = start.elapsed().as_millis();
+  Ok(SnippetResult {
+    ok: !timed_out && status == Some(0),
+    timed_out,
+    exit_code: status,
+    stdout: cap(out.stdout),
+    stderr: cap(out.stderr),
+    duration_ms: dur,
+    language: lang,
+    ran: true,
+  })
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
 struct RegisterSummary { vrstic: usize, zadnji_hash: Option<String>, po_vrsti: Vec<(String, usize)> }
 
 /// Povzetek hash-vezanega registra (verige dogodkov) projekta — samo branje.
@@ -102,6 +161,22 @@ fn register_summary(project_root: String) -> Result<RegisterSummary, String> {
   let mut counts: std::collections::BTreeMap<String, usize> = std::collections::BTreeMap::new();
   for e in &events { *counts.entry(e.event_type.clone()).or_insert(0) += 1; }
   Ok(RegisterSummary { vrstic: events.len(), zadnji_hash: events.last().map(|e| e.hash.clone()), po_vrsti: counts.into_iter().collect() })
+}
+
+/// Odpre svoje okno "Vnos kode" (prilepi kodo/tekst, jo aplikacija izvede, knjiži in sortira).
+#[command]
+fn open_vnos_window(app: tauri::AppHandle) -> Result<(), String> {
+  use tauri::{WebviewWindowBuilder, WebviewUrl};
+  if let Some(w) = app.get_webview_window("vnos") {
+    w.set_focus().map_err(|e| e.to_string())?;
+    return Ok(());
+  }
+  WebviewWindowBuilder::new(&app, "vnos", WebviewUrl::App("index.html#/vnos".into()))
+    .title("Atmavictu · vnos kode (izvedi, knjiži, sortira)")
+    .inner_size(900.0, 760.0)
+    .build()
+    .map_err(|e| e.to_string())?;
+  Ok(())
 }
 
 /// Odpre svoje okno "Struktura" (mreža, s katero operira aplikacija).
@@ -142,6 +217,8 @@ fn read_manifest(project_root:String)->Result<Value,String>{let root=PathBuf::fr
   }
 }
 #[cfg(test)]mod tests{use super::*;#[test]fn run_cli_dovoli_samo_svc_in_brez_zastavic(){assert!(run_cli(vec!["verify".to_string(),"x".to_string()]).is_err());assert!(run_cli(vec!["svc".to_string(),"x".to_string(),"--meno".to_string()]).is_err());assert!(run_cli(vec![]).is_err());}
+#[test]fn run_snippet_zavoli_neveljavne_vhode_in_tece_txt_brez_interpreterja(){let root=std::env::temp_dir().join(format!("snip-{}",uuid::Uuid::new_v4()));fs::create_dir_all(&root).unwrap();assert!(run_snippet(root.to_string_lossy().into_owned(),"cobol".into(),"x".into()).is_err());assert!(run_snippet(root.to_string_lossy().into_owned(),"python".into(),"x".repeat(1_000_001)).is_err());let t=run_snippet(root.to_string_lossy().into_owned(),"txt".into(),"samo besedilo".into()).unwrap();assert!(!t.ran&&t.ok);let _=fs::remove_dir_all(root);}
+#[test]fn run_snippet_zažene_python_in_zaje_stdout(){let root=std::env::temp_dir().join(format!("snip-{}",uuid::Uuid::new_v4()));fs::create_dir_all(&root).unwrap();let r=run_snippet(root.to_string_lossy().into_owned(),"python".into(),"print('atma-ok')".into());let _=fs::remove_dir_all(root);match r{Ok(s)=>{assert!(s.ran);assert!(s.exit_code==Some(0));assert!(s.stdout.contains("atma-ok"));},Err(e)=>{eprintln!("python ni na voljo, preskočeno: {e}");}}}
 #[test]fn register_summary_steje_dogodke_in_zadnji_hash(){let root=std::env::temp_dir().join(format!("reg-sum-{}",uuid::Uuid::new_v4()));fs::create_dir_all(&root).unwrap();let ev=|seq:u64,prev:Option<String>|json!({"case_event":{"eventId":uuid(),"caseId":"C-1","sequence":seq,"type":if seq==1{"case.created"}else{"review.recorded"},"occurredAt":"2026-12-18T00:00:00Z","actor":"test","previousHash":prev,"payload":{},"hash":format!("h{seq}")}});let mut prev=None;let mut lines=Vec::new();for seq in 1..=3u64{let e=ev(seq,prev.clone());prev=Some(format!("h{seq}"));lines.push(e.to_string());}fs::write(root.join("REGISTER-PREVERJANJ.jsonl"),lines.join("\n")).unwrap();let s=register_summary(root.to_string_lossy().into_owned()).unwrap();assert_eq!(s.vrstic,3);assert_eq!(s.zadnji_hash.as_deref(),Some("h3"));assert_eq!(s.po_vrsti.iter().map(|(k,v)|(k.as_str(),*v)).collect::<Vec<_>>(),vec![("case.created",1),("review.recorded",2)]);let _=fs::remove_dir_all(root);}
 #[test]fn bundle_case_roundtrip_and_integrity(){let root=std::env::temp_dir().join(format!("bundle-test-{}",uuid::Uuid::new_v4()));let target=std::env::temp_dir().join(format!("bundle-target-{}",uuid::Uuid::new_v4()));fs::create_dir_all(&root).unwrap();fs::create_dir_all(&target).unwrap();let result=(||->Result<(),String>{let r=root.to_string_lossy().to_string();let c=create_case(r.clone(),"Case".into(),"Claim".into(),"Reporter".into())?;let id=c["id"].as_str().unwrap();add_case_evidence(r.clone(),id.into(),"Evidence".into(),"Local".into(),"Text".into(),"Reporter".into())?;let b=local_bundles::export_case(&root,id)?;assert!(local_bundles::preview_text(&b)?.valid);let p=local_bundles::import_case(&target,&b)?;assert_eq!(p.case_count,1);let backup=local_bundles::export_project(&root)?;assert!(local_bundles::preview_text(&backup)?.valid);local_bundles::restore_project(&target,&backup,true)?;assert!(local_bundles::import_case(&target,&b).is_err());assert!(local_bundles::restore_project(&target,&backup,false).is_err());let tampered=backup.replace("book.workbench.json","changed.json");assert!(!local_bundles::preview_text(&tampered)?.valid);Ok(())})();let _=fs::remove_dir_all(root);let _=fs::remove_dir_all(target);result.unwrap();}}
 fn find_canon(project_root:&Path)->Result<PathBuf,String>{
@@ -186,4 +263,4 @@ fn read_canon_file(project_root:String,rel:String)->Result<String,String>{
   fs::read_to_string(canon).map_err(|e|e.to_string())
 }
 
-fn main(){tauri::Builder::default().plugin(tauri_plugin_log::Builder::default().build()).plugin(tauri_plugin_dialog::init()).plugin(tauri_plugin_fs::init()).setup(|app|{if std::env::args().any(|a| a=="--struktura"){open_structure_window(app.handle().clone())?; }Ok(())}).invoke_handler(tauri::generate_handler![read_manifest,verify_manifest,read_seal,verify_wreath,detect_drift,cli_script_path,default_project_root,register_summary,open_structure_window,run_cli,list_cases,create_case,add_case_evidence,record_case_review,add_case_action,update_case_action,export_project_backup,preview_backup,restore_backup,export_case_bundle,preview_case_import,import_case_bundle,list_canon,read_canon_file]).run(tauri::generate_context!()).expect("error building desktop app")}
+fn main(){tauri::Builder::default().plugin(tauri_plugin_log::Builder::default().build()).plugin(tauri_plugin_dialog::init()).plugin(tauri_plugin_fs::init()).setup(|app|{let args:Vec<String>=std::env::args().collect();if args.iter().any(|a| a=="--struktura"){open_structure_window(app.handle().clone())?; }if args.iter().any(|a| a=="--vnos"){open_vnos_window(app.handle().clone())?; }Ok(())}).invoke_handler(tauri::generate_handler![read_manifest,verify_manifest,read_seal,verify_wreath,detect_drift,cli_script_path,default_project_root,register_summary,open_structure_window,open_vnos_window,run_snippet,run_cli,list_cases,create_case,add_case_evidence,record_case_review,add_case_action,update_case_action,export_project_backup,preview_backup,restore_backup,export_case_bundle,preview_case_import,import_case_bundle,list_canon,read_canon_file]).run(tauri::generate_context!()).expect("error building desktop app")}

@@ -177,3 +177,14 @@ export interface RegisterSummary {
   zadnjiHash: string | null;
   poVrsti: Array<[string, number]>;
 }
+
+export interface SnippetResult {
+  ok: boolean;
+  timedOut: boolean;
+  exitCode: number | null;
+  stdout: string;
+  stderr: string;
+  durationMs: number;
+  language: string;
+  ran: boolean;
+}
