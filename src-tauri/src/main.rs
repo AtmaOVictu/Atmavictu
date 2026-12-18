@@ -322,9 +322,9 @@ fn celice_pregled(project_root:String)->Result<Value,String>{
   let mut files=list_canon(project_root.clone())?;
   files.sort();
   let mut celice:Vec<Value>=Vec::new();
-  for f in files.iter().take(200){
+  for f in files.iter().take(MAX_DATOTEK_BRANJE){
     let Ok(content)=read_canon_file(project_root.clone(),f.clone()) else {continue};
-    if content.len()>100_000{continue}
+    if content.len()>MAX_BAJTOV_DATOTEKE{continue}
     let vrstic=content.lines().count();
     let mut naslov=String::new();
     let mut opis_vrstice:Vec<String>=Vec::new();
@@ -354,7 +354,6 @@ fn celice_pregled(project_root:String)->Result<Value,String>{
     for line in content.lines(){for w in tokeniziraj_vrstico(line){if w.chars().count()>=3{*stevila.entry(w).or_insert(0)+=1}}}
     let mut kljucne:Vec<(String,u64)>=stevila.into_iter().collect();
     kljucne.sort_by(|a,b|b.1.cmp(&a.1).then_with(||a.0.cmp(&b.0)));
-    kljucne.truncate(10);
     celice.push(json!({"datoteka":f,"naslov":naslov,"opis":opis,"formula":formula,"vrstic":vrstic,"kljucneBesede":kljucne}));
   }
   Ok(json!({"celice":celice,"stevilo":celice.len()}))
@@ -374,10 +373,16 @@ fn tokeniziraj_vrstico(vrstica:&str)->Vec<String>{
   out
 }
 
-/// Zbiranje in luščenje besed iz canon datotek: skupno število, unikatne, top besede,
-/// poizvedba pa vrne zadetke med besedami in vrstice v datotekah.
+/// Varnostne meje samo branja (ne omejujejo izpisa besed): max datotek, max bajtov na datoteko.
+const MAX_DATOTEK_BRANJE:usize=2000;
+const MAX_BAJTOV_DATOTEKE:usize=1_000_000;
+
+/// Zbiranje in luščenje besed iz canon datotek: VSE besede (skupaj, unikatne, vse po
+/// pogostosti), poizvedba pa VSE zadetke med besedami in VSE vrstice v datotekah.
+/// Brez argumenta `limit` se nič ne odrezuje; če je limit > 0, se seznami skrajšajo nanj.
+/// Odgovor nosi števce (vseh/prikazanih), da je vsak morebitni rez izrecno viden.
 #[command]
-fn besede_pregled(project_root:String,query:Option<String>)->Result<Value,String>{
+fn besede_pregled(project_root:String,query:Option<String>,limit:Option<u64>)->Result<Value,String>{
   let mut files=list_canon(project_root.clone())?;
   files.sort();
   let q=query.unwrap_or_default().trim().to_lowercase();
@@ -385,29 +390,47 @@ fn besede_pregled(project_root:String,query:Option<String>)->Result<Value,String
   let mut skupaj=0u64;
   let mut zadetki:std::collections::HashMap<String,u64>=std::collections::HashMap::new();
   let mut vrstice:Vec<Value>=Vec::new();
-  for f in files.iter().take(500){
+  let mut vseh_vrstic=0u64;
+  let mut prebranih=0u64;
+  let cap=files.len().min(MAX_DATOTEK_BRANJE);
+  let presekanih_datotek=(files.len()-cap) as u64;
+  for f in files.iter().take(cap){
     let Ok(content)=read_canon_file(project_root.clone(),f.clone()) else {continue};
-    if content.len()>200_000{continue}
+    if content.len()>MAX_BAJTOV_DATOTEKE{continue}
+    prebranih+=1;
     for (i,line) in content.lines().enumerate(){
       for word in tokeniziraj_vrstico(line){
         skupaj+=1;
         *counts.entry(word.clone()).or_insert(0)+=1;
         if !q.is_empty()&&word.contains(&q){
           *zadetki.entry(word.clone()).or_insert(0)+=1;
-          if vrstice.len()<100{
-            vrstice.push(json!({"datoteka":format!("canon/{f}"),"vrstica":i+1,"predogled":line.trim().chars().take(120).collect::<String>()}));
-          }
+          vseh_vrstic+=1;
+          vrstice.push(json!({"datoteka":format!("canon/{f}"),"vrstica":i+1,"predogled":line.trim().chars().take(200).collect::<String>()}));
         }
       }
     }
   }
   let mut top:Vec<(String,u64)>=counts.iter().map(|(k,v)|(k.clone(),*v)).collect();
   top.sort_by(|a,b|b.1.cmp(&a.1).then_with(||a.0.cmp(&b.0)));
-  top.truncate(50);
   let mut zad:Vec<(String,u64)>=zadetki.iter().map(|(k,v)|(k.clone(),*v)).collect();
   zad.sort_by(|a,b|b.1.cmp(&a.1).then_with(||a.0.cmp(&b.0)));
-  zad.truncate(100);
-  Ok(json!({"skupajBesed":skupaj,"unikatnih":counts.len(),"top":top,"zadetki":zad,"vrstice":vrstice}))
+  let vseh_zad=zad.len() as u64;
+  let vseh_top=top.len() as u64;
+  let lim=limit.unwrap_or(0);
+  if lim>0{
+    top.truncate(lim as usize);
+    zad.truncate(lim as usize);
+    vrstice.truncate(lim as usize);
+  }
+  let presekano=lim>0&&(zad.len() as u64)<vseh_zad||lim>0&&(top.len() as u64)<vseh_top||lim>0&&(vrstice.len() as u64)<vseh_vrstic;
+  Ok(json!({
+    "skupajBesed":skupaj,"unikatnih":counts.len(),
+    "top":top,"zadetki":zad,"vrstice":vrstice,
+    "vsehZadetkov":vseh_zad,"prikazanihZadetkov":zad.len() as u64,
+    "vsehVrstic":vseh_vrstic,"prikazanihVrstic":vrstice.len() as u64,
+    "presekano":presekano,
+    "datotekPrebranih":prebranih,"datotekPresekanih":presekanih_datotek
+  }))
 }
 
 /// Iskanje čez vse projektne vire hkrati (manifest, register, igra, canon). Brez omrežja.
@@ -592,17 +615,27 @@ fn open_igra_window(app: tauri::AppHandle) -> Result<(), String> {
     fs::create_dir_all(root.join("canon")).unwrap();
     fs::write(root.join("canon/a.md"),"Energija energija ENERGIJA in gibanje. Gibanje je energija.\n").unwrap();
     fs::write(root.join("canon/b.md"),"Entropija raste, energija pa ostaja.\n").unwrap();
+    let unikatnih60=(0..60).map(|i|{let a=(b'a'+(i%26) as u8) as char;let b=(b'a'+(i/26) as u8) as char;format!("w{a}{b}")}).collect::<Vec<_>>().join(" ");
+    fs::write(root.join("canon/c.md"),format!("{unikatnih60}\n")).unwrap();
     let r=root.to_string_lossy().to_string();
-    let res=besede_pregled(r.clone(),None).unwrap();
+    let res=besede_pregled(r.clone(),None,None).unwrap();
     assert!(res["skupajBesed"].as_u64().unwrap()>=7);
     assert!(res["unikatnih"].as_u64().unwrap()>=4);
     let top=res["top"].as_array().unwrap();
     assert_eq!(top[0][0],"energija");
     assert_eq!(top[0][1],5);
-    let res2=besede_pregled(r.clone(),Some("energ".into())).unwrap();
+    assert_eq!(top.len() as u64,res["unikatnih"].as_u64().unwrap());
+    assert_eq!(res["presekano"],false);
+    assert_eq!(res["datotekPresekanih"],0);
+    let res2=besede_pregled(r.clone(),Some("energ".into()),None).unwrap();
     let zad=res2["zadetki"].as_array().unwrap();
     assert!(zad.iter().any(|z|z[0]=="energija"));
     assert!(res2["vrstice"].as_array().unwrap().iter().any(|v|v["datoteka"]=="canon/a.md"));
+    assert_eq!(res2["prikazanihVrstic"],res2["vsehVrstic"]);
+    assert_eq!(res2["prikazanihZadetkov"],res2["vsehZadetkov"]);
+    let res3=besede_pregled(r.clone(),None,Some(10)).unwrap();
+    assert_eq!(res3["top"].as_array().unwrap().len(),10);
+    assert_eq!(res3["presekano"],true);
     let _=fs::remove_dir_all(&root);
   }
   #[test]
