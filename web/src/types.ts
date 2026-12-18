@@ -255,3 +255,27 @@ export interface BesedePregled {
   datotekPrebranih: number;
   datotekPresekanih: number;
 }
+
+export interface DrevoVozlisce {
+  ime: string;
+  pot: string;
+  vrsta: "mapa" | "datoteka";
+  velikost?: number;
+  otroci?: DrevoVozlisce[];
+  globinaPresecena?: boolean;
+}
+
+export interface DrevoPregled {
+  drevo: DrevoVozlisce;
+  presekano: boolean;
+  steviloVozlisc: number;
+}
+
+export interface DatotekaVsebina {
+  pot: string;
+  velikost: number;
+  vsebina: string;
+  binarna: boolean;
+  presekano: boolean;
+  sporocilo: string | null;
+}
