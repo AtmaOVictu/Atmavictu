@@ -193,6 +193,16 @@ export function StrukturaView() {
                         {c.kljucneBesede.map(([w, n]) => (
                           <code key={w} style={{ marginRight: 6 }}>{w} ×{n}</code>
                         ))}
+                        <button
+                          type="button"
+                          style={{ marginLeft: 8, fontSize: 11 }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            void tauriApi.openCelicaWindow(`canon/${c.datoteka}`);
+                          }}
+                        >
+                          Odpri v oknu
+                        </button>
                       </td>
                     </tr>
                     {razsirjena === c.datoteka && (

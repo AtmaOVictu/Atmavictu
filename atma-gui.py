@@ -194,6 +194,8 @@ class AtmaGui(tk.Tk):
         ttk.Button(bar, text="Odpri mapo", command=self.on_open_dir).grid(row=0, column=7, padx=4)
         ttk.Button(bar, text="Odpri register", command=self.on_open_register).grid(row=0, column=8, padx=4)
         ttk.Button(bar, text="Igra - gojišče (okno)", command=self.on_igra).grid(row=0, column=9, padx=4)
+        ttk.Button(bar, text="Drevo (okno)", command=self.on_drevo).grid(row=0, column=10, padx=4)
+        ttk.Button(bar, text="Oblak (okno)", command=self.on_oblak).grid(row=0, column=11, padx=4)
 
         self.stats = tk.Text(self, height=8, width=76, state="disabled", bg="#16181d", fg="#e6e6e6")
         self.stats.pack(padx=10, pady=4, fill="x")
@@ -308,6 +310,14 @@ class AtmaGui(tk.Tk):
     def on_structure(self) -> None:
         self._launch_exe(("--struktura",))
         self.log("Zaganjam okno STRUKTURA - venec, veriga dogodkov, mreža projekta, omrežje in strošek na enem mestu. Vse lokalno, brez zunanjega omrežja, strošek 0.")
+
+    def on_drevo(self) -> None:
+        self._launch_exe(("--drevo",))
+        self.log("Zaganjam okno DREVO - projekt kot drevo (kot na GitHubu), klik na datoteko prebere vsebino. Brez strežnika, strošek 0.")
+
+    def on_oblak(self) -> None:
+        self._launch_exe(("--oblak",))
+        self.log("Zaganjam okno OBLAK - oblak ključnih besed iz celic znanja; klik na besedo filtrira celice, klik na celico odpre njeno okno. Brez strežnika, strošek 0.")
 
 
 def main() -> None:
