@@ -169,6 +169,7 @@ export function StrukturaView() {
                   <th style={{ textAlign: "left", padding: "2px 10px 2px 0" }}>naslov</th>
                   <th style={{ textAlign: "left", padding: "2px 10px 2px 0" }}>opis (slovarski)</th>
                   <th style={{ textAlign: "left", padding: "2px 10px 2px 0" }}>formula</th>
+                  <th style={{ textAlign: "left", padding: "2px 10px 2px 0" }}>ključne besede</th>
                 </tr>
               </thead>
               <tbody>
@@ -185,10 +186,15 @@ export function StrukturaView() {
                       <td style={{ padding: "2px 10px 2px 0", fontFamily: "monospace", fontSize: 12 }}>
                         {c.formula ? c.formula : <span style={{ color: "#999" }}>brez formule</span>}
                       </td>
+                      <td style={{ padding: "2px 10px 2px 0", fontSize: 12 }}>
+                        {c.kljucneBesede.slice(0, 8).map(([w, n]) => (
+                          <code key={w} style={{ marginRight: 6 }}>{w} ×{n}</code>
+                        ))}
+                      </td>
                     </tr>
                     {razsirjena === c.datoteka && (
                       <tr>
-                        <td colSpan={4} style={{ padding: "4px 10px 8px 0" }}>
+                        <td colSpan={5} style={{ padding: "4px 10px 8px 0" }}>
                           <pre style={{ margin: 0, padding: 8, background: "#f0f0f0", maxHeight: 260, overflow: "auto", fontSize: 12 }}>
                             {c.opis ? `${c.naslov}
 

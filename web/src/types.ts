@@ -233,6 +233,7 @@ export interface CelicaZnanja {
   opis: string;
   formula: string;
   vrstic: number;
+  kljucneBesede: Array<[string, number]>;
 }
 
 export interface CelicePregled {
