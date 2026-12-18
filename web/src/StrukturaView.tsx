@@ -116,7 +116,9 @@ export function StrukturaView() {
         <h2 style={h}>Besede — zbiranje in luščenje besed iz datotek (canon)</h2>
         {besede ? (
           <div>
-            skupaj besed: <strong>{besede.skupajBesed}</strong> · unikatnih: <strong>{besede.unikatnih}</strong>
+            skupaj besed: <strong>{besede.skupajBesed}</strong> · unikatnih: <strong>{besede.unikatnih}</strong> · datotek prebranih: <strong>{besede.datotekPrebranih}</strong>
+            {besede.datotekPresekanih > 0 && <span style={{ color: "#a00" }}> · presekanih datotek: {besede.datotekPresekanih}</span>}
+            {besede.presekano && <span style={{ color: "#a00" }}> · seznam je bil skrajšan na limit</span>}
             <div style={{ margin: "6px 0", display: "flex", gap: 6 }}>
               <input
                 type="text"
@@ -130,15 +132,16 @@ export function StrukturaView() {
             </div>
             {besede.zadetki.length > 0 && (
               <div style={{ marginBottom: 6 }}>
-                zadetki besed:{" "}
-                {besede.zadetki.slice(0, 30).map(([w, n]) => (
+                zadetki besed ({besede.prikazanihZadetkov} od {besede.vsehZadetkov}):{" "}
+                {besede.zadetki.map(([w, n]) => (
                   <code key={w} style={{ marginRight: 8 }}>{w} ×{n}</code>
                 ))}
               </div>
             )}
             {besede.vrstice.length > 0 && (
-              <div style={{ marginBottom: 6, fontSize: 13 }}>
-                {besede.vrstice.slice(0, 20).map((v, i) => (
+              <div style={{ marginBottom: 6, fontSize: 13, maxHeight: 320, overflow: "auto" }}>
+                vrstice ({besede.prikazanihVrstic} od {besede.vsehVrstic}):
+                {besede.vrstice.map((v, i) => (
                   <div key={i}>
                     <code>{v.datoteka}:{v.vrstica}</code> — {v.predogled}
                   </div>
@@ -146,8 +149,8 @@ export function StrukturaView() {
               </div>
             )}
             <div style={{ fontSize: 13, color: "#555" }}>
-              najpogostejše:{" "}
-              {besede.top.slice(0, 30).map(([w, n]) => (
+              vse besede po pogostosti ({besede.top.length}):{" "}
+              {besede.top.map(([w, n]) => (
                 <code key={w} style={{ marginRight: 8 }}>{w} ×{n}</code>
               ))}
             </div>
@@ -187,7 +190,7 @@ export function StrukturaView() {
                         {c.formula ? c.formula : <span style={{ color: "#999" }}>brez formule</span>}
                       </td>
                       <td style={{ padding: "2px 10px 2px 0", fontSize: 12 }}>
-                        {c.kljucneBesede.slice(0, 8).map(([w, n]) => (
+                        {c.kljucneBesede.map(([w, n]) => (
                           <code key={w} style={{ marginRight: 6 }}>{w} ×{n}</code>
                         ))}
                       </td>
