@@ -108,7 +108,7 @@ def _sources_mtime():
 
 
 def build_freshness():
-    """Vrne (exe obstaja, ali je exe zastarel glede na vire)."""
+    """Vrne (ali exe obstaja, ali je zastarel glede na vire)."""
     if not os.path.exists(EXE):
         return False, True
     exe_m = os.path.getmtime(EXE)
@@ -122,7 +122,7 @@ def ensure_fresh_build(log=print):
     if not stale:
         return True
     src_m = _sources_mtime()
-    log("viri so novejši od exeja (ali exe manjka), gradim...")
+    log("viri so novejši od exeja (ali exe manjka) - gradim...")
     dist_dir = os.path.join(APP_DIR, "web", "dist")
     web_src_m = _newest_mtime([os.path.join(APP_DIR, "web", "src")])
     dist_m = _newest_mtime([dist_dir])
@@ -130,7 +130,7 @@ def ensure_fresh_build(log=print):
         log("gradim web/dist (npm --prefix web run build)...")
         web_dir = os.path.join(APP_DIR, "web")
         try:
-            # npm je na Windows npm.cmd (ne ga zažene CreateProcess brez lupine)
+            # npm je na Windows npm.cmd; CreateProcess ga brez lupine ne zažene
             r = subprocess.run(f'npm --prefix "{web_dir}" run build', shell=True, cwd=APP_DIR)
         except OSError as e:
             log(f"NAPAKA pri gradnji web/dist: {e}")
@@ -139,7 +139,7 @@ def ensure_fresh_build(log=print):
             log("NAPAKA pri gradnji web/dist")
             return exists
     log("gradim exe (cargo build --release)...")
-    # cargo sam ne zazna vedno sprememb v web/dist (vgrajeni viri), zato prisilno
+    # cargo sprememb v web/dist ne zazna vedno (vgrajeni viri), zato prisilno
     # osvežim main.rs: prevajalnik nato ponovno vgradi svež dist v exe.
     main_rs = os.path.join(APP_DIR, "src-tauri", "src", "main.rs")
     if os.path.exists(main_rs):
@@ -175,7 +175,7 @@ class AtmaGui(tk.Tk):
         ttk.Button(bar, text="Vnos kode (okno)", command=self.on_vnos).grid(row=0, column=2, padx=4)
         ttk.Button(bar, text="Mapa (okno)", command=self.on_mapa).grid(row=0, column=3, padx=4)
         ttk.Button(bar, text="Preveri verigo", command=self.on_verify).grid(row=0, column=4, padx=4)
-        ttk.Button(bar, text="Osvježi podatke", command=self.on_refresh).grid(row=0, column=5, padx=4)
+        ttk.Button(bar, text="Osveži podatke", command=self.on_refresh).grid(row=0, column=5, padx=4)
         ttk.Button(bar, text="Izberi projekt…", command=self.on_pick).grid(row=0, column=6, padx=4)
         ttk.Button(bar, text="Odpri mapo", command=self.on_open_dir).grid(row=0, column=7, padx=4)
         ttk.Button(bar, text="Odpri register", command=self.on_open_register).grid(row=0, column=8, padx=4)
@@ -197,7 +197,7 @@ class AtmaGui(tk.Tk):
     def _ensure_build_bg(self) -> None:
         ok = ensure_fresh_build(log=self._gui_log)
         if not ok:
-            self._gui_log("POZOR: exeja ni mogoče zgraditi; če obstaja stari, ga bom uporabil.")
+            self._gui_log("POZOR: exeja ni mogoče zgraditi; če obstaja stari, ga bom vseeno uporabil.")
 
     def _launch_exe(self, args=()):
         """V ozadju zagotovi svež exe (brez ročnih korakov) in ga zažene."""
@@ -206,7 +206,7 @@ class AtmaGui(tk.Tk):
                 subprocess.Popen([EXE, *args], cwd=APP_DIR)
                 self._gui_log("Lokalna aplikacija (exe) zagnana - svež build, brez streznika, strošek 0.")
             else:
-                self._gui_log("NI exeja - namesti cargo in node ter znova zaženi; brez lokalne aplikacije ni zagona.")
+                self._gui_log("NI exeja - namesti cargo in node, nato znova zaženi; brez lokalne aplikacije ni zagona.")
         threading.Thread(target=job, daemon=True).start()
 
     def log(self, line: str) -> None:
@@ -224,9 +224,9 @@ class AtmaGui(tk.Tk):
     def on_verify(self) -> None:
         if not has_manifest(self.project_root):
             self.log(
-                f"Projekt '{self.project_root}' še nima manifesta ({MANIFEST}) - to ni napaka verige, "
-                "projekt še ni začet. Manifest se ustvari ob prvem vnosu (okno Vnos kode); "
-                "če želiš drug projekt, uporabi 'Izberi projekt...'."
+                f"Projekt '{self.project_root}' še nima manifesta ({MANIFEST}) - to ni napaka verige; "
+                "projekt še ni začet. Manifest se ustvari ob prvem vnosu (okno Vnos kode). "
+                "Če želiš drug projekt, izberi 'Izberi projekt…'."
             )
             return
         ok, out = run_verify(self.project_root)
@@ -267,7 +267,7 @@ class AtmaGui(tk.Tk):
         if os.path.exists(path):
             os.startfile(path)  # type: ignore[attr-defined]
         else:
-            self.log(f"Register še ne obstaja ({REGISTER}) - ustvari se ob prvem primeru (VBL).")
+            self.log(f"Register še ne obstaja ({REGISTER}) - ustvari se ob prvem vnosu (VBL).")
 
     def on_start(self) -> None:
         self._launch_exe()
@@ -280,11 +280,11 @@ class AtmaGui(tk.Tk):
 
     def on_vnos(self) -> None:
         self._launch_exe(("--vnos",))
-        self.log("Zaganjam okno VNOS KODE - prilepi kodo/tekst, aplikacija izvede lokalno, knjiži in sortira. Brez strežnika, strošek 0.")
+        self.log("Zaganjam okno VNOS KODE - prilepiš kodo ali tekst, aplikacija jo izvede lokalno, knjiži in sortira. Brez strežnika, strošek 0.")
 
     def on_structure(self) -> None:
         self._launch_exe(("--struktura",))
-        self.log("Zaganjam okno STRUKTURA (mreža projekta) - venec, veriga dogodkov, mreža projekta, omrežje in strošek. Vse lokalno, brez zunanjega omrežja, strošek 0.")
+        self.log("Zaganjam okno STRUKTURA - venec, veriga dogodkov, mreža projekta, omrežje in strošek na enem mestu. Vse lokalno, brez zunanjega omrežja, strošek 0.")
 
 
 def main() -> None:
