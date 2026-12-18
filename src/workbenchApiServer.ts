@@ -960,7 +960,7 @@ if (isDirectExecution()) {
     process.stdout.write(`Atmavictu workbench API listening on http://localhost:${port}\n`);
     const webDist = webUiDistDir();
     if (webDist !== null) {
-      process.stdout.write(`Atmavictu aplikacija (UI) tece na http://localhost:${port}/\n`);
+      process.stdout.write(`Atmavictu aplikacija (UI) teče na http://localhost:${port}/\n`);
     } else {
       process.stdout.write(`UI ni zgrajen (manjka web/dist) - na voljo samo API na /api/*\n`);
     }
