@@ -84,7 +84,8 @@ export function useWorkbench() {
   }, [refetchAll]);
 
   const selectProject = useCallback(async (root: string) => {
-    if (!isTauri()) await workbenchApi.selectProject(root);
+    // V Tauri prod načinu obvestimo tudi stranski API proces (če teče); sicer samo lokalno stanje.
+    try { await workbenchApi.selectProject(root); } catch { /* stranski strežnik ni dosegljiv */ }
     setProjectRoot(root);
   }, []);
 

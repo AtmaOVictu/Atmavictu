@@ -3,6 +3,8 @@ import { useCallback } from "react";
 import { AktivnaKnjigaPanel } from "./components/AktivnaKnjigaPanel";
 import { KnjiznicaPanel } from "./components/KnjiznicaPanel";
 import { ManifestStatusBar } from "./components/ManifestStatusBar";
+
+import { PregledPanel } from "./components/PregledPanel";
 import { VhodniTekstPanel } from "./components/VhodniTekstPanel";
 import { WitnessesPanel } from "./components/WitnessesPanel";
 import { VblCasesPanel } from "./components/VblCasesPanel";
@@ -44,6 +46,7 @@ export function App() {
         )}
       </header>
       <ManifestStatusBar manifest={manifest} verify={verify} error={error} />
+      <PregledPanel overview={overview} extraLibrary={extraLibrary} onChanged={() => void runAction(async () => undefined)} />
       <main className="panes">
         <KnjiznicaPanel
           library={library}
