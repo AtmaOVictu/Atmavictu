@@ -14,6 +14,12 @@ APP_DIR = os.path.dirname(os.path.abspath(__file__))
 CLI = os.path.join(APP_DIR, "build", "src", "atmaCli.js")
 EXE = os.path.join(APP_DIR, "src-tauri", "target", "release", "atmavictu.exe")
 REGISTER = "REGISTER-PREVERJANJ.jsonl"
+MANIFEST = "book.workbench.json"
+
+
+def has_manifest(project_root: str) -> bool:
+    """Ali projekt že ima manifest - če ne, veriga ni 'pokvarjena', projekt še ni začet."""
+    return os.path.exists(os.path.join(project_root, MANIFEST))
 
 
 def run_verify(project_root: str) -> tuple[bool, str]:
@@ -27,7 +33,7 @@ def run_verify(project_root: str) -> tuple[bool, str]:
 
 def manifest_overview(project_root: str) -> dict:
     """Bistvo projekta direktno iz lokalnega manifesta (brez streznika)."""
-    path = os.path.join(project_root, "book.workbench.json")
+    path = os.path.join(project_root, MANIFEST)
     try:
         m = json.load(open(path, encoding="utf-8"))
     except Exception:
@@ -216,17 +222,28 @@ class AtmaGui(tk.Tk):
         self.stats.configure(state="disabled")
 
     def on_verify(self) -> None:
+        if not has_manifest(self.project_root):
+            self.log(
+                f"Projekt '{self.project_root}' še nima manifesta ({MANIFEST}) - to ni napaka verige, "
+                "projekt še ni začet. Manifest se ustvari ob prvem vnosu (okno Vnos kode); "
+                "če želiš drug projekt, uporabi 'Izberi projekt...'."
+            )
+            return
         ok, out = run_verify(self.project_root)
         self.log("Veriga je preverjena: vse je v redu." if ok else "POZOR: preverba ni uspela:\n" + out)
 
     def on_refresh(self) -> None:
         ov = manifest_overview(self.project_root)
-        ver_ok, _ = run_verify(self.project_root)
+        if has_manifest(self.project_root):
+            ver_ok, _ = run_verify(self.project_root)
+            ver_txt = "OK" if ver_ok else "NAPAKA"
+        else:
+            ver_txt = "brez manifesta (projekt še ni začet)"
         lib_n = canon_count()
         reg = register_stats(self.project_root)
         vrste = ", ".join(f"{k}×{v}" for k, v in sorted(reg["poVrsti"].items())) or "prazno"
         self.set_stats(
-            f"veriga: {'OK' if ver_ok else 'NAPAKA'}   "
+            f"veriga: {ver_txt}   "
             f"vhodni teksti: {ov.get('incomingTotal', 0)}   odlomki: {ov.get('fragmentTotal', 0)}   "
             f"vstavki: {ov.get('insertionTotal', 0)}   pojmi: {ov.get('conceptTotal', 0)}   "
             f"poglavja: {len(ov.get('chapters', []))}\n"
@@ -271,7 +288,9 @@ class AtmaGui(tk.Tk):
 
 
 def main() -> None:
-    root = sys.argv[1] if len(sys.argv) > 1 else os.getcwd()
+    # Privzeti projekt je mapa aplikacije (kjer je ta skripta), ne trenutna mapa procesa:
+    # bližnjica brez nastavljene "Start in" sicer teče iz C:\WINDOWS\System32.
+    root = sys.argv[1] if len(sys.argv) > 1 else APP_DIR
     AtmaGui(os.path.abspath(root)).mainloop()
 
 

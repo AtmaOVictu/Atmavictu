@@ -1,10 +1,10 @@
 @echo off
 rem Atmavictu - EDINA datoteka za zagon (dvoklik). Odpre python kontrolno okno (atma-gui.py),
 rem ki preveri verigo in zazene LOKALNO aplikacijo (exe z vgrajenim UI, brez streznika). Brez exeja ni zagona.
-rem Uporaba: atma-app.cmd [projektRoot]   (brez argumenta = trenutna mapa)
+rem Uporaba: atma-app.cmd [projektRoot]   (brez argumenta = mapa aplikacije %~dp0, NE trenutna mapa procesa)
 setlocal
 set "ROOT=%~1"
-if "%ROOT%"=="" set "ROOT=%CD%"
+if "%ROOT%"=="" set "ROOT=%~dp0"
 set "APP=%~dp0"
 if not exist "%APP%atma-gui.py" (
   echo [atma-app] manjka atma-gui.py - najprej: git pull
