@@ -13,6 +13,36 @@ const box: React.CSSProperties = {
 const h: React.CSSProperties = { margin: "2px 0 8px 0", fontSize: 15 };
 const cell: React.CSSProperties = { textAlign: "left", padding: "3px 14px 3px 0", verticalAlign: "top" };
 const linkCell: React.CSSProperties = { ...cell, cursor: "pointer", color: "#0645ad" };
+interface TreeNode {
+  label: string;
+  meta?: string;
+  action?: () => void;
+  children?: TreeNode[];
+}
+
+function TreeView({ nodes }: { nodes: TreeNode[] }) {
+  return (
+    <ul className="tree">
+      {nodes.map((n) => (
+        <li key={n.label}>
+          <span
+            className={n.action ? "node clickable" : "node"}
+            onClick={n.action ? () => void n.action!() : undefined}
+            onKeyDown={n.action ? (e) => { if (e.key === "Enter") n.action!(); } : undefined}
+            role={n.action ? "button" : undefined}
+            tabIndex={n.action ? 0 : undefined}
+            title={n.action ? "klik odpre" : undefined}
+          >
+            {n.label}
+            {n.meta && <span className="meta">{n.meta}</span>}
+          </span>
+          {n.children && n.children.length > 0 && <TreeView nodes={n.children} />}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 const onClick = (fn: () => void) => ({ onClick: () => void fn(), onKeyDown: (e: React.KeyboardEvent) => { if (e.key === "Enter") fn(); }, role: "button", tabIndex: 0 });
 
 /**
@@ -45,6 +75,46 @@ export function MapaView() {
     <div style={{ padding: 16, fontFamily: "sans-serif", maxWidth: 960 }}>
       <h1 style={{ fontSize: 19, margin: "0 0 4px 0" }}>Mapa aplikacije — kaj počne Atmavictu in kako</h1>
       <div style={{ color: "#555", marginBottom: 8 }}>projekt: {root ?? "…"}</div>
+
+      <div style={box}>
+        <h2 style={h}>Zemljevid (drevo) — klik na modre vozle odpre okno</h2>
+        <TreeView
+          nodes={[
+            {
+              label: "Atmavictu (lokalna aplikacija)",
+              meta: `projekt: ${root ?? "…"}`,
+              children: [
+                { label: "atma-app.cmd", meta: "edina datoteka za dvoklik", children: [
+                  { label: "atma-gui.py", meta: "kontrolno okno (python)", children: [
+                    { label: "atmavictu.exe", meta: "namizna aplikacija, brez strežnika", children: [
+                      { label: "Glavno okno (delovna miza)", action: () => void tauriApi.focusMainWindow() },
+                      { label: "Struktura", meta: "mreža: venec, veriga, zadnji vnosi", action: () => void tauriApi.openStructureWindow() },
+                      { label: "Vnos kode", meta: "prilepi, izvede, knjiži, sortira", action: () => void tauriApi.openVnosWindow() },
+                      { label: "Mapa (to okno)", action: () => void tauriApi.openMapaWindow() },
+                    ]},
+                  ]},
+                ]},
+                { label: "Tok podatkov", meta: `vnosi ${manifest?.incomingTexts.length ?? "…"} · odlomki ${manifest?.fragments.length ?? "…"} · vstavitve ${manifest?.insertions.length ?? "…"} · poglavja ${manifest?.chapters?.length ?? "…"}`, children: [
+                  { label: "vir (incoming/*.txt)", action: () => void tauriApi.openVnosWindow() },
+                  { label: "vhodni tekst (book.workbench.json)" },
+                  { label: "odlomek" },
+                  { label: "vstavitev", action: () => void tauriApi.openStructureWindow() },
+                  { label: "poglavje (targetChapterPath)", action: () => void tauriApi.openStructureWindow() },
+                ]},
+                { label: "Verige (preverjanje)", meta: `dogodkov ${reg?.vrstic ?? "…"} · venec ${wreath ? `${wreath.matched}/${wreath.total} ${wreath.status}` : "…"}`, children: [
+                  { label: "REGISTER-PREVERJANJ.jsonl", meta: "hash-veriga dogodkov", action: () => void tauriApi.openStructureWindow() },
+                  { label: "LICENSE-MANIFEST", meta: "venec pečatov", action: () => void tauriApi.openStructureWindow() },
+                ]},
+                { label: "Pravila", children: [
+                  { label: "sortiranje: koda/<jezik>, besedilo/vhod (izbira poglavja)" },
+                  { label: "izvajanje: 30 s, 1 MB, 100k, samo python/node/bash" },
+                  { label: "omrežje: samo 127.0.0.1, zunanje 0, strošek 0" },
+                ]},
+              ],
+            },
+          ]}
+        />
+      </div>
 
       <div style={box}>
         <h2 style={h}>Zagon (edina datoteka za dvoklik)</h2>
