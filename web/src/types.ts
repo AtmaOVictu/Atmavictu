@@ -188,3 +188,29 @@ export interface SnippetResult {
   language: string;
   ran: boolean;
 }
+
+export interface IgraPoteza {
+  seq: number;
+  celice: string[];
+  pravilo: string;
+  occurredAt: string;
+  previousHash: string;
+  hash: string;
+}
+
+export interface IgraStanje {
+  celice: string[];
+  poteze: IgraPoteza[];
+  veriga: "PASS" | "FAIL";
+  zadnjiHash: string;
+  steviloPotez: number;
+}
+
+export interface IgraPreveri {
+  status: "PASS" | "FAIL";
+  veriga: "PASS" | "FAIL";
+  osnovaPecat: string;
+  steviloPotez: number;
+  zadnjiHash: string;
+  napake: string[];
+}

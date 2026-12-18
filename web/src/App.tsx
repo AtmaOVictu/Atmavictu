@@ -14,6 +14,7 @@ import { useWorkbench } from "./useWorkbench";
 import { StrukturaView } from "./StrukturaView";
 import { VnosKodeView } from "./VnosKodeView";
 import { MapaView } from "./MapaView";
+import { IgraView } from "./IgraView";
 
 export function App() {
   // Ločena okna tečejo v svojih oknih prek hash usmeritve
@@ -25,6 +26,9 @@ export function App() {
   }
   if (typeof window !== "undefined" && window.location.hash.includes("mapa")) {
     return <MapaView />;
+  }
+  if (typeof window !== "undefined" && window.location.hash.includes("igra")) {
+    return <IgraView />;
   }
 
   const { manifest, verify, library, tree, extraLibrary, concepts, analysis, overview, error, isLoading, runAction, projectRoot, selectProject } = useWorkbench();
@@ -84,6 +88,15 @@ export function App() {
           title="Svoje okno: mapa aplikacije (kaj počne in kako)"
         >
           Mapa (svoje okno)
+        </button>
+        <button
+          type="button"
+          className="link-button"
+          style={{ marginLeft: 12 }}
+          onClick={() => void tauriApi.openIgraWindow()}
+          title="Svoje okno: igra ward (ai stem cells), hash-vezane poteze"
+        >
+          Igra - ward (svoje okno)
         </button>
       </header>
       <ManifestStatusBar manifest={manifest} verify={verify} error={error} />

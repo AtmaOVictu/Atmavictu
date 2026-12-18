@@ -179,6 +179,7 @@ class AtmaGui(tk.Tk):
         ttk.Button(bar, text="Izberi projekt…", command=self.on_pick).grid(row=0, column=6, padx=4)
         ttk.Button(bar, text="Odpri mapo", command=self.on_open_dir).grid(row=0, column=7, padx=4)
         ttk.Button(bar, text="Odpri register", command=self.on_open_register).grid(row=0, column=8, padx=4)
+        ttk.Button(bar, text="Igra - ward (okno)", command=self.on_igra).grid(row=0, column=9, padx=4)
 
         self.stats = tk.Text(self, height=8, width=76, state="disabled", bg="#f4f4f4")
         self.stats.pack(padx=10, pady=4, fill="x")
@@ -281,6 +282,10 @@ class AtmaGui(tk.Tk):
     def on_vnos(self) -> None:
         self._launch_exe(("--vnos",))
         self.log("Zaganjam okno VNOS KODE - prilepiš kodo ali tekst, aplikacija jo izvede lokalno, knjiži in sortira. Brez strežnika, strošek 0.")
+
+    def on_igra(self) -> None:
+        self._launch_exe(("--igra",))
+        self.log("Zaganjam okno IGRA (ward: ai stem cells) - celice logike iz LICENSE-OSNOVA.md sestavljaš v poteze, vsaka poteza je hash-vezana v igra.jsonl. Brez AI, brez strežnika, strošek 0.")
 
     def on_structure(self) -> None:
         self._launch_exe(("--struktura",))
