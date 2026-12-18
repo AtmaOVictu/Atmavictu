@@ -134,7 +134,7 @@ export function MapaView() {
             <tr><td style={linkCell} {...onClick(() => void tauriApi.focusMainWindow())}>Glavno okno (delovna miza) — klik, da pride v ospredje</td><td style={cell}>knjižnica (viri), aktivna knjiga (drevo poglavij), vhodni teksti (zajem, odlomki, vstavitve), VBL primeri, lokalni terminal</td></tr>
             <tr><td style={linkCell} {...onClick(() => void tauriApi.openStructureWindow())}>Struktura — klik za okno</td><td style={cell}>mreža, s katero operiramo: venec pečatov, veriga dogodkov, mreža projekta, omrežje/strošek</td></tr>
             <tr><td style={linkCell} {...onClick(() => void tauriApi.openVnosWindow())}>Vnos kode — klik za okno</td><td style={cell}>prilepiš kodo/tekst → aplikacija izvede lokalno → knjiži v manifest → sortira v poglavje</td></tr>
-            <tr><td style={linkCell} {...onClick(() => void tauriApi.openIgraWindow())}>Igra - ward (ai stem cells), klik za okno</td><td style={cell}>celice logike iz LICENSE-OSNOVA.md sestavljaš v poteze; vsaka poteza je hash-vezana v igra.jsonl; preverja igra_preveri (veriga + pečat OSNOVE)</td></tr>
+            <tr><td style={linkCell} {...onClick(() => void tauriApi.openIgraWindow())}>Igra - gojišče (ward: ai stem cells), klik za okno</td><td style={cell}>celice logike iz LICENSE-OSNOVA.md sestavljaš v poteze; vsaka poteza je hash-vezana v igra.jsonl; preverja igra_preveri (veriga + pečat OSNOVE)</td></tr>
             <tr><td style={linkCell} {...onClick(() => void tauriApi.openMapaWindow())}>Mapa (to okno)</td><td style={cell}>ta razlaga: kaj je kaj, kam gre kaj, katera pravila veljajo</td></tr>
           </tbody>
         </table>
