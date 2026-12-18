@@ -94,9 +94,9 @@ export function App() {
           className="link-button"
           style={{ marginLeft: 12 }}
           onClick={() => void tauriApi.openIgraWindow()}
-          title="Svoje okno: igra ward (ai stem cells), hash-vezane poteze"
+          title="Svoje okno: igra gojišče (ward: ai stem cells), hash-vezane poteze"
         >
-          Igra - ward (svoje okno)
+          Igra - gojišče (svoje okno)
         </button>
       </header>
       <ManifestStatusBar manifest={manifest} verify={verify} error={error} />
