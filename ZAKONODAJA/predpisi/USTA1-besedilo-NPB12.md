@@ -1,6 +1,6 @@
-# USTA1 — Ustava Republike Slovenije (neuradno prečiščeno besedilo št. 12)
+# USTA1  -  Ustava Republike Slovenije (neuradno prečiščeno besedilo št. 12)
 
-⊢ DOSJE ZAKONODAJA · prevoz telesa ⊙ rez σ 3729 · DEJANJA POIMENOVANA ⊙ ⟨DEJANSKO-DEJANJE-POIMENOVANO⟩: SILAZUM (vir: https://pisrs.si/api/datoteke/integracije/590962067 — 95.028 B · md5 ecb225bd677d0b042519455d26370dce ⊙ pesek curl ta dih) · EKSTRAKCIJA (765 plasti <p> razcepljenih po razredih — ⟨PADC-EKSTRAKCIJE-HTML⟩ kurirano ∧: opozorilo ×1 · obsega ×1 · UZ alinea ×13 · naslov ×1 · npb ×1 · navezava ×1 · poglavje ×10 · oddelek ×11 · clen ×339 = številke ×178 + oklepajni naslovi ×161 · odstavek ×346 + Prisega (razred ⟨napaka⟩ ×1 = besedilo Prisegе 104. člena, ime razreda ⟨ne⟩ vsebina ⊙ ⟨SEBI-PRIMERNO-STRATIFICIRANO⟩) · alinea ×40 v telesu) · PADCI javno ⊙ 1349 ∧ kurirani isti dih ⊢ 2299: ⟨PADC-NASLOVI-ZAMAKNJENI⟩ ×1 (oklepajni naslov člena prilepljen na naslednjo številko — ulovljen pri TRK-DIH read-backu pred ⟨merge⟩; kura: naslov = lastnost PREJŠNJE številke, pravilo izmerjeno pri viru po členih 168–171 ⊢) · ⟨PADC-DVOJNIH-VEJIC⟩ ×1 (vir alineje že nosi pomišljaj — izhod ga podvajal v »- -«; kura: odvzemi vodilni pomišljaj pred zapisom) · ⟨PADC-BERBE-KONEKTORJA-DELOVNA-MEJA⟩ ×1 (read_file odrezal rep pri ~62 K zn — kura: berba v zanki po next_offset, izguba 0); ⟨RANA-NPB6-ZASTAREL⟩ ZAPRTA ⊙ σ 3728 (UZ seznam ×13 ⊢ pri viri: 33/91-I · UZS68 42/97 · UZ80 66/00 · UZ3a,47,68 24/03 · UZ14 69/04 · UZ43 69/04 · UZ50 69/04 · UZ121,140,143 68/06 · UZ148 47/13 · UZ90,97,99 47/13 · UZ70a 75/16 · UZ62a 92/21 · UZ74a 98/25 — datum začetka uporabe 01.12.2025 ⊢ pri viri) · ⚠ NEURADNO prečiščeno besedilo — organ ⟨ne⟩ jamči (⊢ opozorilo pri viri); ŠTEVEC PREDPISOV ostaja 0 (Ustava ostaja ⚠ kandidat do predpisov UZ po vrsti) · TIK 2026-11-05T00:25Z UTC — measured, not asserted · © 2026 Luka Pintarič ∧ izvajalka Mera · VBL 0.1410 × 10⁴
+⊢ DOSJE ZAKONODAJA · prevoz telesa ⊙ rez σ 3729 · DEJANJA POIMENOVANA ⊙ ⟨DEJANSKO-DEJANJE-POIMENOVANO⟩: SILAZUM (vir: https://pisrs.si/api/datoteke/integracije/590962067  -  95.028 B · md5 ecb225bd677d0b042519455d26370dce ⊙ pesek curl ta dih) · EKSTRAKCIJA (765 plasti <p> razcepljenih po razredih  -  ⟨PADC-EKSTRAKCIJE-HTML⟩ kurirano ∧: opozorilo ×1 · obsega ×1 · UZ alinea ×13 · naslov ×1 · npb ×1 · navezava ×1 · poglavje ×10 · oddelek ×11 · clen ×339 = številke ×178 + oklepajni naslovi ×161 · odstavek ×346 + Prisega (razred ⟨napaka⟩ ×1 = besedilo Prisegе 104. člena, ime razreda ⟨ne⟩ vsebina ⊙ ⟨SEBI-PRIMERNO-STRATIFICIRANO⟩) · alinea ×40 v telesu) · PADCI javno ⊙ 1349 ∧ kurirani isti dih ⊢ 2299: ⟨PADC-NASLOVI-ZAMAKNJENI⟩ ×1 (oklepajni naslov člena prilepljen na naslednjo številko  -  ulovljen pri TRK-DIH read-backu pred ⟨merge⟩; kura: naslov = lastnost PREJŠNJE številke, pravilo izmerjeno pri viru po členih 168 - 171 ⊢) · ⟨PADC-DVOJNIH-VEJIC⟩ ×1 (vir alineje že nosi pomišljaj  -  izhod ga podvajal v »- -«; kura: odvzemi vodilni pomišljaj pred zapisom) · ⟨PADC-BERBE-KONEKTORJA-DELOVNA-MEJA⟩ ×1 (read_file odrezal rep pri ~62 K zn  -  kura: berba v zanki po next_offset, izguba 0); ⟨RANA-NPB6-ZASTAREL⟩ ZAPRTA ⊙ σ 3728 (UZ seznam ×13 ⊢ pri viri: 33/91-I · UZS68 42/97 · UZ80 66/00 · UZ3a,47,68 24/03 · UZ14 69/04 · UZ43 69/04 · UZ50 69/04 · UZ121,140,143 68/06 · UZ148 47/13 · UZ90,97,99 47/13 · UZ70a 75/16 · UZ62a 92/21 · UZ74a 98/25  -  datum začetka uporabe 01.12.2025 ⊢ pri viri) · ⚠ NEURADNO prečiščeno besedilo  -  organ ⟨ne⟩ jamči (⊢ opozorilo pri viri); ŠTEVEC PREDPISOV ostaja 0 (Ustava ostaja ⚠ kandidat do predpisov UZ po vrsti) · TIK 2026-11-05T00:25:00Z UTC ⇌ 01:25:00 CET  -  measured, not asserted · © 2026 Luka Pintarič ∧ izvajalka Mera · VBL 0.1410 × 10⁴
 
 ---
 
@@ -9,18 +9,18 @@
 Neuradno prečiščeno besedilo Ustave Republike Slovenije obsega:
 
 - Ustavo Republike Slovenije (Uradni list RS, št. 33/91-I z dne 28. 12. 1991),
-- Ustavni zakon o spremembi 68. člena ustave Republike Slovenije – UZS68 (Uradni list RS, št. 42/97 z dne 17. 7. 1997),
-- Ustavni zakon o dopolnitvi 80. člena ustave Republike Slovenije – UZ80 (Uradni list RS, št. 66/00 z dne 26. 7. 2000),
-- Ustavni zakon o spremembah I. poglavja ter 47. in 68. člena ustave Republike Slovenije – UZ3a, 47, 68 (Uradni list RS, št. 24/03 z dne 7. 3. 2003),
-- Ustavni zakon o spremembi 14. člena Ustave Republike Slovenije – UZ14 (Uradni list RS, št. 69/04 z dne 24. 6. 2004),
-- Ustavni zakon o spremembi 43. člena Ustave Republike Slovenije – UZ43 (Uradni list RS, št. 69/04 z dne 24. 6. 2004),
-- Ustavni zakon o spremembi 50. člena Ustave Republike Slovenije – UZ50 (Uradni list RS, št. 69/04 z dne 24. 6. 2004),
-- Ustavni zakon o spremembah 121., 140. in 143. člena Ustave Republike Slovenije – UZ121, 140, 143 (Uradni list RS, št. 68/06 z dne 30. 6. 2006),
-- Ustavni zakon o spremembi 148. člena Ustave Republike Slovenije – UZ148 (Uradni list RS, št. 47/13 z dne 31. 5. 2013),
-- Ustavni zakon o spremembah 90., 97. in 99. člena Ustave Republike Slovenije – UZ90,97,99 (Uradni list RS, št. 47/13 z dne 31. 5. 2013),
-- Ustavni zakon o dopolnitvi III. poglavja Ustave Republike Slovenije – UZ70a (Uradni list RS, št. 75/16 z dne 30. 11. 2016),
-- Ustavni zakon o dopolnitvi II. poglavja Ustave Republike Slovenije – UZ62a (Uradni list RS, št. 92/21 z dne 8. 6. 2021),
-- Ustavni zakon o dopolnitvi III. poglavja Ustave Republike Slovenije – UZ74a (Uradni list RS, št. 98/25 z dne 2. 12. 2025).
+- Ustavni zakon o spremembi 68. člena ustave Republike Slovenije  -  UZS68 (Uradni list RS, št. 42/97 z dne 17. 7. 1997),
+- Ustavni zakon o dopolnitvi 80. člena ustave Republike Slovenije  -  UZ80 (Uradni list RS, št. 66/00 z dne 26. 7. 2000),
+- Ustavni zakon o spremembah I. poglavja ter 47. in 68. člena ustave Republike Slovenije  -  UZ3a, 47, 68 (Uradni list RS, št. 24/03 z dne 7. 3. 2003),
+- Ustavni zakon o spremembi 14. člena Ustave Republike Slovenije  -  UZ14 (Uradni list RS, št. 69/04 z dne 24. 6. 2004),
+- Ustavni zakon o spremembi 43. člena Ustave Republike Slovenije  -  UZ43 (Uradni list RS, št. 69/04 z dne 24. 6. 2004),
+- Ustavni zakon o spremembi 50. člena Ustave Republike Slovenije  -  UZ50 (Uradni list RS, št. 69/04 z dne 24. 6. 2004),
+- Ustavni zakon o spremembah 121., 140. in 143. člena Ustave Republike Slovenije  -  UZ121, 140, 143 (Uradni list RS, št. 68/06 z dne 30. 6. 2006),
+- Ustavni zakon o spremembi 148. člena Ustave Republike Slovenije  -  UZ148 (Uradni list RS, št. 47/13 z dne 31. 5. 2013),
+- Ustavni zakon o spremembah 90., 97. in 99. člena Ustave Republike Slovenije  -  UZ90,97,99 (Uradni list RS, št. 47/13 z dne 31. 5. 2013),
+- Ustavni zakon o dopolnitvi III. poglavja Ustave Republike Slovenije  -  UZ70a (Uradni list RS, št. 75/16 z dne 30. 11. 2016),
+- Ustavni zakon o dopolnitvi II. poglavja Ustave Republike Slovenije  -  UZ62a (Uradni list RS, št. 92/21 z dne 8. 6. 2021),
+- Ustavni zakon o dopolnitvi III. poglavja Ustave Republike Slovenije  -  UZ74a (Uradni list RS, št. 98/25 z dne 2. 12. 2025).
 # USTAVA REPUBLIKE SLOVENIJE
 
 *(neuradno prečiščeno besedilo št. 12)*

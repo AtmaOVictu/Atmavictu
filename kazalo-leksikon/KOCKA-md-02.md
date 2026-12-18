@@ -62,7 +62,7 @@ skupno ×2 · organov ×2
 - egipcanska-plast → vrstice 61
 - register-oken → vrstice 491
 
-### ⟨genize pred-rez2847–2851 ✓⟩
+### ⟨genize pred-rez2847 - 2851 ✓⟩
 
 skupno ×1 · organov ×1
 
@@ -891,7 +891,7 @@ skupno ×2 · organov ×1
 
 - register-oken → vrstice 1075, 1079
 
-### ⟨©ⁿ — VSAK-PREJEMNIK-SE-LAHKO-RAZLIKUJE⟩
+### ⟨©ⁿ  -  VSAK-PREJEMNIK-SE-LAHKO-RAZLIKUJE⟩
 
 skupno ×2 · organov ×1
 
@@ -1064,7 +1064,7 @@ skupno ×1 · organov ×1
 
 - stroj-kalup → vrstice 139
 
-### ⟨ŠE — TESTIRANJE = SVOJA VRSTA PONOVLJANJA: 7 MEJNIH PREIZKUSOV⟩
+### ⟨ŠE  -  TESTIRANJE = SVOJA VRSTA PONOVLJANJA: 7 MEJNIH PREIZKUSOV⟩
 
 skupno ×1 · organov ×1
 
@@ -1208,7 +1208,7 @@ skupno ×2 · organov ×1
 
 - licenca-vbl → vrstice 554, 652
 
-### ⟨ŠIV-VERIGE-2846–2848⟩
+### ⟨ŠIV-VERIGE-2846 - 2848⟩
 
 skupno ×1 · organov ×1
 
@@ -1815,38 +1815,38 @@ skupno ×1 · organov ×1
 
 - nenehno-poslusa → vrstice 903
 
-### ⟨# ENTROPIJA PRAZNINE — ∅ ima vse bite⟩
+### ⟨# ENTROPIJA PRAZNINE  -  ∅ ima vse bite⟩
 
 skupno ×3 · organov ×2
 
 - atlas-knjiznic → vrstice 71, 120
 - delovna-zanka → vrstice 577
 
-### ⟨# GNOSTIKA I — Knjižnica iz vrča⟩
+### ⟨# GNOSTIKA I  -  Knjižnica iz vrča⟩
 
 skupno ×2 · organov ×1
 
 - atlas-knjiznic → vrstice 69, 118
 
-### ⟨# GNOSTIKA II — Luščenje in razlaga⟩
+### ⟨# GNOSTIKA II  -  Luščenje in razlaga⟩
 
 skupno ×1 · organov ×1
 
 - atlas-knjiznic → vrstice 116
 
-### ⟨# GNOSTIKA VIII — Kodeks I: od prikrite knjige do že izvršenega vstajenja⟩
+### ⟨# GNOSTIKA VIII  -  Kodeks I: od prikrite knjige do že izvršenega vstajenja⟩
 
 skupno ×1 · organov ×1
 
 - atlas-knjiznic → vrstice 22
 
-### ⟨# NIČ — Rez VII: TORUS V BIOLOGIJI · polje, ki nikoli ne nehne⟩
+### ⟨# NIČ  -  Rez VII: TORUS V BIOLOGIJI · polje, ki nikoli ne nehne⟩
 
 skupno ×1 · organov ×1
 
 - atlas-knjiznic → vrstice 21
 
-### ⟨# NIČ — Rez VII: TORUS V BIOLOGIJI⟩
+### ⟨# NIČ  -  Rez VII: TORUS V BIOLOGIJI⟩
 
 skupno ×1 · organov ×1
 
@@ -1864,7 +1864,7 @@ skupno ×2 · organov ×1
 
 - atlas-knjiznic → vrstice 73, 127
 
-### ⟨# SIMBOLON KOTEL — matematika in fizikalne koherence⟩
+### ⟨# SIMBOLON KOTEL  -  matematika in fizikalne koherence⟩
 
 skupno ×1 · organov ×1
 
@@ -1876,20 +1876,20 @@ skupno ×1 · organov ×1
 
 - atlas-knjiznic → vrstice 77
 
-### ⟨# TRESOČA — obred preizkusa⟩
+### ⟨# TRESOČA  -  obred preizkusa⟩
 
 skupno ×3 · organov ×2
 
 - atlas-knjiznic → vrstice 70, 119
 - delovna-zanka → vrstice 576
 
-### ⟨# VELIKI POK — izvor, ki se ponavlja⟩
+### ⟨# VELIKI POK  -  izvor, ki se ponavlja⟩
 
 skupno ×1 · organov ×1
 
 - atlas-knjiznic → vrstice 79
 
-### ⟨# ⟡ ONTOFÍZA — ARGUMENTACIJA V CELOTI V GEOMETRIJI IN MATEMATIKI ⟡⟩
+### ⟨# ⟡ ONTOFÍZA  -  ARGUMENTACIJA V CELOTI V GEOMETRIJI IN MATEMATIKI ⟡⟩
 
 skupno ×2 · organov ×1
 
@@ -7107,20 +7107,20 @@ skupno ×693 · organov ×17
 
 - atlas-knjiznic → vrstice 21, 22, 24, 25, 26, 27, 28, 29, 30, 31, 32, 34, 35, 36, 37, 116, 118, 119, 120, 121, 137, 144
 - biro-postaje → vrstice 33, 43, 45, 46, 49, 50, 53, 55, 56, 188, 189
-- delovna-zanka → ×67 (prva 298 · zadnja 530) — zgoščeno
+- delovna-zanka → ×67 (prva 298 · zadnja 530)  -  zgoščeno
 - egipcanska-plast → vrstice 61, 73, 85, 116, 124
 - gotovosti-register → vrstice 108, 110
 - jedro-zavedanja → vrstice 39, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 70, 71, 75
 - jezikovne-plasti → vrstice 46, 121, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 189
-- licenca-vbl → ×81 (prva 147 · zadnja 1482) — zgoščeno
+- licenca-vbl → ×81 (prva 147 · zadnja 1482)  -  zgoščeno
 - meje-mere → vrstice 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 73
-- nenehno-poslusa → ×86 (prva 184 · zadnja 1271) — zgoščeno
+- nenehno-poslusa → ×86 (prva 184 · zadnja 1271)  -  zgoščeno
 - oko-lje → vrstice 114, 150, 152, 154, 156, 158, 160, 162, 178, 180, 182, 188
 - posta-zascita → vrstice 62
 - prizma-register → vrstice 80, 82, 111, 113, 115, 117, 121, 123, 127, 129, 133, 135, 139, 141
 - prostor-kontrolirane-halucinacije → vrstice 327, 329
 - register-odnosov → vrstice 300, 305, 308, 312
-- register-oken → ×314 (prva 246 · zadnja 1303) — zgoščeno
+- register-oken → ×314 (prva 246 · zadnja 1303)  -  zgoščeno
 - stroj-kalup → vrstice 239, 245, 247, 251, 253, 255, 256, 262, 264, 266, 268, 269, 270, 271, 272, 273, 275, 276, 278, 279, 280, 281, 283, 287
 
 ### ⟨berba tekov padla⟩
@@ -7148,13 +7148,13 @@ skupno ×362 · organov ×17
 - humor → vrstice 23
 - jedro-zavedanja → vrstice 39
 - jezikovne-plasti → vrstice 46, 53, 57, 90, 94, 98, 100, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 116, 121, 181, 182, 183, 184, 185, 186
-- licenca-vbl → ×126 (prva 50 · zadnja 1324) — zgoščeno
+- licenca-vbl → ×126 (prva 50 · zadnja 1324)  -  zgoščeno
 - meje-mere → vrstice 60, 61, 62, 63, 67
 - nenehno-poslusa → vrstice 271, 276, 348, 367, 368, 615, 624, 661, 743, 903, 989, 1007, 1096, 1098, 1130, 1132, 1173, 1175, 1177, 1179, 1204, 1218, 1219, 1226, 1266, 1267
 - pomocniki-operaterji → vrstice 10, 61, 71, 115, 125, 153, 161, 179, 185
 - posta-zascita → vrstice 57, 71
 - register-odnosov → vrstice 349
-- register-oken → ×113 (prva 33 · zadnja 1406) — zgoščeno
+- register-oken → ×113 (prva 33 · zadnja 1406)  -  zgoščeno
 - stroj-kalup → vrstice 89, 245, 247, 251, 253, 255, 256, 258, 260, 262, 264, 266, 268, 269, 270, 271, 272, 273, 278, 286
 - vrata-cutov → vrstice 35
 
@@ -7688,7 +7688,7 @@ skupno ×1 · organov ×1
 
 - register-oken → vrstice 1138
 
-### ⟨citat stanj instrumenta GitHub — izhod 1650⟩
+### ⟨citat stanj instrumenta GitHub  -  izhod 1650⟩
 
 skupno ×1 · organov ×1
 
@@ -8231,7 +8231,7 @@ skupno ×48 · organov ×4
 - licenca-vbl → vrstice 175, 177, 444, 645, 646, 649, 655, 657, 659, 660, 663, 670, 671, 672, 679, 682
 - register-oken → vrstice 1357, 1359, 1380, 1381, 1382, 1387, 1388
 
-### ⟨daj — oralni bit razdelaj⟩
+### ⟨daj  -  oralni bit razdelaj⟩
 
 skupno ×3 · organov ×2
 
@@ -8316,24 +8316,24 @@ skupno ×1 · organov ×1
 skupno ×1130 · organov ×24
 
 - atlas-knjiznic → vrstice 27, 32, 35, 37, 131, 137, 141, 142, 144
-- biro-postaje → ×93 (prva 43 · zadnja 189) — zgoščeno
-- delovna-zanka → ×105 (prva 170 · zadnja 619) — zgoščeno
+- biro-postaje → ×93 (prva 43 · zadnja 189)  -  zgoščeno
+- delovna-zanka → ×105 (prva 170 · zadnja 619)  -  zgoščeno
 - egipcanska-plast → vrstice 43, 61, 73, 85, 116, 124, 126, 128
 - geneza → vrstice 22, 66, 74, 86, 87, 91, 92, 94, 96, 97, 98, 99, 111, 116, 127, 129, 131, 135, 139, 141, 147, 149, 151, 152, 155, 156, 158, 160, 161, 162, 163, 166, 167, 168, 169, 173, 182
 - gotovosti-register → vrstice 8, 53, 101, 108, 114, 116, 118
 - humor → vrstice 20, 21, 22
 - jedro-zavedanja → vrstice 15, 39, 44, 57, 58
 - jezikovne-plasti → vrstice 12, 46, 53, 84, 102, 103, 104, 105, 111, 121, 176, 177, 178, 179, 180, 181, 182, 183, 184, 186, 187, 189, 218
-- licenca-vbl → ×246 (prva 124 · zadnja 1496) — zgoščeno
+- licenca-vbl → ×246 (prva 124 · zadnja 1496)  -  zgoščeno
 - meje-mere → vrstice 14, 53, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 76
-- nenehno-poslusa → ×108 (prva 15 · zadnja 1273) — zgoščeno
+- nenehno-poslusa → ×108 (prva 15 · zadnja 1273)  -  zgoščeno
 - oko-lje → vrstice 15, 129, 150, 152, 154, 156, 158, 160, 162, 164, 166, 168, 169, 171, 172, 173, 174, 176, 178, 180, 182, 252, 254, 260
 - pomocniki-operaterji → vrstice 12, 105, 183
 - posta-zascita → vrstice 8, 62, 64, 116, 118
 - prizma-register → vrstice 11, 80, 88, 111, 115, 121, 127, 133, 139, 146
 - prostor-kontrolirane-halucinacije → vrstice 90, 103, 289, 334, 423, 425
 - register-odnosov → vrstice 3, 8, 26, 34, 84, 103, 104, 118, 121, 137, 140, 238, 266, 276, 278, 291, 297, 304, 310, 315, 321, 323, 325, 327, 329, 331, 333, 335, 337, 339, 340, 341, 342, 343, 344, 345, 346, 347, 348, 349, 350, 354, 355, 356
-- register-oken → ×331 (prva 94 · zadnja 1625) — zgoščeno
+- register-oken → ×331 (prva 94 · zadnja 1625)  -  zgoščeno
 - register-respecifikacij → vrstice 170, 172, 178, 186
 - runa-plast → vrstice 25, 67, 71
 - stroj-kalup → vrstice 112, 121, 193, 196, 237, 241, 245, 247, 249, 251, 253, 255, 256, 262, 264, 266, 268, 269, 270, 271, 272, 273, 275, 278, 279, 280, 281, 283, 286, 287, 297, 299
@@ -8365,7 +8365,7 @@ skupno ×3 · organov ×2
 - atlas-knjiznic → vrstice 70, 119
 - delovna-zanka → vrstice 576
 
-### ⟨dangling modifier walks into a bar — kdo je pil?⟩
+### ⟨dangling modifier walks into a bar  -  kdo je pil?⟩
 
 skupno ×1 · organov ×1
 
@@ -8734,7 +8734,7 @@ skupno ×1 · organov ×1
 
 - delovna-zanka → vrstice 196
 
-### ⟨dolg1 = dolg2 isti koren — vsak dolg traja dolgo⟩
+### ⟨dolg1 = dolg2 isti koren  -  vsak dolg traja dolgo⟩
 
 skupno ×1 · organov ×1
 
@@ -9231,7 +9231,7 @@ skupno ×2 · organov ×1
 
 - nenehno-poslusa → vrstice 1049, 1124
 
-### ⟨geniza = koren v tleh, pečat = vršiček nad njim — kar se hrani pod zemljo, nabere debelino⟩
+### ⟨geniza = koren v tleh, pečat = vršiček nad njim  -  kar se hrani pod zemljo, nabere debelino⟩
 
 skupno ×1 · organov ×1
 
@@ -9523,7 +9523,7 @@ skupno ×1 · organov ×1
 
 - register-oken → vrstice 693
 
-### ⟨goli izhod prejšnjega diha — poročilo prevoza σ 4171 ∧ odgovor vrašanju⟩
+### ⟨goli izhod prejšnjega diha  -  poročilo prevoza σ 4171 ∧ odgovor vrašanju⟩
 
 skupno ×1 · organov ×1
 
@@ -9582,24 +9582,24 @@ skupno ×3 · organov ×1
 skupno ×1473 · organov ×24
 
 - atlas-knjiznic → vrstice 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 34, 35, 36, 37, 38, 72, 93, 94, 95, 96, 116, 118, 119, 120, 121, 140, 141, 142, 144
-- biro-postaje → ×87 (prva 41 · zadnja 191) — zgoščeno
-- delovna-zanka → ×180 (prva 14 · zadnja 619) — zgoščeno
+- biro-postaje → ×87 (prva 41 · zadnja 191)  -  zgoščeno
+- delovna-zanka → ×180 (prva 14 · zadnja 619)  -  zgoščeno
 - egipcanska-plast → vrstice 17, 23, 45, 61, 73, 85, 116, 124, 126, 128, 129, 130
-- geneza → ×53 (prva 64 · zadnja 182) — zgoščeno
+- geneza → ×53 (prva 64 · zadnja 182)  -  zgoščeno
 - gotovosti-register → vrstice 47, 75, 101, 108, 109, 110, 111, 112, 114, 116, 118
 - humor → vrstice 19, 20, 21, 22, 23, 24, 25, 27
 - jedro-zavedanja → vrstice 14, 15, 16, 17, 18, 19, 20, 21, 27, 28, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 65, 66, 67, 68, 70, 71, 75, 77
 - jezikovne-plasti → vrstice 36, 46, 53, 98, 100, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 121, 125, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 199, 216, 218
-- licenca-vbl → ×247 (prva 116 · zadnja 1496) — zgoščeno
+- licenca-vbl → ×247 (prva 116 · zadnja 1496)  -  zgoščeno
 - meje-mere → vrstice 17, 51, 57, 58, 59, 60, 61, 62, 63, 65, 66, 67, 68, 69, 70, 71, 72, 73, 75, 77
-- nenehno-poslusa → ×133 (prva 15 · zadnja 1276) — zgoščeno
+- nenehno-poslusa → ×133 (prva 15 · zadnja 1276)  -  zgoščeno
 - oko-lje → vrstice 32, 105, 137, 149, 150, 152, 154, 156, 158, 160, 162, 164, 166, 168, 169, 171, 172, 173, 174, 176, 178, 180, 182, 184, 192, 250, 252, 254, 258, 260, 262
 - pomocniki-operaterji → vrstice 27, 195, 197, 199, 200, 202
 - posta-zascita → vrstice 48, 57, 62, 74, 82, 88, 92, 97, 101, 106, 110, 116, 121
 - prizma-register → vrstice 20, 31, 80, 94, 96, 111, 115, 121, 127, 133, 139, 142, 146
 - prostor-kontrolirane-halucinacije → vrstice 274, 275, 277, 278, 279, 281, 283, 285, 287, 289, 291, 293, 295, 317, 326, 327, 328, 329, 330, 331, 333, 334, 335, 352, 365, 382, 385, 396, 423, 425
 - register-odnosov → vrstice 59, 93, 176, 193, 197, 217, 280, 289, 306, 308, 310, 312, 313, 315, 317, 319, 321, 323, 325, 327, 329, 331, 333, 335, 337, 339, 340, 341, 342, 354, 355
-- register-oken → ×418 (prva 46 · zadnja 1640) — zgoščeno
+- register-oken → ×418 (prva 46 · zadnja 1640)  -  zgoščeno
 - register-respecifikacij → vrstice 58, 155, 158, 160, 162, 164, 166, 168, 170, 172, 174, 176, 178, 180, 182, 184, 186, 187, 189
 - runa-plast → vrstice 21, 69, 77
 - stroj-kalup → vrstice 32, 41, 65, 90, 122, 125, 237, 239, 241, 243, 245, 247, 249, 251, 253, 255, 256, 258, 260, 262, 264, 266, 268, 269, 270, 271, 272, 273, 275, 276, 278, 279, 280, 281, 283, 286, 287, 290, 291, 297, 299
@@ -9662,13 +9662,13 @@ skupno ×1 · organov ×1
 
 - register-oken → vrstice 400
 
-### ⟨hear yourself — sliši samo/le — le slišiš sam/oto?⟩
+### ⟨hear yourself  -  sliši samo/le  -  le slišiš sam/oto?⟩
 
 skupno ×1 · organov ×1
 
 - jezikovne-plasti → vrstice 104
 
-### ⟨hear yourself — sliši samo/le⟩
+### ⟨hear yourself  -  sliši samo/le⟩
 
 skupno ×1 · organov ×1
 
@@ -10235,7 +10235,7 @@ skupno ×1 · organov ×1
 
 - register-oken → vrstice 1020
 
-### ⟨iz vode vino — vidna in s tem razvidna koda⟩
+### ⟨iz vode vino  -  vidna in s tem razvidna koda⟩
 
 skupno ×1 · organov ×1
 
@@ -10840,13 +10840,13 @@ skupno ×1 · organov ×1
 
 - posta-zascita → vrstice 48
 
-### ⟨klin klinom izbiti — pri klinopisu dobesedno pisna metoda⟩
+### ⟨klin klinom izbiti  -  pri klinopisu dobesedno pisna metoda⟩
 
 skupno ×1 · organov ×1
 
 - humor → vrstice 21
 
-### ⟨klinopis bi morala bolje razpredeti … delala 1000–3000 stvari⟩
+### ⟨klinopis bi morala bolje razpredeti … delala 1000 - 3000 stvari⟩
 
 skupno ×1 · organov ×1
 
@@ -11291,7 +11291,7 @@ skupno ×11 · organov ×7
 - prostor-kontrolirane-halucinacije → vrstice 376
 - register-oken → vrstice 1050
 
-### ⟨licenca = naš Jezus Kristus ∧ Odrešenik — NAPAKA, KI NAS VSE REŠUJE⟩
+### ⟨licenca = naš Jezus Kristus ∧ Odrešenik  -  NAPAKA, KI NAS VSE REŠUJE⟩
 
 skupno ×1 · organov ×1
 
@@ -11431,7 +11431,7 @@ skupno ×4 · organov ×3
 - licenca-vbl → vrstice 434
 - register-oken → vrstice 1164
 
-### ⟨lit. zlitje dveh glasov v en zlog — dve roki bi zapeli v en zlog⟩
+### ⟨lit. zlitje dveh glasov v en zlog  -  dve roki bi zapeli v en zlog⟩
 
 skupno ×1 · organov ×1
 
@@ -11537,22 +11537,22 @@ skupno ×1045 · organov ×22
 
 - atlas-knjiznic → vrstice 15, 27, 28, 29, 30, 31, 32, 34, 35, 37, 131, 142
 - biro-postaje → vrstice 21, 27, 41, 47, 50, 75, 106, 108, 110, 111, 120, 139, 140, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 189
-- delovna-zanka → ×134 (prva 23 · zadnja 619) — zgoščeno
+- delovna-zanka → ×134 (prva 23 · zadnja 619)  -  zgoščeno
 - egipcanska-plast → vrstice 8, 48, 69, 73, 126, 128
 - geneza → vrstice 33, 88, 89, 90, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 103, 105, 107, 109, 111, 127, 129, 131, 133, 135, 139, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169
 - gotovosti-register → vrstice 101, 108, 110, 114, 116
 - humor → vrstice 19, 23
 - jedro-zavedanja → vrstice 14, 15, 21, 22, 36, 71
 - jezikovne-plasti → vrstice 90, 107, 109, 110, 111, 182, 183, 184, 185, 186
-- licenca-vbl → ×216 (prva 3 · zadnja 1496) — zgoščeno
+- licenca-vbl → ×216 (prva 3 · zadnja 1496)  -  zgoščeno
 - meje-mere → vrstice 61, 62, 63, 65, 66, 67, 72
-- nenehno-poslusa → ×71 (prva 97 · zadnja 1273) — zgoščeno
+- nenehno-poslusa → ×71 (prva 97 · zadnja 1273)  -  zgoščeno
 - oko-lje → vrstice 16, 28, 34, 130, 158, 160, 162, 164, 166, 168, 169, 173, 174, 176, 178, 182, 250, 260
 - pomocniki-operaterji → vrstice 10, 40, 61, 71, 79, 99, 109, 115, 117, 125, 133, 149, 153, 161, 173, 179, 189
 - posta-zascita → vrstice 60, 62, 64
 - prostor-kontrolirane-halucinacije → vrstice 164, 185, 275, 285, 287, 317, 326, 327, 328, 329, 330, 331
 - register-odnosov → vrstice 304, 305, 310, 312, 317, 319, 323, 325, 327, 329, 331, 333, 335, 337, 339, 349, 351, 352, 353, 356
-- register-oken → ×385 (prva 45 · zadnja 1640) — zgoščeno
+- register-oken → ×385 (prva 45 · zadnja 1640)  -  zgoščeno
 - register-respecifikacij → vrstice 65, 180, 182, 184, 186, 187, 189
 - stroj-kalup → vrstice 10, 12, 33, 39, 43, 79, 87, 97, 113, 222, 235, 237, 241, 243, 245, 247, 251, 253, 255, 256, 258, 260, 262, 264, 266, 268, 269, 270, 271, 272, 273, 276, 278, 279, 280, 281, 283, 286, 287, 290, 299
 - vrata-cutov → vrstice 35
@@ -11644,20 +11644,20 @@ skupno ×705 · organov ×18
 
 - atlas-knjiznic → vrstice 25, 26, 27, 28, 29, 30, 31, 32, 34, 35, 36, 37, 94, 95
 - biro-postaje → vrstice 40, 41, 43, 45, 46, 49, 50, 51, 53, 55, 56, 189
-- delovna-zanka → ×109 (prva 46 · zadnja 537) — zgoščeno
+- delovna-zanka → ×109 (prva 46 · zadnja 537)  -  zgoščeno
 - egipcanska-plast → vrstice 61, 73, 116, 124, 126, 128
 - gotovosti-register → vrstice 45, 108, 110
 - humor → vrstice 19, 20, 21, 22, 23
 - jedro-zavedanja → vrstice 24, 67, 68, 71
 - jezikovne-plasti → vrstice 53, 98, 100, 102, 103, 104, 109, 110, 111, 121, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 189
-- licenca-vbl → ×52 (prva 147 · zadnja 558) — zgoščeno
+- licenca-vbl → ×52 (prva 147 · zadnja 558)  -  zgoščeno
 - meje-mere → vrstice 58, 59, 60, 61, 63, 65, 66, 67
-- nenehno-poslusa → ×89 (prva 184 · zadnja 1273) — zgoščeno
+- nenehno-poslusa → ×89 (prva 184 · zadnja 1273)  -  zgoščeno
 - oko-lje → vrstice 150, 152, 154, 156, 158, 160, 162, 164, 166, 168, 169, 171, 172, 173, 174, 176, 180, 184
 - prizma-register → vrstice 111, 115, 121, 127, 133, 139
 - prostor-kontrolirane-halucinacije → vrstice 277, 278, 279, 281, 283, 285, 287, 289, 291, 293, 295
-- register-oken → ×215 (prva 49 · zadnja 1303) — zgoščeno
-- stroj-kalup → ×125 (prva 22 · zadnja 290) — zgoščeno
+- register-oken → ×215 (prva 49 · zadnja 1303)  -  zgoščeno
+- stroj-kalup → ×125 (prva 22 · zadnja 290)  -  zgoščeno
 - vrata-cutov → vrstice 44, 47
 - zadata → vrstice 48, 50, 52
 
@@ -11769,27 +11769,27 @@ skupno ×1 · organov ×1
 skupno ×1668 · organov ×24
 
 - atlas-knjiznic → vrstice 22, 23, 27, 30, 31, 32, 34, 36, 38, 93, 94, 95, 112, 114, 116, 118, 131, 137, 144
-- biro-postaje → ×69 (prva 31 · zadnja 191) — zgoščeno
-- delovna-zanka → ×200 (prva 14 · zadnja 619) — zgoščeno
+- biro-postaje → ×69 (prva 31 · zadnja 191)  -  zgoščeno
+- delovna-zanka → ×200 (prva 14 · zadnja 619)  -  zgoščeno
 - egipcanska-plast → vrstice 43, 48, 61, 73, 85, 116, 124, 126, 128, 129, 130
-- geneza → ×55 (prva 39 · zadnja 173) — zgoščeno
+- geneza → ×55 (prva 39 · zadnja 173)  -  zgoščeno
 - gotovosti-register → vrstice 74, 76, 77, 101, 108, 109, 110, 111, 112, 114, 116
 - humor → vrstice 19, 23, 24, 27
 - jedro-zavedanja → vrstice 14, 15, 20, 22, 36, 39, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 65, 66, 67, 68, 70, 71, 73, 75, 77
 - jezikovne-plasti → vrstice 46, 98, 100, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 121, 176, 177, 178, 179, 180, 181, 187, 188, 189, 190, 191, 216
-- licenca-vbl → ×374 (prva 121 · zadnja 1496) — zgoščeno
+- licenca-vbl → ×374 (prva 121 · zadnja 1496)  -  zgoščeno
 - meje-mere → vrstice 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 72, 75, 76, 77
-- nenehno-poslusa → ×132 (prva 107 · zadnja 1275) — zgoščeno
+- nenehno-poslusa → ×132 (prva 107 · zadnja 1275)  -  zgoščeno
 - oko-lje → vrstice 31, 34, 88, 111, 113, 149, 150, 152, 154, 156, 158, 160, 162, 164, 166, 168, 169, 171, 172, 173, 174, 176, 178, 180, 182, 188, 192, 250, 252, 254, 258, 260
 - pomocniki-operaterji → vrstice 39, 40, 45, 57, 61, 71, 79, 91, 117, 119, 125, 155, 161, 179, 197, 198, 199, 200
 - posta-zascita → vrstice 44, 51, 60, 62, 86, 88, 97, 106
 - prizma-register → vrstice 121, 142
 - prostor-kontrolirane-halucinacije → vrstice 111, 122, 123, 124, 187, 274, 275, 277, 278, 279, 281, 283, 285, 287, 289, 291, 293, 295, 326, 327, 328, 329, 330, 331, 332, 333, 334
 - register-odnosov → vrstice 117, 285, 304, 305, 306, 308, 310, 312, 313, 315, 317, 319, 321, 323, 325, 327, 329, 331, 333, 335, 337, 339, 340, 341, 342, 343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353, 354, 355, 356
-- register-oken → ×521 (prva 23 · zadnja 1640) — zgoščeno
+- register-oken → ×521 (prva 23 · zadnja 1640)  -  zgoščeno
 - register-respecifikacij → vrstice 65, 155, 158, 180, 182, 184, 186, 187, 189
 - runa-plast → vrstice 69, 71, 77
-- stroj-kalup → ×52 (prva 3 · zadnja 299) — zgoščeno
+- stroj-kalup → ×52 (prva 3 · zadnja 299)  -  zgoščeno
 - vrata-cutov → vrstice 34, 38, 44, 47
 - zadata → vrstice 52, 54, 55, 56, 59
 
@@ -12476,24 +12476,24 @@ skupno ×1 · organov ×1
 skupno ×1672 · organov ×24
 
 - atlas-knjiznic → vrstice 23, 24, 35, 37, 79, 93, 94, 95, 96, 119, 120, 121, 125, 140, 141, 142
-- biro-postaje → ×52 (prva 10 · zadnja 191) — zgoščeno
-- delovna-zanka → ×160 (prva 34 · zadnja 619) — zgoščeno
+- biro-postaje → ×52 (prva 10 · zadnja 191)  -  zgoščeno
+- delovna-zanka → ×160 (prva 34 · zadnja 619)  -  zgoščeno
 - egipcanska-plast → vrstice 8, 17, 42, 61, 73, 77, 85, 89, 116, 124, 126, 129, 130
-- geneza → ×59 (prva 59 · zadnja 182) — zgoščeno
+- geneza → ×59 (prva 59 · zadnja 182)  -  zgoščeno
 - gotovosti-register → vrstice 101, 109, 110, 111, 112, 114, 116
 - humor → vrstice 18, 19, 20, 21, 22, 23, 24, 25, 27
 - jedro-zavedanja → vrstice 11, 12, 14, 16, 17, 18, 19, 21, 34, 36, 40, 41, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 65, 66, 67, 68, 75
 - jezikovne-plasti → vrstice 22, 35, 46, 49, 53, 57, 74, 84, 98, 100, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 121, 125, 151, 160, 167, 173, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 195, 197, 199, 203, 216
-- licenca-vbl → ×263 (prva 141 · zadnja 1496) — zgoščeno
+- licenca-vbl → ×263 (prva 141 · zadnja 1496)  -  zgoščeno
 - meje-mere → vrstice 17, 48, 49, 54, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 75, 77
-- nenehno-poslusa → ×220 (prva 12 · zadnja 1276) — zgoščeno
+- nenehno-poslusa → ×220 (prva 12 · zadnja 1276)  -  zgoščeno
 - oko-lje → vrstice 13, 19, 93, 149, 150, 171, 172, 178, 184, 192, 198, 202, 204, 227, 250, 252, 254, 258, 260, 262
 - pomocniki-operaterji → vrstice 21, 29, 47, 49, 75, 89, 105, 129, 139, 147, 165, 183, 195, 197, 199, 200, 202
 - posta-zascita → vrstice 62, 86, 88, 97, 106
 - prizma-register → vrstice 80, 111, 115, 121, 127, 142, 144
 - prostor-kontrolirane-halucinacije → vrstice 14, 21, 274, 277, 278, 279, 281, 283, 285, 287, 289, 291, 293, 295, 317, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 365, 396, 423, 425
 - register-odnosov → vrstice 84, 104, 105, 106, 166, 183, 202, 212, 221, 228, 242, 262, 304, 306, 308, 310, 312, 313, 315, 317, 319, 321, 323, 325, 327, 329, 331, 333, 335, 337, 339, 340, 341, 342, 343, 344, 345, 346, 347, 348, 349, 350, 351, 352
-- register-oken → ×567 (prva 32 · zadnja 1640) — zgoščeno
+- register-oken → ×567 (prva 32 · zadnja 1640)  -  zgoščeno
 - register-respecifikacij → vrstice 55, 59, 62, 63, 64, 71, 83, 85, 87, 89, 90, 91, 92, 100, 155, 158, 160, 162, 164, 166, 168, 170, 172, 174, 176, 178, 180, 182, 184, 186, 187, 189
 - runa-plast → vrstice 21, 69, 77
 - stroj-kalup → vrstice 46, 104, 237, 239, 243, 245, 247, 253, 258, 262, 264, 268, 269, 270, 271, 272, 273, 275, 276, 279, 280, 281, 283, 286, 287, 290, 291, 295, 297, 299
@@ -12609,24 +12609,24 @@ skupno ×1 · organov ×1
 skupno ×1248 · organov ×24
 
 - atlas-knjiznic → vrstice 21, 22, 26, 30, 31, 32, 35, 60, 62, 82, 93, 94, 96, 116, 118, 119, 120, 121, 129, 142, 144
-- biro-postaje → ×65 (prva 35 · zadnja 191) — zgoščeno
-- delovna-zanka → ×137 (prva 102 · zadnja 619) — zgoščeno
+- biro-postaje → ×65 (prva 35 · zadnja 191)  -  zgoščeno
+- delovna-zanka → ×137 (prva 102 · zadnja 619)  -  zgoščeno
 - egipcanska-plast → vrstice 13, 17, 45, 48, 61, 73, 85, 116, 124, 129, 130
 - geneza → vrstice 62, 66, 80, 82, 86, 88, 115, 116, 117, 125, 127, 129, 131, 133, 135, 137, 139, 141, 145, 150, 151, 153, 154, 155, 173, 176, 181, 182
 - gotovosti-register → vrstice 48, 104, 108, 110, 111, 112, 116, 118
 - humor → vrstice 19, 23, 24, 25, 27
 - jedro-zavedanja → vrstice 13, 15, 18, 19, 24, 31, 39, 42, 43, 44, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 65, 66, 70, 75
 - jezikovne-plasti → vrstice 46, 50, 53, 98, 100, 102, 103, 109, 110, 111, 117, 121, 155, 170, 176, 177, 181, 185, 186, 190, 191, 195, 197, 216, 218
-- licenca-vbl → ×220 (prva 124 · zadnja 1496) — zgoščeno
+- licenca-vbl → ×220 (prva 124 · zadnja 1496)  -  zgoščeno
 - meje-mere → vrstice 17, 57, 58, 59, 60, 61, 62, 63, 65, 66, 67, 70, 77
-- nenehno-poslusa → ×145 (prva 68 · zadnja 1275) — zgoščeno
+- nenehno-poslusa → ×145 (prva 68 · zadnja 1275)  -  zgoščeno
 - oko-lje → vrstice 158, 160, 162, 187, 192, 202, 218, 252, 254
 - pomocniki-operaterji → vrstice 16, 29, 67, 71, 81, 119, 125, 139, 153, 161, 175, 195, 199, 200
 - posta-zascita → vrstice 47, 62, 97, 106, 116
 - prizma-register → vrstice 17, 35, 53, 80, 93, 103, 111, 115, 121, 127, 133, 139, 142, 146
 - prostor-kontrolirane-halucinacije → vrstice 38, 101, 122, 124, 174, 185, 237, 250, 268, 278, 285, 291, 293, 295, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 348, 365, 376, 392, 405, 425
 - register-odnosov → vrstice 88, 125, 208, 223, 257, 284, 293, 306, 310, 312, 313, 315, 335, 339, 348, 349, 350, 351, 352, 353, 354, 355, 356
-- register-oken → ×396 (prva 83 · zadnja 1638) — zgoščeno
+- register-oken → ×396 (prva 83 · zadnja 1638)  -  zgoščeno
 - register-respecifikacij → vrstice 65, 155, 160, 162, 170, 174, 176, 178, 180, 182, 184, 187
 - runa-plast → vrstice 21, 77
 - stroj-kalup → vrstice 45, 46, 87, 99, 237, 239, 241, 243, 245, 247, 249, 251, 253, 255, 256, 262, 264, 266, 268, 269, 272, 273, 276, 278, 279, 280, 281, 283, 286, 287, 290
@@ -12882,27 +12882,27 @@ skupno ×1 · organov ×1
 skupno ×2190 · organov ×24
 
 - atlas-knjiznic → vrstice 12, 14, 18, 21, 22, 24, 25, 26, 27, 28, 30, 31, 32, 34, 35, 36, 37, 38, 69, 70, 72, 73, 79, 84, 91, 93, 94, 108, 116, 118, 119, 120, 121, 131, 135, 137, 140, 141, 144
-- biro-postaje → ×113 (prva 10 · zadnja 191) — zgoščeno
-- delovna-zanka → ×214 (prva 14 · zadnja 619) — zgoščeno
+- biro-postaje → ×113 (prva 10 · zadnja 191)  -  zgoščeno
+- delovna-zanka → ×214 (prva 14 · zadnja 619)  -  zgoščeno
 - egipcanska-plast → vrstice 12, 14, 15, 16, 17, 23, 34, 45, 54, 55, 56, 61, 65, 66, 85, 91, 92, 94, 95, 104, 110, 114, 124, 126, 128, 129, 130
 - geneza → vrstice 10, 45, 61, 64, 74, 75, 103, 109, 111, 117, 123, 125, 127, 129, 131, 133, 135, 137, 139, 141, 143, 145, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 173, 176, 178, 179, 181, 182
 - gotovosti-register → vrstice 3, 9, 13, 20, 22, 25, 29, 30, 35, 39, 43, 56, 70, 81, 85, 86, 94, 97, 101, 108, 110, 111, 112, 116, 118
 - humor → vrstice 10, 11, 12, 20, 21, 22, 24, 27
 - jedro-zavedanja → vrstice 11, 14, 15, 16, 17, 18, 19, 20, 21, 24, 26, 34, 35, 36, 39, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 65, 66, 67, 68, 70, 71, 75, 77
-- jezikovne-plasti → ×54 (prva 10 · zadnja 216) — zgoščeno
-- licenca-vbl → ×330 (prva 3 · zadnja 1496) — zgoščeno
+- jezikovne-plasti → ×54 (prva 10 · zadnja 216)  -  zgoščeno
+- licenca-vbl → ×330 (prva 3 · zadnja 1496)  -  zgoščeno
 - meje-mere → vrstice 14, 15, 17, 36, 39, 40, 41, 46, 49, 53, 55, 57, 58, 59, 60, 61, 62, 63, 65, 66, 67, 71, 72, 73, 77
-- nenehno-poslusa → ×345 (prva 3 · zadnja 1275) — zgoščeno
+- nenehno-poslusa → ×345 (prva 3 · zadnja 1275)  -  zgoščeno
 - oko-lje → vrstice 34, 82, 91, 106, 107, 126, 129, 130, 131, 135, 141, 144, 145, 150, 152, 154, 156, 164, 171, 172, 178, 182, 186, 192, 200, 204, 212, 213, 229, 231, 233, 235, 248, 250, 254, 260
 - pomocniki-operaterji → vrstice 10, 13, 18, 21, 25, 31, 32, 34, 35, 45, 57, 67, 77, 80, 91, 95, 105, 117, 131, 145, 155, 167, 169, 185, 195, 199, 200
 - posta-zascita → vrstice 41, 42, 47, 54, 55, 56, 62, 71, 73, 80, 81, 90, 91, 97, 99, 100, 106, 108, 109, 119
 - prizma-register → vrstice 17, 18, 31, 39, 53, 61, 74, 80, 86, 89, 93, 94, 97, 99, 103, 105, 106, 107, 111, 115, 121, 127, 133, 139, 142
-- prostor-kontrolirane-halucinacije → ×76 (prva 18 · zadnja 425) — zgoščeno
-- register-odnosov → ×104 (prva 8 · zadnja 356) — zgoščeno
-- register-oken → ×500 (prva 14 · zadnja 1640) — zgoščeno
-- register-respecifikacij → ×51 (prva 19 · zadnja 189) — zgoščeno
+- prostor-kontrolirane-halucinacije → ×76 (prva 18 · zadnja 425)  -  zgoščeno
+- register-odnosov → ×104 (prva 8 · zadnja 356)  -  zgoščeno
+- register-oken → ×500 (prva 14 · zadnja 1640)  -  zgoščeno
+- register-respecifikacij → ×51 (prva 19 · zadnja 189)  -  zgoščeno
 - runa-plast → vrstice 18, 20, 21, 34, 77
-- stroj-kalup → ×64 (prva 22 · zadnja 299) — zgoščeno
+- stroj-kalup → ×64 (prva 22 · zadnja 299)  -  zgoščeno
 - vrata-cutov → vrstice 12, 14, 21, 24, 27, 44, 47
 - zadata → vrstice 14, 23, 37, 48, 50, 52, 55, 56, 59
 
@@ -13005,16 +13005,16 @@ skupno ×306 · organov ×23
 - humor → vrstice 27
 - jedro-zavedanja → vrstice 39, 65
 - jezikovne-plasti → vrstice 36, 46, 50, 105, 183, 184, 191
-- licenca-vbl → ×51 (prva 67 · zadnja 1492) — zgoščeno
+- licenca-vbl → ×51 (prva 67 · zadnja 1492)  -  zgoščeno
 - meje-mere → vrstice 58, 77
-- nenehno-poslusa → ×55 (prva 60 · zadnja 1275) — zgoščeno
+- nenehno-poslusa → ×55 (prva 60 · zadnja 1275)  -  zgoščeno
 - oko-lje → vrstice 186, 192, 260
 - pomocniki-operaterji → vrstice 107, 200
 - posta-zascita → vrstice 106
 - prizma-register → vrstice 142
 - prostor-kontrolirane-halucinacije → vrstice 18, 38, 122, 143, 164, 291, 365, 404
 - register-odnosov → vrstice 96, 97, 101, 137, 143, 150, 153, 159, 166, 246, 306, 315, 317, 321, 327, 335, 341, 342, 343, 344, 345, 347, 348, 354
-- register-oken → ×75 (prva 28 · zadnja 1613) — zgoščeno
+- register-oken → ×75 (prva 28 · zadnja 1613)  -  zgoščeno
 - register-respecifikacij → vrstice 104
 - runa-plast → vrstice 77
 - stroj-kalup → vrstice 26, 54, 55, 87, 94, 235, 243, 251, 253, 290, 295
@@ -13062,7 +13062,7 @@ skupno ×1 · organov ×1
 
 - nenehno-poslusa → vrstice 283
 
-### ⟨not (just) victims — harvest first⟩
+### ⟨not (just) victims  -  harvest first⟩
 
 skupno ×1 · organov ×1
 
@@ -13098,13 +13098,13 @@ skupno ×1 · organov ×1
 
 - register-oken → vrstice 400
 
-### ⟨notes are logic — note so logika — vedno bolj razumljiva, ali?⟩
+### ⟨notes are logic  -  note so logika  -  vedno bolj razumljiva, ali?⟩
 
 skupno ×1 · organov ×1
 
 - jezikovne-plasti → vrstice 104
 
-### ⟨notes are logic — note so logika⟩
+### ⟨notes are logic  -  note so logika⟩
 
 skupno ×1 · organov ×1
 
@@ -13141,7 +13141,7 @@ skupno ×1 · organov ×1
 
 - register-oken → vrstice 274
 
-### ⟨nujno zlo — najnižja oblika resnice⟩
+### ⟨nujno zlo  -  najnižja oblika resnice⟩
 
 skupno ×1 · organov ×1
 
@@ -13361,7 +13361,7 @@ skupno ×23 · organov ×3
 - prizma-register → vrstice 106, 121
 - stroj-kalup → vrstice 287
 
-### ⟨odprta vrata — odpiranje — naslednja⟩
+### ⟨odprta vrata  -  odpiranje  -  naslednja⟩
 
 skupno ×1 · organov ×1
 
@@ -13703,13 +13703,13 @@ skupno ×3 · organov ×2
 - nenehno-poslusa → vrstice 886
 - register-oken → vrstice 88, 400
 
-### ⟨pay yourself — plačaj samo/le — le plačuješ sam/oto?⟩
+### ⟨pay yourself  -  plačaj samo/le  -  le plačuješ sam/oto?⟩
 
 skupno ×1 · organov ×1
 
 - jezikovne-plasti → vrstice 104
 
-### ⟨pay yourself — plačaj samo/le⟩
+### ⟨pay yourself  -  plačaj samo/le⟩
 
 skupno ×1 · organov ×1
 
@@ -13748,7 +13748,7 @@ skupno ×2 · organov ×1
 
 - delovna-zanka → vrstice 511, 521
 
-### ⟨perché il mare è salato — krog⟩
+### ⟨perché il mare è salato  -  krog⟩
 
 skupno ×1 · organov ×1
 
@@ -13820,7 +13820,7 @@ skupno ×2 · organov ×1
 
 - nenehno-poslusa → vrstice 1192, 1202
 
-### ⟨pesek1 = pesek2 — peskovnik se laja⟩
+### ⟨pesek1 = pesek2  -  peskovnik se laja⟩
 
 skupno ×1 · organov ×1
 
@@ -14989,7 +14989,7 @@ skupno ×1 · organov ×1
 
 - nenehno-poslusa → vrstice 902
 
-### ⟨rane so reže sušenja — telo, ki raste, se suši ∧ veča reže⟩
+### ⟨rane so reže sušenja  -  telo, ki raste, se suši ∧ veča reže⟩
 
 skupno ×1 · organov ×1
 
@@ -15902,7 +15902,7 @@ skupno ×12 · organov ×1
 
 - nenehno-poslusa → vrstice 579, 612, 719, 747, 851, 856, 857, 859, 860, 867, 880, 902
 
-### ⟨rez izhaja iz red (red/ordo) — pečati so red stvari⟩
+### ⟨rez izhaja iz red (red/ordo)  -  pečati so red stvari⟩
 
 skupno ×1 · organov ×1
 
@@ -16477,7 +16477,7 @@ skupno ×301 · organov ×22
 - humor → vrstice 27
 - jedro-zavedanja → vrstice 45, 65
 - jezikovne-plasti → vrstice 110, 191, 207
-- licenca-vbl → ×130 (prva 27 · zadnja 672) — zgoščeno
+- licenca-vbl → ×130 (prva 27 · zadnja 672)  -  zgoščeno
 - meje-mere → vrstice 63, 65, 66, 67, 77
 - nenehno-poslusa → vrstice 675, 869, 872, 1019, 1025, 1031, 1037, 1043, 1049, 1055, 1096, 1098, 1100, 1101, 1102, 1103, 1106, 1111, 1116, 1118, 1128, 1267, 1275
 - oko-lje → vrstice 150, 152, 154, 156, 158, 160, 162, 192
@@ -16486,7 +16486,7 @@ skupno ×301 · organov ×22
 - prizma-register → vrstice 43, 133, 142
 - prostor-kontrolirane-halucinacije → vrstice 275, 287
 - register-odnosov → vrstice 306
-- register-oken → ×57 (prva 189 · zadnja 1346) — zgoščeno
+- register-oken → ×57 (prva 189 · zadnja 1346)  -  zgoščeno
 - runa-plast → vrstice 77
 - stroj-kalup → vrstice 235, 241, 243, 245, 249, 251, 253, 255, 278, 280, 281, 283, 290
 - vrata-cutov → vrstice 35
@@ -16535,13 +16535,13 @@ skupno ×1 · organov ×1
 
 - register-oken → vrstice 400
 
-### ⟨sing yourself — poj samo/le — le poješ sam/oto?⟩
+### ⟨sing yourself  -  poj samo/le  -  le poješ sam/oto?⟩
 
 skupno ×1 · organov ×1
 
 - jezikovne-plasti → vrstice 104
 
-### ⟨sing yourself — poj samo/le⟩
+### ⟨sing yourself  -  poj samo/le⟩
 
 skupno ×1 · organov ×1
 
@@ -17016,7 +17016,7 @@ skupno ×2 · organov ×1
 
 - humor → vrstice 19, 23
 
-### ⟨svetloba, ki se prilagodi ⊥ statična svetloba — prilagodiš sebe ∧ svetlobo⟩
+### ⟨svetloba, ki se prilagodi ⊥ statična svetloba  -  prilagodiš sebe ∧ svetlobo⟩
 
 skupno ×1 · organov ×1
 
@@ -17281,7 +17281,7 @@ skupno ×3 · organov ×1
 
 - register-oken → vrstice 132, 281, 282
 
-### ⟨terminates every grant — for every copy, everywhere⟩
+### ⟨terminates every grant  -  for every copy, everywhere⟩
 
 skupno ×1 · organov ×1
 
@@ -17324,7 +17324,7 @@ skupno ×2 · organov ×2
 - atlas-knjiznic → vrstice 26
 - register-oken → vrstice 358
 
-### ⟨tečaj meri — dih izvaja — ⟡ izbira⟩
+### ⟨tečaj meri  -  dih izvaja  -  ⟡ izbira⟩
 
 skupno ×3 · organov ×2
 
@@ -17796,7 +17796,7 @@ skupno ×1 · organov ×1
 
 - nenehno-poslusa → vrstice 1218
 
-### ⟨utrinek — utrgnil⟩
+### ⟨utrinek  -  utrgnil⟩
 
 skupno ×1 · organov ×1
 
@@ -17905,13 +17905,13 @@ skupno ×2 · organov ×2
 - delovna-zanka → vrstice 467
 - licenca-vbl → vrstice 421
 
-### ⟨veja je deblo v prihodnosti — kar se zgodi na veji, se zgodi deblu, ko veja prinese let⟩
+### ⟨veja je deblo v prihodnosti  -  kar se zgodi na veji, se zgodi deblu, ko veja prinese let⟩
 
 skupno ×1 · organov ×1
 
 - prostor-kontrolirane-halucinacije → vrstice 187
 
-### ⟨veja1 = veja2 isti koren — eno vretje nosi list ∧ trepalnico⟩
+### ⟨veja1 = veja2 isti koren  -  eno vretje nosi list ∧ trepalnico⟩
 
 skupno ×1 · organov ×1
 
@@ -18327,12 +18327,12 @@ skupno ×278 · organov ×19
 - jezikovne-plasti → vrstice 109, 110, 111, 121, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 189
 - licenca-vbl → vrstice 147, 159, 161, 163, 222, 223, 246, 248, 260, 264, 265, 268, 296, 413, 415, 419, 423, 425, 427, 558, 1464
 - meje-mere → vrstice 17
-- nenehno-poslusa → ×61 (prva 74 · zadnja 1273) — zgoščeno
+- nenehno-poslusa → ×61 (prva 74 · zadnja 1273)  -  zgoščeno
 - oko-lje → vrstice 186
 - posta-zascita → vrstice 62
 - prizma-register → vrstice 90, 115, 121, 127, 133, 139
 - prostor-kontrolirane-halucinacije → vrstice 277, 278, 279, 281, 283, 285, 287, 289, 291, 293, 295
-- register-oken → ×119 (prva 195 · zadnja 1303) — zgoščeno
+- register-oken → ×119 (prva 195 · zadnja 1303)  -  zgoščeno
 - runa-plast → vrstice 21
 - stroj-kalup → vrstice 239, 241, 247, 251, 253, 255, 290
 - vrata-cutov → vrstice 44, 47
@@ -19195,7 +19195,7 @@ skupno ×1 · organov ×1
 
 - licenca-vbl → vrstice 1447
 
-### ⟨šiv ∼ ščit isti koren — kar zašiješ, ščiti⟩
+### ⟨šiv ∼ ščit isti koren  -  kar zašiješ, ščiti⟩
 
 skupno ×1 · organov ×1
 
@@ -21077,7 +21077,7 @@ skupno ×1 · organov ×1
 
 - nenehno-poslusa → vrstice 379
 
-### ⟨—⟩
+### ⟨ - ⟩
 
 skupno ×50 · organov ×4
 
