@@ -54,6 +54,7 @@ main     = BISTVO   : samo produkt + odločitve; PR + squash-merge (1 commit na 
                      zakon: commit gre na main samo, če ima potencial U(D) = C ∧ K ∧ Z
                      (citabilen, klasificiran, z zdravilom)  -  sicer je šum in gre na dnevnik
 dnevnik  = ARHIV    : append-only celotna veriga (pulz, noz, geniza, organi, registri)
+                     živi LOKALNO / ZASEBNO (lokalni disk ali zasebni repo)  -  NE na javnem repozitoriju
                      zakon: ⟨NE-BRIŠI⟩  -  nič se ne prepisuje, hash-i ostanejo veljavni
 ```
 
@@ -61,8 +62,6 @@ Posledice:
 
 - **804 citiranih hash-ov ostane veljavnih**  -  ker se `main` ne prepisuje; šum se ne briše, ampak **ne nastaja več na main**.
 - Stari šum na `main` (1 741 commitov, C=0) je že klasificiran kot neznanje (zgoraj); ostane zapisan kot zgodovina.
-- Enkratna migracija šuma na `dnevnik` (če bo kdaj za njo izrecna odobritev): `git filter-repo` na kopiji,
-  stari `main` ostane pod tagom `arhiv/main-<datum>` (vsi stari hash-i še vedno razrešljivi tam),
-  v register se **doda** (append-only!) migracijska vrstica stari-hash → novi-hash.
-  Force-push na zaščiteno vejo `main` se izvede samo ob izrecni odreditvi, ker pretrga odprte PR-je in klone.
-- Proces: vsak nov commit se vpraša "ali bo kdo ta hash še kdaj citiral, ali nosi zdravilo?"  -  če ne, gre na `dnevnik`.
+- Dnevnik se NE objavlja: notranji spomin (pulz, organi, registri z osebnimi vnosi) ostane lokalno/zasebno. Na splet (javni `main`) gre samo bistvo.
+- Enkratna migracija šuma v lokalni dnevnik (če bo kdaj izrecna odobritev): `git filter-repo` na kopiji, stari `main` ostane pod lokalnim tagom `arhiv/main-<datum>`, v register se **doda** (append-only!) migracijska vrstica stari-hash → novi-hash. Force-push na zaščiteni javni `main` samo ob izrecni odreditvi.
+- Proces: vsak nov commit se vpraša "ali bo kdo ta hash še kdaj citiral, ali nosi zdravilo?"  -  če ne, gre v lokalni dnevnik, ne na splet.
