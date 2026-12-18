@@ -275,7 +275,7 @@ fn igra_stanje(project_root:String)->Result<Value,String>{
 }
 
 #[command]
-fn igra_poteza(project_root:String,celice:Vec<String>,pravilo:String)->Result<Value,String>{
+fn igra_poteza(project_root:String,celice:Vec<String>,pravilo:String,dokaz:Option<Vec<String>>)->Result<Value,String>{
   let root=Path::new(&project_root);
   let dovoljene=osnova_celice(root)?;
   if celice.is_empty(){return Err("poteza potrebuje vsaj eno celico".into())}
@@ -290,8 +290,15 @@ fn igra_poteza(project_root:String,celice:Vec<String>,pravilo:String)->Result<Va
   let max_z=pravila["pravilo_najvec_znakov"].as_u64().unwrap_or(500) as usize;
   if n_znakov==0||n_znakov>max_z{return Err(format!("pravilo mora imeti 1..{max_z} znakov (ima {n_znakov})"))}
   let (poteze,_,prev)=igra_preberi_verigo(root)?;
+  let znani:Vec<String>=poteze.iter().filter_map(|p|p["hash"].as_str().map(String::from)).collect();
+  let dokaz_vec=dokaz.clone().unwrap_or_default();
+  if celice.iter().any(|c|c=="dokaz") && pravila["dokaz_mora_biti_v_verigi"].as_bool().unwrap_or(false){
+    if dokaz_vec.is_empty(){return Err("poteza s celico 'dokaz' potrebuje vsaj en hash obstoječe poteze v verigi".into())}
+    for d in &dokaz_vec{if !znani.contains(d){return Err(format!("dokaz '{d}' ni hash nobene poteze v verigi"))}}
+  }
   let seq=poteze.len() as u64+1;
-  let entry=json!({"seq":seq,"celice":celice,"pravilo":pravilo,"occurredAt":Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis,true),"previousHash":prev});
+  let mut entry=json!({"seq":seq,"celice":celice,"pravilo":pravilo,"occurredAt":Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis,true),"previousHash":prev});
+  if !dokaz_vec.is_empty(){entry.as_object_mut().unwrap().insert("dokaz".into(),json!(dokaz_vec));}
   let hash=format!("{:x}",Sha256::digest(format!("{}{}",prev,serde_json::to_string(&canonical(&entry)).unwrap()).as_bytes()));
   let mut full=entry.clone();full.as_object_mut().unwrap().insert("hash".into(),json!(hash));
   let mut f=OpenOptions::new().create(true).append(true).open(root.join("igra.jsonl")).map_err(|e|e.to_string())?;
@@ -340,7 +347,7 @@ fn open_igra_window(app: tauri::AppHandle) -> Result<(), String> {
 
 #[cfg(test)]mod igra_tests{
   use super::*;
-  fn osnova_md()->String{"```json\n{\"osnova\":\"ward\",\"celice\":[\"pogoj\",\"posledica\",\"trditev\"],\"pravila\":{\"poteza_rabiti_celice\":[\"pogoj\",\"posledica\"],\"poteza_najvec_celic\":4,\"pravilo_najvec_znakov\":100}}\n```\n".to_string()}
+  fn osnova_md()->String{"```json\n{\"osnova\":\"ward\",\"celice\":[\"pogoj\",\"posledica\",\"trditev\",\"dokaz\"],\"pravila\":{\"poteza_rabiti_celice\":[\"pogoj\",\"posledica\"],\"poteza_najvec_celic\":4,\"pravilo_najvec_znakov\":100,\"dokaz_mora_biti_v_verigi\":true}}\n```\n".to_string()}
   #[test]
   fn igra_poteza_veriga_in_preveri(){
     let root=std::env::temp_dir().join(format!("igra-test-{}",uuid::Uuid::new_v4()));
@@ -350,12 +357,12 @@ fn open_igra_window(app: tauri::AppHandle) -> Result<(), String> {
     let manifest=json!({"items":[{"path":"LICENSE-OSNOVA.md","size_bytes":bytes.len(),"sha256":format!("{:x}",Sha256::digest(&bytes))}]});
     fs::write(root.join("LICENSE-MANIFEST"),serde_json::to_string(&manifest).unwrap()).unwrap();
     let r=root.to_string_lossy().to_string();
-    assert!(igra_poteza(r.clone(),vec!["trditev".into()],"x".into()).is_err());
-    assert!(igra_poteza(r.clone(),vec!["pogoj".into(),"posledica".into()],"".into()).is_err());
-    assert!(igra_poteza(r.clone(),vec!["pogoj".into(),"neznana".into()],"x".into()).is_err());
-    let p1=igra_poteza(r.clone(),vec!["pogoj".into(),"posledica".into()],"ce A potem B".into()).unwrap();
+    assert!(igra_poteza(r.clone(),vec!["trditev".into()],"x".into(),None).is_err());
+    assert!(igra_poteza(r.clone(),vec!["pogoj".into(),"posledica".into()],"".into(),None).is_err());
+    assert!(igra_poteza(r.clone(),vec!["pogoj".into(),"neznana".into()],"x".into(),None).is_err());
+    let p1=igra_poteza(r.clone(),vec!["pogoj".into(),"posledica".into()],"ce A potem B".into(),None).unwrap();
     assert_eq!(p1["veriga"],"PASS");
-    let p2=igra_poteza(r.clone(),vec!["pogoj".into(),"posledica".into(),"trditev".into()],"A velja".into()).unwrap();
+    let p2=igra_poteza(r.clone(),vec!["pogoj".into(),"posledica".into(),"trditev".into()],"A velja".into(),None).unwrap();
     assert_eq!(p2["veriga"],"PASS");
     let pv=igra_preveri(r.clone()).unwrap();
     assert_eq!(pv["status"],"PASS");
@@ -363,7 +370,7 @@ fn open_igra_window(app: tauri::AppHandle) -> Result<(), String> {
     assert_eq!(pv["steviloPotez"],2);
     let st=igra_stanje(r.clone()).unwrap();
     assert_eq!(st["steviloPotez"],2);
-    assert_eq!(st["celice"].as_array().unwrap().len(),3);
+    assert_eq!(st["celice"].as_array().unwrap().len(),4);
     let path=root.join("igra.jsonl");
     let text=fs::read_to_string(&path).unwrap().replace("ce A potem B","ce A potem C");
     fs::write(&path,text).unwrap();
@@ -371,11 +378,29 @@ fn open_igra_window(app: tauri::AppHandle) -> Result<(), String> {
     assert_eq!(pv2["veriga"],"FAIL");
     assert_eq!(pv2["status"],"FAIL");
     let _=fs::remove_file(root.join("igra.jsonl"));
-    igra_poteza(r.clone(),vec!["pogoj".into(),"posledica".into()],"ok".into()).unwrap();
+    igra_poteza(r.clone(),vec!["pogoj".into(),"posledica".into()],"ok".into(),None).unwrap();
     fs::write(root.join("LICENSE-OSNOVA.md"), osnova_md()+"x").unwrap();
     let pv3=igra_preveri(r.clone()).unwrap();
     assert_eq!(pv3["osnovaPecat"],"FAIL");
     assert_eq!(pv3["status"],"FAIL");
+    let _=fs::remove_dir_all(&root);
+  }
+  #[test]
+  fn igra_dokaz_mora_biti_v_verigi(){
+    let root=std::env::temp_dir().join(format!("igra-dokaz-{}",uuid::Uuid::new_v4()));
+    fs::create_dir_all(&root).unwrap();
+    fs::write(root.join("LICENSE-OSNOVA.md"), osnova_md()).unwrap();
+    let r=root.to_string_lossy().to_string();
+    let p1=igra_poteza(r.clone(),vec!["pogoj".into(),"posledica".into()],"ce A potem B".into(),None).unwrap();
+    let h1=p1["poteza"]["hash"].as_str().unwrap().to_string();
+    // celica dokaz brez dokaza -> napaka
+    assert!(igra_poteza(r.clone(),vec!["pogoj".into(),"posledica".into(),"dokaz".into()],"sledi iz 1".into(),None).is_err());
+    // neznan hash -> napaka
+    assert!(igra_poteza(r.clone(),vec!["pogoj".into(),"posledica".into(),"dokaz".into()],"sledi".into(),Some(vec!["0".repeat(64)])).is_err());
+    // veljaven hash -> ok, dokaz ostane v verigi
+    let p2=igra_poteza(r.clone(),vec!["pogoj".into(),"posledica".into(),"dokaz".into()],"sledi iz #1".into(),Some(vec![h1.clone()])).unwrap();
+    assert_eq!(p2["poteza"]["dokaz"][0],h1);
+    assert_eq!(p2["veriga"],"PASS");
     let _=fs::remove_dir_all(&root);
   }
 }

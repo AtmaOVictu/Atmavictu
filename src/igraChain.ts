@@ -14,6 +14,7 @@ export interface IgraPravila {
   pravilo_najvec_znakov: number;
   veriga_datoteka: string;
   zacetni_hash: string;
+  dokaz_mora_biti_v_verigi?: boolean;
 }
 
 export interface Osnova {
@@ -30,6 +31,7 @@ export interface IgraPoteza {
   occurredAt: string;
   previousHash: string;
   hash: string;
+  dokaz?: string[];
 }
 
 export interface IgraChainResult {
@@ -97,6 +99,7 @@ export function verifyIgraChain(root: string): IgraChainResult {
   let prev = GENESIS_HASH;
   let count = 0;
   const napake: string[] = [];
+  const znaniHashi = new Set<string>();
   for (const [i, line] of text.split("\n").entries()) {
     if (line.trim().length === 0) continue;
     count += 1;
@@ -113,6 +116,15 @@ export function verifyIgraChain(root: string): IgraChainResult {
     if (hash !== expect) {
       napake.push(`igra.jsonl vrstica ${i + 1}: hash se ne ujema (pričakovano ${expect.slice(0, 12)}…, dobljeno ${hash.slice(0, 12)}…)`);
     }
+    // dokaz reference smejo kazati samo na hash obstoječih potez
+    if (Array.isArray(row.dokaz)) {
+      for (const d of row.dokaz) {
+        if (typeof d === "string" && !znaniHashi.has(d)) {
+          napake.push(`igra.jsonl vrstica ${i + 1}: dokaz ${d.slice(0, 12)}… ni hash nobene prejšnje poteze`);
+        }
+      }
+    }
+    if (hash) znaniHashi.add(hash);
     prev = hash || expect;
   }
   return {
