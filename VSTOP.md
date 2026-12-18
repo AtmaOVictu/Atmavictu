@@ -36,3 +36,17 @@ Vse v tem repozitoriju je pod licenco VBL - preberi `LICENSE.md`. Kratko: prosto
 node build/src/atmaCli.js show <projekt>     # prikaže stanje projekta
 node build/src/atmaCli.js verify <projekt>   # preveri, ali je vse skladno
 ```
+
+## Namizna aplikacija proti brskalniku
+
+`atma-app.cmd` najprej poskusi zagnati **namizno aplikacijo** `src-tauri\target\release\atmavictu.exe` — to je pravi lokalni program: celoten vmesnik je vgrajen v exe (ni brskalnika, ni strežnika, ni interneta), podatki pa ostanejo v mapi projekta. Če exeja ni (ni zgrajen), odpre brskalnik na `http://127.0.0.1:4173` prek lokalnega API strežnika — takrat je aplikacija vidna tudi v brskalniku, a vedno samo na tvojem računalniku.
+
+Zagon namizne aplikacije ročno:
+
+```
+src-tauri\target\release\atmavictu.exe
+```
+
+## Revizija (VBL case ledger)
+
+V aplikaciji odpri razdelek **VBL / Case ledger**: vsaka trditev (claim) je primer (case), nanj pripneš dokaze (evidence), nato zapišeš **neodvisno revizijo** (reviewer ≠ executor, rezultat SUPPORTED / DISPUTED / INCONCLUSIVE, obseg in ugotovitve) in akcije (OPEN/DONE). V namizni aplikaciji revizija teče prek nativnih ukazov exeja — brez strežnika in brez omrežja; vsak dogodek se zapiše v verigo primera in ostane preverljiv.
