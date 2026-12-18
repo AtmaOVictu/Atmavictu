@@ -239,3 +239,11 @@ export interface CelicePregled {
   celice: CelicaZnanja[];
   stevilo: number;
 }
+
+export interface BesedePregled {
+  skupajBesed: number;
+  unikatnih: number;
+  top: Array<[string, number]>;
+  zadetki: Array<[string, number]>;
+  vrstice: Array<{ datoteka: string; vrstica: number; predogled: string }>;
+}

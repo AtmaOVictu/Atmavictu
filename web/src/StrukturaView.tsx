@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState } from "react";
 
 import { setTauriProjectRoot, tauriApi } from "./api";
-import type { CelicaPregled, IgraPreveri, IgraStanje, ManifestValidationResult, RegisterSummary, WreathDriftResult, WreathVerification, WorkbenchManifest } from "./types";
+import type { BesedePregled, CelicaPregled, IgraPreveri, IgraStanje, ManifestValidationResult, RegisterSummary, WreathDriftResult, WreathVerification, WorkbenchManifest } from "./types";
 
 const box: React.CSSProperties = {
   border: "1px solid #ccc",
@@ -28,6 +28,8 @@ export function StrukturaView() {
   const [igra, setIgra] = useState<IgraStanje | null>(null);
   const [igraPrev, setIgraPrev] = useState<IgraPreveri | null>(null);
   const [celice, setCelice] = useState<CelicaPregled | null>(null);
+  const [besede, setBesede] = useState<BesedePregled | null>(null);
+  const [besedaQuery, setBesedaQuery] = useState("");
   const [razsirjena, setRazsirjena] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -37,7 +39,7 @@ export function StrukturaView() {
         const r = await tauriApi.defaultProjectRoot();
         setRoot(r);
         setTauriProjectRoot(r);
-        const [wv, dr, rg, mf, vr, ig, ip, ce] = await Promise.all([
+        const [wv, dr, rg, mf, vr, ig, ip, ce, be] = await Promise.all([
           tauriApi.verifyWreath(r),
           tauriApi.detectDrift(r),
           tauriApi.registerSummary(r),
@@ -46,6 +48,7 @@ export function StrukturaView() {
           tauriApi.igraStanje(r).catch(() => null),
           tauriApi.igraPreveri(r).catch(() => null),
           tauriApi.celicePregled(r).catch(() => null),
+          tauriApi.besedePregled(r).catch(() => null),
         ]);
         setWreath(wv);
         setDrift(dr);
@@ -55,11 +58,17 @@ export function StrukturaView() {
         setIgra(ig);
         setIgraPrev(ip);
         setCelice(ce);
+        setBesede(be);
       } catch (e) {
         setError(e instanceof Error ? e.message : String(e));
       }
     })();
   }, []);
+
+  const poisciBesede = async () => {
+    if (!root) return;
+    setBesede(await tauriApi.besedePregled(root, besedaQuery.trim() || undefined));
+  };
 
   const insertions = manifest?.insertions ?? [];
   const fragmentsById = new Map((manifest?.fragments ?? []).map((f) => [f.id, f]));
@@ -95,6 +104,51 @@ export function StrukturaView() {
                 <span key={k} style={{ marginRight: 12 }}>
                   {k} ×{v}
                 </span>
+              ))}
+            </div>
+          </div>
+        ) : (
+          "nalagam…"
+        )}
+      </div>
+
+      <div style={box}>
+        <h2 style={h}>Besede — zbiranje in luščenje besed iz datotek (canon)</h2>
+        {besede ? (
+          <div>
+            skupaj besed: <strong>{besede.skupajBesed}</strong> · unikatnih: <strong>{besede.unikatnih}</strong>
+            <div style={{ margin: "6px 0", display: "flex", gap: 6 }}>
+              <input
+                type="text"
+                value={besedaQuery}
+                onChange={(e) => setBesedaQuery(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Enter") void poisciBesede(); }}
+                placeholder="išči besedo (npr. energija)…"
+                style={{ padding: "3px 8px", minWidth: 220 }}
+              />
+              <button type="button" onClick={() => void poisciBesede()}>Išči besedo</button>
+            </div>
+            {besede.zadetki.length > 0 && (
+              <div style={{ marginBottom: 6 }}>
+                zadetki besed:{" "}
+                {besede.zadetki.slice(0, 30).map(([w, n]) => (
+                  <code key={w} style={{ marginRight: 8 }}>{w} ×{n}</code>
+                ))}
+              </div>
+            )}
+            {besede.vrstice.length > 0 && (
+              <div style={{ marginBottom: 6, fontSize: 13 }}>
+                {besede.vrstice.slice(0, 20).map((v, i) => (
+                  <div key={i}>
+                    <code>{v.datoteka}:{v.vrstica}</code> — {v.predogled}
+                  </div>
+                ))}
+              </div>
+            )}
+            <div style={{ fontSize: 13, color: "#555" }}>
+              najpogostejše:{" "}
+              {besede.top.slice(0, 30).map(([w, n]) => (
+                <code key={w} style={{ marginRight: 8 }}>{w} ×{n}</code>
               ))}
             </div>
           </div>
