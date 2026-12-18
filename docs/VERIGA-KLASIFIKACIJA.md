@@ -44,3 +44,25 @@ mojibake, zastareli formati) — zato veriga ne preprečuje spremembe, ampak jo 
 - Fizika: zakoni veljajo v svojem obsegu (Newton ob mejah proti relativnosti).
 - Slovnica: pravila imajo izjeme; zato slovničar ne trdi absolutnosti.
 - Veriga: isto — nespremenljiva je le v sprejetem, preverljivem obsegu.
+
+## Boljša rešitev: dvoslojna veriga (arhitektura in proces)
+
+Namesto ene neurejene zgodovine — dve verigi, vsaka s svojim zakonom:
+
+```
+main     = BISTVO   : samo produkt + odločitve; PR + squash-merge (1 commit na PR); CI vsakokrat
+                     zakon: commit gre na main samo, če ima potencial U(D) = C ∧ K ∧ Z
+                     (citabilen, klasificiran, z zdravilom) — sicer je šum in gre na dnevnik
+dnevnik  = ARHIV    : append-only celotna veriga (pulz, noz, geniza, organi, registri)
+                     zakon: ⟨NE-BRIŠI⟩ — nič se ne prepisuje, hash-i ostanejo veljavni
+```
+
+Posledice:
+
+- **804 citiranih hash-ov ostane veljavnih** — ker se `main` ne prepisuje; šum se ne briše, ampak **ne nastaja več na main**.
+- Stari šum na `main` (1 741 commitov, C=0) je že klasificiran kot neznanje (zgoraj); ostane zapisan kot zgodovina.
+- Enkratna migracija šuma na `dnevnik` (če bo kdaj za njo izrecna odobritev): `git filter-repo` na kopiji,
+  stari `main` ostane pod tagom `arhiv/main-<datum>` (vsi stari hash-i še vedno razrešljivi tam),
+  v register se **doda** (append-only!) migracijska vrstica stari-hash → novi-hash.
+  Force-push na zaščiteno vejo `main` se izvede samo ob izrecni odreditvi, ker pretrga odprte PR-je in klone.
+- Proces: vsak nov commit se vpraša "ali bo kdo ta hash še kdaj citiral, ali nosi zdravilo?" — če ne, gre na `dnevnik`.
