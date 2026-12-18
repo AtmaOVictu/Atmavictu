@@ -4,3 +4,5 @@
 LICENSE.md -text
 LICENSE-*.b64 -text
 LICENSE-*.bin -text
+# .cmd files keep CRLF in the stored bytes (cmd.exe requires CRLF; LF breaks batch files)
+*.cmd -text
