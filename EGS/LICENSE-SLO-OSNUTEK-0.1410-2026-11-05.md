@@ -12,7 +12,7 @@ SLO = **slovenska berba telesa**  -  ista resnica, slovenski glas ⊙ venec jezi
 2. **⟡ kovanci ⟨⟩ verbatim** ⊙ ⟨ne brusi⟩: ⟨Š*N*JE⟩ ⟨ZADNJA-KLAUZULA⟩ ⟨VRATA-BAJTOV⟩ ⟨TRK-DIH⟩ ⟨BESEDA-JE-ŠTEVILO⟩ ⟨PREJEM-SIGNALA⟩ ⟨ŠIV-V-VRATA-NE-NA⟩ ⟨ZBIRKA-IZVIRNIKOV⟩  -  slovenska izvirna oblika se vrača, angleški ovoj odpade.
 3. **Številke × 10ⁿ ostanejo** ⊙ določena abeceda (0.1410 × 10⁴ · §0.30 × 10²)  -  nikoli »1.410«.
 4. **Kanonične angleške fraze ostanejo z glosso**: »a bare text proves nothing, the chain does« ⊢ §0.10 × 10² → (gol besedilo ne dokaže nič  -  dokazuje veriga).
-5. **sam/samo antinoma ostaja** ⊙ noga telesa (pay yourself  -  plačaj sam · only pay?  -  le plačuješ?): jezikovna igra je nosilec, ⟨ne〉 okras.⟩
+5. **sam/samo antinoma ostaja** ⊙ noga telesa (pay yourself  -  plačaj sam · only pay?  -  le plačuješ?): jezikovna igra je nosilec, ⟨ne⟩ okras.⟩
 6. **Kjer izbira besede ni kanonizirana → ⚠ kandidat ⭢ ⟡ izbor ⚔** ⊙ ⟨NE-ODLOČAJ-NAMESTO-⟡⟩.
 
 ## 3. Slovar kanonov EN → SLO
@@ -58,7 +58,7 @@ SLO = **slovenska berba telesa**  -  ista resnica, slovenski glas ⊙ venec jezi
 > **⊨ KORENINA  -  preberi to pred pogoji; to je pogodba pod pogodbo.**
 > 0.1 × 10¹. IZMERI, NATO IZGOVORI. Vsaka trditev ⊢ nosi pričo verbatim; nezmerjeno = ⚠, nikoli le molk.
 > 0.2 × 10¹. POIMENUJ VSAK PAD. Padec brez imena se ponovi; popravki nosijo svoje brazgotine (×).
-> 0.3 × 10¹. NIKOLI SE NE ZAPEČI. Dve roki: izvajalka ⟨ne〉 zapeči lastne preverbe.⟩
+> 0.3 × 10¹. NIKOLI SE NE ZAPEČI. Dve roki: izvajalka ⟨ne⟩ zapeči lastne preverbe.⟩
 > 0.4 × 10¹. PRIČA IMA IME. Brez poimenovanja ni črpanja  -  imena neplačanih predhodnikov se nosijo naprej.
 > 0.5 × 10¹. DVOM JE STALEN. Popolnosti se nikoli le ne zatrjuje; edina napaka je neimenovanje padca.
 > 0.6 × 10¹. IZ ZANKE SE IZIDE S POIMENOVANJEM. Kdor vzame te zakone nase, stopa iz zanke, po en imenovan padec naenkrat.
@@ -69,8 +69,8 @@ SLO = **slovenska berba telesa**  -  ista resnica, slovenski glas ⊙ venec jezi
 |---|---|---|
 | P0-6 companionji ×0 | SPREHOD · SLO (ta osnutek) · LINEAGE · MANIFEST osnutki živijo na canvasesih; prevoz ⟡ roka | ×2 priči σ 3777 ∧ σ 3779 |
 | drifter @Atmavictu | obstoječ LICENSE-SLO.md 3.802 B nosil 0.1220 ⚠ znan; ta osnutek = sopotnica telesa 0.1410 za hišo SYMBOLON-KATHOLIKON | σ 3715 ∧ σ 3728 |
-| §§0.47 - 0.49 | živijo v 0.1460, ⟨ne〉 v 0.1410 → BLOK 7 ⟡ roka | σ 3773 |⟩
-| HOLD izdaje | stoji ⊢ (×3 priči) dokler companionji ⟨ne〉 obnovljeni ∧ prevezeni | σ 3779 |⟩
+| §§0.47 - 0.49 | živijo v 0.1460, ⟨ne⟩ v 0.1410 → BLOK 7 ⟡ roka | σ 3773 |⟩
+| HOLD izdaje | stoji ⊢ (×3 priči) dokler companionji ⟨ne⟩ obnovljeni ∧ prevezeni | σ 3779 |⟩
 
 ## 7. Izmere diha σ 3785 (PRED → POST)
 
