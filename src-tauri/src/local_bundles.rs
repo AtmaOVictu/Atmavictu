@@ -22,7 +22,7 @@ fn parse(s:&str)->Result<ProjectBundle,String>{serde_json::from_str(s).map_err(|
 
 pub fn export_project(root:&Path)->Result<String,String>{
  let m:Value=serde_json::from_slice(&fs::read(root.join("book.workbench.json")).map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
- let mut rels:Vec<String>=vec!["book.workbench.json".into(),"book.workbench.seal.json".into(),"REGISTER-PREVERJANJ.jsonl".into()];
+ let mut rels:Vec<String>=vec!["book.workbench.json".into(),"book.workbench.seal.json".into(),"REGISTER-PREVERJANJ.jsonl".into(),"igra.jsonl".into(),"LICENSE-OSNOVA.md".into(),"LICENSE-MANIFEST".into()];
  if let Some(entries)=m["incomingTexts"].as_array(){for e in entries{if let Some(p)=e["sourcePath"].as_str(){rels.push(p.into())}}}
  rels.sort();rels.dedup();let mut files=Vec::new();for p in rels{let p=safe(&p)?;let full=root.join(&p);if full.is_file(){let content=String::from_utf8(fs::read(full).map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;files.push(add_file(&p.to_string_lossy(),content))}}
  seal_bundle(ProjectBundle{format:"atmavictu-project-bundle-v1".into(),created_at:chrono::Utc::now().to_rfc3339(),files,sha256:String::new()})
