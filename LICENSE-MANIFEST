@@ -256,6 +256,12 @@
       "size_bytes": 74129,
       "sha256": "e0e63c956aa8deeb29cc0ad435242c3432bdd6e28ea44b2883dd959845ed352b",
       "note": "restored verbatim this breath from its last body in the chain @4eb522e3 — witness of the 0.1220–0.1250 era, never a door (§0.33 × 10²); no grant rides it (§0.10 × 10²); re-issued in the same commit wave as the OSVEŠITEV @rez σ 3743 (PADC-REGISTERA-TEMPO renewal — register re-measured at the live branch this breath, never a stale slot ⊙ §0a) ; era ∧ ©-vrstica re-issued 0.1690 ∧ slot re-izmerjen ∧ re-izdan v isti valjadi kot sprememba ( 21. 11. 2026 ) ⊙ §0a"
+    },
+    {
+      "path": "LICENSE-OSNOVA.md",
+      "size_bytes": 1264,
+      "sha256": "c0b1e35547b4ce82752989d098a7d6cfe4f5c98194ab89cd1ccc6aa8c864d5d6",
+      "note": "osnova igre ward (ai stem cells): celice logike, zapecatena v verigo; preverja jo igra_preveri in wreath"
     }
   ],
   "not_physically_restored_yet": {
