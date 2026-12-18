@@ -314,6 +314,47 @@ fn igra_poteza(project_root:String,celice:Vec<String>,pravilo:String,dokaz:Optio
   Ok(json!({"poteza":full,"veriga":if veriga_ok{"PASS"}else{"FAIL"},"zadnjiHash":zadnji}))
 }
 
+/// Pregled celic znanja (canon datoteke): naslov, opis (prvi odstavek), formula
+/// (math/latex/formula blok ali vrstica z $...$). Izlušči samo kar je zapisano.
+#[command]
+fn celice_pregled(project_root:String)->Result<Value,String>{
+  let root=Path::new(&project_root);
+  let mut files=list_canon(project_root.clone())?;
+  files.sort();
+  let mut celice:Vec<Value>=Vec::new();
+  for f in files.iter().take(200){
+    let Ok(content)=read_canon_file(project_root.clone(),f.clone()) else {continue};
+    if content.len()>100_000{continue}
+    let vrstic=content.lines().count();
+    let mut naslov=String::new();
+    let mut opis_vrstice:Vec<String>=Vec::new();
+    let mut formula=String::new();
+    let mut v_bloku=false;
+    for line in content.lines(){
+      let t=line.trim();
+      if v_bloku{
+        if t.starts_with("```"){v_bloku=false}
+        else if formula.is_empty()&&!t.is_empty(){formula=t.to_string()}
+        continue;
+      }
+      let low=t.to_lowercase();
+      if low.starts_with("```math")||low.starts_with("```latex")||low.starts_with("```formula"){v_bloku=true;continue}
+      if formula.is_empty()&&t.contains('$')&&t.len()<400{formula=t.to_string();continue}
+      if naslov.is_empty()&&t.starts_with('#'){naslov=t.trim_start_matches('#').trim().to_string();continue}
+      if naslov.is_empty(){continue}
+      if t.is_empty(){continue}
+      if t.starts_with('#'){continue}
+      if opis_vrstice.is_empty()||opis_vrstice.iter().map(|s|s.len()).sum::<usize>()<=280{
+        opis_vrstice.push(t.to_string());
+      }
+    }
+    let mut opis=opis_vrstice.join(" ");
+    if opis.chars().count()>280{opis=opis.chars().take(280).collect::<String>()+"…"}
+    celice.push(json!({"datoteka":f,"naslov":naslov,"opis":opis,"formula":formula,"vrstic":vrstic}));
+  }
+  Ok(json!({"celice":celice,"stevilo":celice.len()}))
+}
+
 /// Iskanje čez vse projektne vire hkrati (manifest, register, igra, canon). Brez omrežja.
 #[command]
 fn poisci_vse(project_root:String,query:String)->Result<Value,String>{
@@ -491,6 +532,24 @@ fn open_igra_window(app: tauri::AppHandle) -> Result<(), String> {
   }
   fn preberi_poteze_test(root:&Path)->Vec<Value>{igra_preberi_verigo(root).unwrap().0}
   #[test]
+  fn celice_pregled_izlusci_naslov_opis_formulo(){
+    let root=std::env::temp_dir().join(format!("celice-{}",uuid::Uuid::new_v4()));
+    fs::create_dir_all(root.join("canon")).unwrap();
+    fs::write(root.join("canon/a.md"),"# Energija\n\nEnergija je sposobnost opravljanja dela.\n\n```math\nE = m c^2\n```\n").unwrap();
+    fs::write(root.join("canon/b.md"),"# Entropija\n\nBrez formule tukaj.\n").unwrap();
+    let r=root.to_string_lossy().to_string();
+    let res=celice_pregled(r).unwrap();
+    assert_eq!(res["stevilo"],2);
+    let a=&res["celice"].as_array().unwrap()[0];
+    assert_eq!(a["naslov"],"Energija");
+    assert!(a["opis"].as_str().unwrap().contains("sposobnost"));
+    assert!(a["formula"].as_str().unwrap().contains("E = m c^2"));
+    let b=&res["celice"].as_array().unwrap()[1];
+    assert_eq!(b["naslov"],"Entropija");
+    assert_eq!(b["formula"],"");
+    let _=fs::remove_dir_all(&root);
+  }
+  #[test]
   fn poisci_vse_najde_v_vseh_virih(){
     let root=std::env::temp_dir().join(format!("poisci-{}",uuid::Uuid::new_v4()));
     fs::create_dir_all(root.join("canon")).unwrap();
@@ -597,4 +656,4 @@ fn read_canon_file(project_root:String,rel:String)->Result<String,String>{
   fs::read_to_string(canon).map_err(|e|e.to_string())
 }
 
-fn main(){tauri::Builder::default().plugin(tauri_plugin_log::Builder::default().build()).plugin(tauri_plugin_dialog::init()).plugin(tauri_plugin_fs::init()).setup(|app|{let args:Vec<String>=std::env::args().collect();if args.iter().any(|a| a=="--struktura"){open_structure_window(app.handle().clone())?; }if args.iter().any(|a| a=="--vnos"){open_vnos_window(app.handle().clone(), None)?; }if args.iter().any(|a| a=="--mapa"){open_mapa_window(app.handle().clone())?; }if args.iter().any(|a| a=="--igra"){open_igra_window(app.handle().clone())?; }Ok(())}).invoke_handler(tauri::generate_handler![read_manifest,verify_manifest,read_seal,verify_wreath,detect_drift,cli_script_path,default_project_root,register_summary,open_structure_window,open_vnos_window,open_mapa_window,open_igra_window,igra_stanje,igra_poteza,igra_simuliraj,igra_preveri,poisci_vse,focus_main_window,run_snippet,run_cli,list_cases,create_case,add_case_evidence,record_case_review,add_case_action,update_case_action,export_project_backup,preview_backup,restore_backup,export_case_bundle,preview_case_import,import_case_bundle,list_canon,read_canon_file]).run(tauri::generate_context!()).expect("error building desktop app")}
+fn main(){tauri::Builder::default().plugin(tauri_plugin_log::Builder::default().build()).plugin(tauri_plugin_dialog::init()).plugin(tauri_plugin_fs::init()).setup(|app|{let args:Vec<String>=std::env::args().collect();if args.iter().any(|a| a=="--struktura"){open_structure_window(app.handle().clone())?; }if args.iter().any(|a| a=="--vnos"){open_vnos_window(app.handle().clone(), None)?; }if args.iter().any(|a| a=="--mapa"){open_mapa_window(app.handle().clone())?; }if args.iter().any(|a| a=="--igra"){open_igra_window(app.handle().clone())?; }Ok(())}).invoke_handler(tauri::generate_handler![read_manifest,verify_manifest,read_seal,verify_wreath,detect_drift,cli_script_path,default_project_root,register_summary,open_structure_window,open_vnos_window,open_mapa_window,open_igra_window,igra_stanje,igra_poteza,igra_simuliraj,igra_preveri,poisci_vse,celice_pregled,focus_main_window,run_snippet,run_cli,list_cases,create_case,add_case_evidence,record_case_review,add_case_action,update_case_action,export_project_backup,preview_backup,restore_backup,export_case_bundle,preview_case_import,import_case_bundle,list_canon,read_canon_file]).run(tauri::generate_context!()).expect("error building desktop app")}
