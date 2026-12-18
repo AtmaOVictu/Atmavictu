@@ -247,4 +247,11 @@ export interface BesedePregled {
   top: Array<[string, number]>;
   zadetki: Array<[string, number]>;
   vrstice: Array<{ datoteka: string; vrstica: number; predogled: string }>;
+  vsehZadetkov: number;
+  prikazanihZadetkov: number;
+  vsehVrstic: number;
+  prikazanihVrstic: number;
+  presekano: boolean;
+  datotekPrebranih: number;
+  datotekPresekanih: number;
 }
