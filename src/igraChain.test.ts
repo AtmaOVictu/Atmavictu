@@ -6,6 +6,7 @@ import test from "node:test";
 
 import {
   GENESIS_HASH,
+  dodajPotezo,
   canonicalJson,
   hashPoteza,
   loadOsnova,
@@ -23,11 +24,12 @@ const OSNOVA_MD = [
   JSON.stringify({
     osnova: "ward-ai-stem-cells",
     verzija: 1,
-    celice: ["pogoj", "posledica", "trditev"],
+    celice: ["pogoj", "posledica", "trditev", "dokaz"],
     pravila: {
       poteza_rabiti_celice: ["pogoj", "posledica"],
       poteza_najvec_celic: 4,
       pravilo_najvec_znakov: 100,
+    dokaz_mora_biti_v_verigi: true,
       veriga_datoteka: "igra.jsonl",
       zacetni_hash: GENESIS_HASH,
     },
@@ -74,7 +76,7 @@ test("loadOsnova bere json blok iz LICENSE-OSNOVA.md", async () => {
   const root = await makeRoot();
   try {
     const o = loadOsnova(root);
-    assert.deepEqual(o.celice, ["pogoj", "posledica", "trditev"]);
+    assert.deepEqual(o.celice, ["pogoj", "posledica", "trditev", "dokaz"]);
     assert.equal(o.pravila.pravilo_najvec_znakov, 100);
   } finally {
     await rm(root, { recursive: true, force: true });
@@ -168,4 +170,28 @@ test("verifyIgra: brez igre (ni igra.jsonl, ni OSNOVE) je NI_V_UPORABI in ok", a
 test("hashPoteza je sha256(previousHash + kanonicni payload)", () => {
   const payload = { seq: 1, pravilo: "x" };
   assert.equal(hashPoteza(GENESIS_HASH, payload), sha256Hex(GENESIS_HASH + canonicalJson(payload)));
+});
+
+test("dodajPoteza: zapis, validacija celic in dokazov", async () => {
+  const root = await makeRoot();
+  try {
+    assert.throws(() => dodajPotezo(root, [], "x"), /vsaj eno celico/);
+    assert.throws(() => dodajPotezo(root, ["neznana"], "x"), /neznana celica/);
+    assert.throws(() => dodajPotezo(root, ["trditev"], "x"), /pogoj/);
+    assert.throws(() => dodajPotezo(root, ["pogoj", "posledica"], ""), /1\.\./);
+    const e1 = dodajPotezo(root, ["pogoj", "posledica"], "ce A potem B");
+    assert.equal(e1.seq, 1);
+    assert.equal(verifyIgraChain(root).status, "PASS");
+    // dokaz brez reference -> napaka
+    assert.throws(() => dodajPotezo(root, ["pogoj", "posledica", "dokaz"], "sledi"), /dokaz/);
+    assert.throws(() => dodajPotezo(root, ["pogoj", "posledica", "dokaz"], "sledi", ["0".repeat(64)]), /ni hash/);
+    const e2 = dodajPotezo(root, ["pogoj", "posledica", "dokaz"], "sledi iz #1", [e1.hash]);
+    assert.equal(e2.seq, 2);
+    assert.deepEqual(e2.dokaz, [e1.hash]);
+    const chain = verifyIgraChain(root);
+    assert.equal(chain.status, "PASS");
+    assert.equal(chain.steviloPotez, 2);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });
