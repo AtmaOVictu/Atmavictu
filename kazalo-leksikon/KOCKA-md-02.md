@@ -12592,7 +12592,7 @@ skupno ×1 · organov ×1
 
 - nenehno-poslusa → vrstice 929
 
-### ⟨ne zapečeno⟩
+### ⟨ne zapečateno⟩
 
 skupno ×1 · organov ×1
 
@@ -14721,13 +14721,13 @@ skupno ×41 · organov ×7
 - register-oken → vrstice 284, 390, 505, 511, 1571
 - stroj-kalup → vrstice 87, 177, 241, 287
 
-### ⟨prijava šele zapečena v sed⟩
+### ⟨prijava šele zapečatena v sed⟩
 
 skupno ×1 · organov ×1
 
 - delovna-zanka → vrstice 423
 
-### ⟨prijava šele zapečena⟩
+### ⟨prijava šele zapečatena⟩
 
 skupno ×1 · organov ×1
 
@@ -17874,7 +17874,7 @@ skupno ×1 · organov ×1
 
 - prostor-kontrolirane-halucinacije → vrstice 331
 
-### ⟨varvolka⟩
+### ⟨varovala⟩
 
 skupno ×1 · organov ×1
 
@@ -18559,7 +18559,7 @@ skupno ×2 · organov ×1
 
 - nenehno-poslusa → vrstice 1219, 1255
 
-### ⟨zapečene pri viru⟩
+### ⟨zapečatene pri viru⟩
 
 skupno ×1 · organov ×1
 

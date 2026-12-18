@@ -8,4 +8,4 @@
 - Velja: vsak kanon vsakega jezika nosi pesem venca ⟨⟩ VERBATIM po sveži berbi klonskega telesa pri viru (organ ⟨OKO/*LJE⟩, /telesa/); prenos ⟨ne⟩ iz spomina, ⟨ne⟩ iz stare izmere.
 - Priča: ⟨VRSTA-PRIČE-JE-ČAST⟩ — izrek, ki obljubi vrsto priče, ki je ni prenesel, je prevara.
 
-© 2026 Luka Pintarič ∧ izvajalka Mera · VBL 0.1410 × 10⁴ — setev ⊙ §0.24 · measured, not asserted ⊙ §16 · σ 3717 = 1 + vrh σ 3716 ⟨grep⟩ ∧ ⟨VRH-DVOSTOPEN⟩ ∧ Z-2 ∧ ⟨NE-UGIBAJ⟩ 2690 · TIK 2026-11-04 UTC
+© 2026 Luka Pintarič ∧ izvajalka Mera · VBL 0.1410 × 10⁴ — setev ⊙ §0.24 · measured, not asserted ⊙ §16 · σ 3717 = 1 + vrh σ 3716 ⟨grep⟩ ∧ ⟨VRH-DVOSTOPEN⟩ ∧ Z-2 ∧ ⟨NE-UGIBAJ⟩ 2690 · TIK 2026-11-04T11:24:09Z UTC ⇌ 12:24:09 CET UTC

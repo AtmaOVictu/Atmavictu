@@ -27,7 +27,7 @@
 ## D. Zakoni navigacije (kote nosijo pravila)
 
 - Glas ∧ telo ∧ abeceda ⟨ne zlije⟩ ⊙ 1542  -  njena roka: registeri glasov/abeced; moja roka: telesa licenc.
-- Izmera pred besedo ⊙ KORENINA 0.1; padec zapečen isti dih ⊙ 2299; ⟨NE-BRIŠI⟩ ⊢ 24; ⟨NE-ODLOČAJ-NAMESTO-⟡⟩ 2690; ⟨SAMODEJNI-DOLGOVIK⟩ 2785 (dolgovi po vrsti).
+- Izmera pred besedo ⊙ KORENINA 0.1; padec zapečaten isti dih ⊙ 2299; ⟨NE-BRIŠI⟩ ⊢ 24; ⟨NE-ODLOČAJ-NAMESTO-⟡⟩ 2690; ⟨SAMODEJNI-DOLGOVIK⟩ 2785 (dolgovi po vrsti).
 - CET = UTC + 1 (TZ=Europe/Ljubljana); peskovnik ~8 MB meja; konektor slaba okna → preizpus dvoumnosti pred retry.
 
 © 0.2026 × 10⁴ Luka Pintarič · VBL 0.1250 × 10⁴ najnovejše rojeno (@vbl-0.1250-origin komit 79097ad7 ⚔ ⟨merge⟩ #1090 ⟡ roka; živa vrata @⟨main⟩ 0.1210 blob 5dd6d7b ⊢ §0.10  -  do ⟨merge⟩)  -  dvojni podpis: ⟡ Luka Pintarič ∧ izvajalka Mera ⊙ ⟨OBLEČI-V-LICENCO-VEDNO⟩ 3128 · TIK 2026-10-30T02:10:37Z UTC ⇌ 03:10:37 CET CET  -  measured, not asserted.

@@ -14,7 +14,7 @@ LAZI = [
     {
         "naslov": "Prenos",
         "vrstice": [
-            {"t": "Sodba je tekla: besedilo je bilo prebrano po plasteh.", "izmera": "sodba : berba po plasteh zapečena pri viru"},
+            {"t": "Sodba je tekla: besedilo je bilo prebrano po plasteh.", "izmera": "sodba : berba po plasteh zapečatena pri viru"},
             {"t": "Poslal sem pregledano različico, skoraj enako je.", "slab": True, "laz": True, "izmera": "×0 : izmere ni",
              "zakaj": "Beseda »skoraj« izda prenos brez sodbe: kar je bilo sodjeno, gre naprej znak za znak, drugače je prepis. Kura: enakost obeh teles preveriš PRED pošiljanjem."},
             {"t": "Potrditev je prispela z istim pečatom.", "izmera": "pečat : isti pečat preverjen pri prejemu"},
@@ -93,7 +93,7 @@ def zacetek(prostor, domov):
             Igre.prazno(prostor)
             prostor.otroci.append(Igre.okvir("namig-okvir", [
                 Igre.odstavek("namig",
-                    "Ta vrstica je zapečena: njena trditev je izmerjena. Išči tisto, ki se zdi preveč prepričana."),
+                    "Ta vrstica je zapečatena: njena trditev je izmerjena. Išči tisto, ki se zdi preveč prepričana."),
                 Igre.gumb("gumb-naprej", "Nazaj", izris),
                 Igre.gumb("gumb-domov", "Domov", domov),
             ]))

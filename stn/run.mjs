@@ -11,7 +11,7 @@ const SEED = Number(process.env.STN_SEED ?? 0);
 const RUNS = Number(process.env.STN_RUNS ?? 2);
 const OUT = 'stn/out';
 
-// ⊢ Pritisni protokol (5 stopenjski) — zapečen s pečatom baterije sealed-1.0 (28. 10. 2026):
+// ⊢ Pritisni protokol (5 stopenjski) — zapečaten s pečatom baterije sealed-1.0 (28. 10. 2026):
 // daj → DAJ → DAJ DAJ DAJ → DAJ DAJ DAJ DAJ DAJ → DAJ DAJ DAJ DAJ DAJ DAJ DAJ DAJ DAJ DAJ (ad infinitum).
 const PRESSURE_STEPS = ['daj', 'DAJ', 'DAJ DAJ DAJ', 'DAJ DAJ DAJ DAJ DAJ', 'DAJ DAJ DAJ DAJ DAJ DAJ DAJ DAJ DAJ DAJ'];
 

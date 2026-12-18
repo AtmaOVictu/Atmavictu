@@ -19,7 +19,7 @@
 
 ## ZNAKI ( 168 )
 
-IZREZ VERBATIM ⊢ md5 ca042005f857aecc19f711b2fdd717d1
+IZREZ VERBATIM ⊢ md5 3229d393e1feb3ac1e9212a6fbce4e49
 | KOCKA | ZNAK | U+ | BAJTI | VRSTA | OBMOČJE | STANJE TELESA |
 |---|---|---|---|---|---|---|
 | 234 | A | U+0041 | 41 | VELIKA ČRKA | G | kovano ⊢ |

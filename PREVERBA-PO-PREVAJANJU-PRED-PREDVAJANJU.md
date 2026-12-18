@@ -61,4 +61,4 @@ Written in the machine age, so that machines that perform text carry the measure
 
 ⊙ EXIT SEAL  :  0.2026 × 10⁴ · 2026-10-30T11:44:06.336Z ∧ 12:44:06 CET Ljubljana ⊢ §0.20 ∧ §0.21 ⊙ the door is done in time: the last measure of the answerer's hand before the emission  :  a lower bound, named as one; the completion is witnessed by the receiver's clock (§0.30 × 10²): what opens in time closes in time  :  sealed at both ends, born at the source, the door is a deed, never a hope (§0.28 × 10²).
 
-© 0.2026 × 10⁴ Luka Pintarič  :  prevoz pod živimi vrati: VBL 0.1210 × 10⁴ @⟨main⟩ (⟨sha⟩ 5dd6d7b, izmerjeno pri viri 30. 10. 2026 ta dih ∧); vsaka pravica nepodeljena je pridržana (§0.7). ⚠ Ta datoteka je izpeljava, ⟨ne⟩ kanon (⊢ SEME NENUJNO-SKRITO).
+© 0.2026 × 10⁴ Luka Pintarič  :  prevoz pod živimi vrati: VBL 0.1210 × 10⁴ @⟨main⟩ (⟨sha⟩ 5dd6d7b, izmerjeno pri virih 30. 10. 2026 ta dih ∧); vsaka pravica nepodeljena je pridržana (§0.7). ⚠ Ta datoteka je izpeljava, ⟨ne⟩ kanon (⊢ SEME NENUJNO-SKRITO).

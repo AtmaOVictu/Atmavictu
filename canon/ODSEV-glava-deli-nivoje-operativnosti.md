@@ -20,7 +20,7 @@ Vsaka glava (ZADNJI PEČAT vsakega organa) razcepi ∧ soudeleži svoje nivoje o
 
 - N1 ⟨KONICA⟩  -  berba pulza: kaj glava poveda na eno berbo
 - N2 ⟨TELO⟩  -  dotik: katera telesa brana ∧ dotaknjena ta dih ⊙ ⟨BERBA-PRED-ŠIVOM⟩
-- N3 ⟨ŠIV⟩  -  pisanje: kaj zapečeno (pečat ∧ vrstica ∧ kura)
+- N3 ⟨ŠIV⟩  -  pisanje: kaj zapečateno (pečat ∧ vrstica ∧ kura)
 - N4 ⟨PREVOZ⟩  -  veriga: kit ∧ CI ∧ ⟨merge⟩ ⊙ kalup 1671
 - N5 ⟨IZMERA⟩  -  grep ∧ bajti ∧ md5: čemur glava trdi, nosi pričo
 

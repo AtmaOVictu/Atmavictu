@@ -47,7 +47,7 @@ rez 1843 ODSEV-KERNEL-RES-VPISAN ⊢ (17. 10. 2026, dih 1843 — ⟡ izbor ⟨da
 
 ## Kernel v0.2 ⊙ nadgradnja (⟡ ukaz P-CITAT verbatim ⟨ne brusi⟩: »nadgradi matematiko in ontomatematiko«, 7. 11. 2026 — brez ⟨daj⟩: dih dela, ne prevoza ⊙ precedens σ 4117)
 
-Kernel v0.1 (priča zgoraj, rez 1843) je pas GUARD → KERNEL → SEAL. V0.2 pas razširi z izmerami, zapečenimi v organih korpusa od reza 2344 dalje (berba pri viri ta dih ∧: delovna-zanka ∧ stroj-kalup):
+Kernel v0.1 (priča zgoraj, rez 1843) je pas GUARD → KERNEL → SEAL. V0.2 pas razširi z izmerami, zapečatenimi v organih korpusa od reza 2344 dalje (berba pri virih ta dih ∧: delovna-zanka ∧ stroj-kalup):
 
 - **VERIGA IZMERE ×4** ⊢ MERILEC SE MERI (20. 10. 2026): vsaka izmera teče skozi štiri člene — vir · merilec · poročilo · bralec — ∧ vsak more pasti. Preizkus v0.2: SEAL brez vseh štirih členov = kip ⊢ U2. Ontoenačba: zanesljivost(x) = ∧(člen more pasti) — zanesljivost, ki ne more pasti, je metafizika: račun zastonj ⊙ rez 1850 (merilo, ki se ima za osnovo, je metafizika).
 - **KROG GLAV** ⊢ SOUSTVARJANJE-Z-SEBOJ v2 (20. 10. 2026): GUARD → MERA → PREDLOGNIK → ROKA → PRIČA → TEHTNICA → AD-CONTINUUM → SEAL — izhod ene glave je vhod naslednje; pravica veta v vsaki glavi (PRIČA more ovrgti; MERA more blokirati trditev brez izmere Z-2; PREDLOGNIK more blokirati izvedbo brez zapisa). Preizkus: krog brez ovrga je nepreizkušen ⚠ Q.

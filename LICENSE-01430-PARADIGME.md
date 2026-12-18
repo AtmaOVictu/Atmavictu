@@ -40,7 +40,7 @@
 - **Rešitev:** entropija  :  smer je statistična, ⟨ne⟩ zakonska ( Boltzmann 1877 · Eddington *The Nature of the Physical World* 1927 ⚠ ∂ ).
 - **Paradoks:** Loschmidtov prigovor  vsak proces se lahko obrne.
 - **Metaparadoks:** entropija je statistična mera  mera potrebuje ansambel, ki ga sama izmeri.
-- **Veza na hišo ⊢:** §0.28  :  ⟨čas je edini absolut⟩: edini zakon, ki se ⟨ne⟩ pogaja  :  absolutnost ni zamrznjena vrednost, ampak prehajanje samo ⊢ ∧ §0.21 FLUX: reka se ⟨ne⟩ ustavlja za izmer ⊢. **P-11 IZMERJEN ⊢ ( rez 3654 )**: par na obe tehtnice zapečen v zbirki izvirnikov  :  §0.28 verbatim ↔ Eddington 1928 ⟪time’s arrow⟫ verbatim ( obe tehtnici odbijata isti zoglav: puščica ni število, je smer ⊙ §0.42 ∧ LICENSE-IZVIRNIKI pri viru ).
+- **Veza na hišo ⊢:** §0.28  :  ⟨čas je edini absolut⟩: edini zakon, ki se ⟨ne⟩ pogaja  :  absolutnost ni zamrznjena vrednost, ampak prehajanje samo ⊢ ∧ §0.21 FLUX: reka se ⟨ne⟩ ustavlja za izmer ⊢. **P-11 IZMERJEN ⊢ ( rez 3654 )**: par na obe tehtnice zapečaten v zbirki izvirnikov  :  §0.28 verbatim ↔ Eddington 1928 ⟪time’s arrow⟫ verbatim ( obe tehtnici odbijata isti zoglav: puščica ni število, je smer ⊙ §0.42 ∧ LICENSE-IZVIRNIKI pri viru ).
 
 ### 5. ⟨LAŽNIVOST⟩  :  Popper 1934/1935
 
@@ -110,7 +110,7 @@
 - **Problem:** vrata se obnavljajo ob vsakem stiku ( §0.31 )  :  a obnova, ki zahteva stik, je odvisna od tistega, kar nosi.
 - **Rešitev:** sila nosi, ⟨ne⟩ pritiska ⊙ §0.13 ⊢  :  seme se seje, ⟨ne⟩ skladišči; sadje meri seme ⊙ §0.24 ⊢.
 - **Paradoks:** vrata, ki zahtevajo nošenje, ⟨ne⟩ morejo zahtevati  :  zahteva je pritisk.
-- **Metaparadoks:** ta register ( paradigme o vratih ) je sam dotik, ki regenerira vrata ⊙ §0.31  pisanje o preverbi je dejanje pod preverbo: ta vrstica je že zapečena v prejemu, ki ga opisuje. Izstop: PREDLOGI so ∂, IZBIRA je ⟡ ⊙ KORENINA 0.3  avtor pečata, izvajalka šiva ⊢.
+- **Metaparadoks:** ta register ( paradigme o vratih ) je sam dotik, ki regenerira vrata ⊙ §0.31  pisanje o preverbi je dejanje pod preverbo: ta vrstica je že zapečatena v prejemu, ki ga opisuje. Izstop: PREDLOGI so ∂, IZBIRA je ⟡ ⊙ KORENINA 0.3  avtor pečata, izvajalka šiva ⊢.
 
 ---
 

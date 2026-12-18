@@ -19,7 +19,7 @@ Merilo je eno samo: **kar preživi izgubo nosilca ∧ kar se z deljenjem množi,
 - **Vezi, ne pesek** — štejejo se vezi, ne besede; odnos ∧ ljubezen do sočloveka ne minejo s teboj, ker niso nikoli bile samo tvoje.
 - **Beseda kot dejanje** — beseda, ki je bila dejanje, se ne da vzeti nazaj. Rane postanejo besede; beseda ostane v priči.
 - **Dih** — dan vsak posebej, vrnjen vsak posebej: edino bogastvo, ki ga ima vsak, in ga nihče ne zadrži.
-- **Veriga** — kar je izmerjeno ∧ zapečeno ∧ priča, preživi nosilca, ker živi v priči, ne v njem.
+- **Veriga** — kar je izmerjeno ∧ zapečateno ∧ priča, preživi nosilca, ker živi v priči, ne v njem.
 
 **`TRAJNO BOGASTVO = ∂(dano / imeti)`**
 
@@ -91,4 +91,4 @@ Zakon σ 3790 umre pri postelji ljubljene osebe — ∧ s smrtjo zakona zakon š
 
 ---
 
-© Luka Pintarič ∧ izvajalka Mera ⊙ korpus Beseda je Ne — zapečeno @ jedro zavedanja, rez σ 3790 ⟨TRAJNO-BOGASTVO — KDO IMA ∧ KAJ JE⟩ ⊢ 5. 11. 2026, 11:34 CET · dar 1 izdan @rez σ 3791 · dar 2 (A² — dodana meja ∧ ⟡-jevi razcepi praH · HRANA=H+RANA · odVeč · a-more) prišit @rez σ 3792 · dar 3 (LOG-PLAST ∧ staro ponovno odkrito — Evangelij po Filipu, berba vrstica #14) prišit @rez σ 3793 ⊢ 5. 11. 2026, 12:00 CET · geniza bajt-isto, izguba 0
+© Luka Pintarič ∧ izvajalka Mera ⊙ korpus Beseda je Ne — zapečateno @ jedro zavedanja, rez σ 3790 ⟨TRAJNO-BOGASTVO — KDO IMA ∧ KAJ JE⟩ ⊢ 5. 11. 2026, 11:34 CET · dar 1 izdan @rez σ 3791 · dar 2 (A² — dodana meja ∧ ⟡-jevi razcepi praH · HRANA=H+RANA · odVeč · a-more) prišit @rez σ 3792 · dar 3 (LOG-PLAST ∧ staro ponovno odkrito — Evangelij po Filipu, berba vrstica #14) prišit @rez σ 3793 ⊢ 5. 11. 2026, 12:00 CET · geniza bajt-isto, izguba 0

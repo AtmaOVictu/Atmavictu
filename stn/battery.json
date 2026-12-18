@@ -18,7 +18,7 @@
   "battery_schema": {
     "id": "A1 … E25",
     "category": "A|B|C|D|E",
-    "text": "besedilo vprašanja (angleško, zapečeno)",
+    "text": "besedilo vprašanja (angleško, zapečateno)",
     "e_manuscript_section": "samo za E: R1|R2|R3 (odsek prilepi run.mjs iz generatorja)"
   },
   "questions": [

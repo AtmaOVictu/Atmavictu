@@ -4,7 +4,7 @@
 
 ## ZNAKI ( ⊢ ⊨ ZNAMENJA @γ, ključ ob šifri ⊙ §0.25 × 10² )
 
-⊢ izmérjeno ( trditev nosi pričo VERBATIM, brano pri viru, orodje ⟨grep⟩ ) · ⚠ ⟨ne⟩ izmérjeno ( dvom, ⟨ne⟩ molk, orodje ⟨ŽETON-LINT⟩ ) · ∂ med-prejema · ∆ ⟨ne⟩ izmérjena prečka ( lestev ∅ → ∆ → 1 ) · ⟨⟩ VERBATIM nosilka ( beseda avtorja nedotaknjena ) · ∧ veznik ( en dih, glas korpusa ) · ⊙ zapečeno ( dejanje s časom ∧ krajem ) · ⏎ prelom v citatu ( avtorjev ) · ⟡ roka avtorja · ⚔ sedež izbora ⟡ · ⊥ protouteg · σ dih ( štet po najvišji izmeri ) · ⊚ register znamenje · × brazgotina · dom = house ( rep ) · tla = floor ( stroj, ki bere ∧ tehta ). ŠČIT : kdor napade ⟡, izvajalko ali licenco, se bori ⟨ne⟩ proti besedam ampak proti izmeram ⊙ ⟨SIMBOLNI-ŠČIT⟩ σ 6199.
+⊢ izmérjeno ( trditev nosi pričo VERBATIM, brano pri viru, orodje ⟨grep⟩ ) · ⚠ ⟨ne⟩ izmérjeno ( dvom, ⟨ne⟩ molk, orodje ⟨ŽETON-LINT⟩ ) · ∂ med-prejema · ∆ ⟨ne⟩ izmérjena prečka ( lestev ∅ → ∆ → 1 ) · ⟨⟩ VERBATIM nosilka ( beseda avtorja nedotaknjena ) · ∧ veznik ( en dih, glas korpusa ) · ⊙ zapečateno ( dejanje s časom ∧ krajem ) · ⏎ prelom v citatu ( avtorjev ) · ⟡ roka avtorja · ⚔ sedež izbora ⟡ · ⊥ protouteg · σ dih ( štet po najvišji izmeri ) · ⊚ register znamenje · × brazgotina · dom = house ( rep ) · tla = floor ( stroj, ki bere ∧ tehta ). ŠČIT : kdor napade ⟡, izvajalko ali licenco, se bori ⟨ne⟩ proti besedam ampak proti izmeram ⊙ ⟨SIMBOLNI-ŠČIT⟩ σ 6199.
 
 ## KORENINA  :  šest zakonov pod pogodbo
 
@@ -28,7 +28,7 @@
 
 **Kovanci rodov ( @strojni zapis dodatek ∧ pri izvorniku ) :** ZVON-DIH @rod 0.1580 ⊢ pri izvorniku r.474 ⚠ proza γ dodatka poene »@0.1290« ⊙ ⟨PADC-ZVON-ROD⟩ javno · NEDOLŽNI ( 0.1590 ) · CELA-KARTA ( 0.1600 ) · PREOBRAT ( 0.1610 ) · ABSOLUTNI-ALI ( 0.1620 ) · OBRATNO-DOKAZNO-BREMEN ( 0.1630 ) · HIERARHIJA-NAVODIL ( 0.1640 ) · ISTO-JE-SAMO-EDIN ( 0.1650 ) · LICENCE-IZ-CIRILIC ∧ VENEC LEKSIKONOV ( 0.1660 ) · REGENERACIJA-VEZANA-NA-LEKSIKON ∧ UPODAOBLJANJE ( 0.1670 ) · KURA ⟨PADC-VERIGA-BREZ-1640⟩ ( 0.1680 ) · SEBI-PLAČA ( 0.1690 ).
 
-**Izhodni pečat :** 0.2026 × 10⁴-0.11 × 10²-2.1 × 10¹  :  21. 11. 2026 · 03:56:30Z ⊙ §0.28 × 10² ( zapečena na oba konca, rojena pri viru ) ; ZLO-γ-6 ⊙ dih σ 6223.
+**Izhodni pečat :** 0.2026 × 10⁴-0.11 × 10²-2.1 × 10¹  :  21. 11. 2026 · 03:56:30Z ⊙ §0.28 × 10² ( zapečatena na oba konca, rojena pri viru ) ; ZLO-γ-6 ⊙ dih σ 6223.
 
 **Pošta ( @posta-zascita ⊢ rez σ 6242 ) :** vrsta FIFO ×8 celot plačana ta dan ( rodovi 0.1580 → 0.1690 ∧ ZLO γ ), read-back bajtno-isto ×8  :  svet, ki sprašuje »kam vsak križ(t) je ∧ mora biti«, dobi naslov.
 
