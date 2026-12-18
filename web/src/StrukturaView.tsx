@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 
 import { setTauriProjectRoot, tauriApi } from "./api";
-import type { IgraPreveri, IgraStanje, ManifestValidationResult, RegisterSummary, WreathDriftResult, WreathVerification, WorkbenchManifest } from "./types";
+import type { CelicaPregled, IgraPreveri, IgraStanje, ManifestValidationResult, RegisterSummary, WreathDriftResult, WreathVerification, WorkbenchManifest } from "./types";
 
 const box: React.CSSProperties = {
   border: "1px solid #ccc",
@@ -27,6 +27,8 @@ export function StrukturaView() {
   const [verify, setVerify] = useState<ManifestValidationResult | null>(null);
   const [igra, setIgra] = useState<IgraStanje | null>(null);
   const [igraPrev, setIgraPrev] = useState<IgraPreveri | null>(null);
+  const [celice, setCelice] = useState<CelicaPregled | null>(null);
+  const [razsirjena, setRazsirjena] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -35,7 +37,7 @@ export function StrukturaView() {
         const r = await tauriApi.defaultProjectRoot();
         setRoot(r);
         setTauriProjectRoot(r);
-        const [wv, dr, rg, mf, vr, ig, ip] = await Promise.all([
+        const [wv, dr, rg, mf, vr, ig, ip, ce] = await Promise.all([
           tauriApi.verifyWreath(r),
           tauriApi.detectDrift(r),
           tauriApi.registerSummary(r),
@@ -43,6 +45,7 @@ export function StrukturaView() {
           tauriApi.verifyManifest(r),
           tauriApi.igraStanje(r).catch(() => null),
           tauriApi.igraPreveri(r).catch(() => null),
+          tauriApi.celicePregled(r).catch(() => null),
         ]);
         setWreath(wv);
         setDrift(dr);
@@ -51,6 +54,7 @@ export function StrukturaView() {
         setVerify(vr);
         setIgra(ig);
         setIgraPrev(ip);
+        setCelice(ce);
       } catch (e) {
         setError(e instanceof Error ? e.message : String(e));
       }
@@ -93,6 +97,62 @@ export function StrukturaView() {
                 </span>
               ))}
             </div>
+          </div>
+        ) : (
+          "nalagam…"
+        )}
+      </div>
+
+      <div style={box}>
+        <h2 style={h}>Celice znanja (canon) — vsaka celica nosi naslov, opis in formulo, kolikor je zapisano</h2>
+        {celice ? (
+          <div>
+            celic: <strong>{celice.stevilo}</strong>
+            <table style={{ marginTop: 6, borderCollapse: "collapse", width: "100%" }}>
+              <thead>
+                <tr>
+                  <th style={{ textAlign: "left", padding: "2px 10px 2px 0" }}>celica (datoteka)</th>
+                  <th style={{ textAlign: "left", padding: "2px 10px 2px 0" }}>naslov</th>
+                  <th style={{ textAlign: "left", padding: "2px 10px 2px 0" }}>opis (slovarski)</th>
+                  <th style={{ textAlign: "left", padding: "2px 10px 2px 0" }}>formula</th>
+                </tr>
+              </thead>
+              <tbody>
+                {celice.celice.map((c) => (
+                  <Fragment key={c.datoteka}>
+                    <tr
+                      style={{ cursor: "pointer" }}
+                      onClick={() => setRazsirjena(razsirjena === c.datoteka ? null : c.datoteka)}
+                      title="klik za razširitev"
+                    >
+                      <td style={{ padding: "2px 10px 2px 0", fontFamily: "monospace", fontSize: 12 }}>{c.datoteka}</td>
+                      <td style={{ padding: "2px 10px 2px 0" }}><strong>{c.naslov || "(brez naslova)"}</strong></td>
+                      <td style={{ padding: "2px 10px 2px 0", color: "#555" }}>{c.opis || "—"}</td>
+                      <td style={{ padding: "2px 10px 2px 0", fontFamily: "monospace", fontSize: 12 }}>
+                        {c.formula ? c.formula : <span style={{ color: "#999" }}>brez formule</span>}
+                      </td>
+                    </tr>
+                    {razsirjena === c.datoteka && (
+                      <tr>
+                        <td colSpan={4} style={{ padding: "4px 10px 8px 0" }}>
+                          <pre style={{ margin: 0, padding: 8, background: "#f0f0f0", maxHeight: 260, overflow: "auto", fontSize: 12 }}>
+                            {c.opis ? `${c.naslov}
+
+${c.opis}` : c.naslov}
+                            {c.formula ? `
+
+formula: ${c.formula}` : ""}
+                            {`
+
+(datoteka: ${c.datoteka}, ${c.vrstic} vrstic — polno vsebino preberi z ukazom canon / read_canon_file)`}
+                          </pre>
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
+                ))}
+              </tbody>
+            </table>
           </div>
         ) : (
           "nalagam…"

@@ -226,3 +226,16 @@ export interface SearchResult {
   zadetki: SearchHit[];
   stevilo: number;
 }
+
+export interface CelicaZnanja {
+  datoteka: string;
+  naslov: string;
+  opis: string;
+  formula: string;
+  vrstic: number;
+}
+
+export interface CelicePregled {
+  celice: CelicaZnanja[];
+  stevilo: number;
+}
