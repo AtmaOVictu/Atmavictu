@@ -10,6 +10,7 @@ import { LEKSIKON_VERSION, buildLeksikon, buildLookupMap, coinKey, type Leksikon
 import { readOrgans, readLeksikonJsonl, writeLeksikon } from "./leksikonZakonovRepository.js";
 import { detectWreathDrift, readDeedWitnesses, readLivingDoor, verifyWreath } from "./wreath/index.js";
 import { dodajPotezo, loadOsnova, simulirajPotezo, verifyIgra, verifyIgraChain } from "./igraChain.js";
+import { besedePregled, beriDatoteko, celicePregled, drevoProjekta, poisciVse } from "./canonPregled.js";
 
 export type AtmaCliCommand =
   | {
@@ -56,14 +57,19 @@ export type AtmaCliCommand =
       pravilo: string;
       celice: string[];
       dokaz: string[];
-    };
+    }
+  | { name: "besede"; projectRoot: string; query: string | undefined; limit: number | undefined }
+  | { name: "celice"; projectRoot: string }
+  | { name: "poisci"; projectRoot: string; query: string }
+  | { name: "drevo"; projectRoot: string; maxGlobina: number | undefined }
+  | { name: "beri"; projectRoot: string; rel: string };
 
 export function parseAtmaCliArgs(argv: readonly string[]): AtmaCliCommand {
   const [commandName, ...rest] = argv;
 
   if (commandName === undefined || commandName.trim().length === 0) {
     throw new Error(
-      "Usage: node build/src/atmaCli.js <capture|show|verify|leksikon|najdi|wreath|svc|igra> <projectRoot> [title] [body]\n       svc <projectRoot> <GET|POST|PATCH|PUT|DELETE> </api/...> [jsonBody] [extraLibraryRoot]\n       igra <stanje|poteza|preveri> <projectRoot> [pravilo] [celica1,celica2,...] [dokazHash1,...]",
+      "Usage: node build/src/atmaCli.js <capture|show|verify|leksikon|najdi|wreath|svc|igra|besede|celice|poisci|drevo|beri> <projectRoot> [...]\n       svc <projectRoot> <GET|POST|PATCH|PUT|DELETE> </api/...> [jsonBody] [extraLibraryRoot]\n       igra <stanje|poteza|simuliraj|preveri> <projectRoot> [pravilo] [celica1,celica2,...] [dokazHash1,...]\n       besede <projectRoot> [query] [limit]   celice <projectRoot>   poisci <projectRoot> <query>\n       drevo <projectRoot> [maxGlobina]       beri <projectRoot> <relPotDoDatoteke>   (vsi izpišejo JSON)",
     );
   }
 
@@ -96,6 +102,33 @@ export function parseAtmaCliArgs(argv: readonly string[]): AtmaCliCommand {
       return parseWreathCommand(rest);
     case "igra":
       return parseIgraCommand(rest);
+    case "besede":
+      return {
+        name: "besede",
+        projectRoot: requireCliValue("besede requires <projectRoot>.", rest[0]),
+        query: rest[1],
+        limit: rest[2] === undefined ? undefined : Number(rest[2]),
+      };
+    case "celice":
+      return { name: "celice", projectRoot: requireCliValue("celice requires <projectRoot>.", rest[0]) };
+    case "poisci":
+      return {
+        name: "poisci",
+        projectRoot: requireCliValue("poisci requires <projectRoot>.", rest[0]),
+        query: requireCliValue("poisci requires <query>.", rest[1]),
+      };
+    case "drevo":
+      return {
+        name: "drevo",
+        projectRoot: requireCliValue("drevo requires <projectRoot>.", rest[0]),
+        maxGlobina: rest[1] === undefined ? undefined : Number(rest[1]),
+      };
+    case "beri":
+      return {
+        name: "beri",
+        projectRoot: requireCliValue("beri requires <projectRoot>.", rest[0]),
+        rel: requireCliValue("beri requires <relPotDoDatoteke>.", rest[1]),
+      };
     case "svc":
       return parseSvcCommand(rest);
     default:
@@ -127,6 +160,16 @@ export async function runAtmaCliCommand(command: AtmaCliCommand): Promise<string
       return runWreathCommand(command.subcommand, command.projectRoot);
     case "igra":
       return runIgraCommand(command);
+    case "besede":
+      return JSON.stringify(await besedePregled(command.projectRoot, command.query, command.limit));
+    case "celice":
+      return JSON.stringify(await celicePregled(command.projectRoot));
+    case "poisci":
+      return JSON.stringify(await poisciVse(command.projectRoot, command.query));
+    case "drevo":
+      return JSON.stringify(await drevoProjekta(command.projectRoot, command.maxGlobina));
+    case "beri":
+      return JSON.stringify(await beriDatoteko(command.projectRoot, command.rel));
     case "svc":
       return runSvcCommand(command);
   }

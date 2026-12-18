@@ -339,6 +339,400 @@ def _build_now(log, exists):
     log("exe je svež.")
     return True
 
+# --- Pomožni klic TS jedra za python okna (JSON prek CLI) ---
+
+def cli_json(*args: str):
+    """node atmaCli.js <ukaz> ... -> parsiran JSON iz stdout. Ob napaki RuntimeError."""
+    if not os.path.exists(CLI):
+        raise RuntimeError("manjka build - najprej: npm install && npm test")
+    proc = subprocess.run(["node", CLI, *args], capture_output=True, text=True, cwd=APP_DIR)
+    out = (proc.stdout + proc.stderr).strip()
+    if proc.returncode != 0:
+        raise RuntimeError(out)
+    return json.loads(proc.stdout)
+
+
+def svc_json(project_root: str, method: str, path: str, body: str = ""):
+    """Epkratni API prek CLI svc: vrne body odgovora (status < 400)."""
+    out = cli_json("svc", project_root, method, path, body)
+    if int(out.get("status", 200)) >= 400:
+        raise RuntimeError(str(out.get("body")))
+    return out.get("body")
+
+
+def cli_raw(*args: str) -> tuple[bool, str]:
+    """node atmaCli.js <ukaz> ... -> (ok, celoten izpis). Za ukaze, ki ne izpišejo JSON."""
+    if not os.path.exists(CLI):
+        return False, "manjka build - najprej: npm install && npm test"
+    proc = subprocess.run(["node", CLI, *args], capture_output=True, text=True, cwd=APP_DIR)
+    return proc.returncode == 0, (proc.stdout + proc.stderr).strip()
+
+
+class CelicaOkno(tk.Toplevel):
+    """Okno ene celice znanja: naslov, opis, formula, ključne besede in celotna vsebina."""
+
+    def __init__(self, master: tk.Tk, project_root: str, pot: str) -> None:
+        super().__init__(master)
+        self.project_root = project_root
+        self.pot = pot
+        self.title(f"Atmavictu · celica: {pot}")
+        self.geometry("820x640")
+        self.txt = tk.Text(self, wrap="word", font=("Consolas", 10))
+        self.txt.pack(fill="both", expand=True, padx=8, pady=8)
+        self.osvezi()
+
+    def osvezi(self) -> None:
+        self.txt.delete("1.0", "end")
+        try:
+            vsebina = cli_json("beri", self.project_root, self.pot)
+        except Exception as e:
+            self.txt.insert("end", f"Napaka pri branju: {e}")
+            return
+        if vsebina.get("binarna"):
+            self.txt.insert("end", f"{self.pot} ({vsebina['velikost']} B) - binarna datoteka, vsebina ni prikazana")
+            return
+        if vsebina.get("presekano"):
+            self.txt.insert("end", f"{self.pot} ({vsebina['velikost']} B) - {vsebina.get('sporocilo')}")
+            return
+        try:
+            celice = cli_json("celice", self.project_root)["celice"]
+            ime = self.pot.replace("canon/", "", 1) if self.pot.startswith("canon/") else self.pot
+            c = next((x for x in celice if x["datoteka"] == ime), None)
+        except Exception:
+            c = None
+        if c:
+            self.txt.insert("end", f"# {c['naslov'] or '(brez naslova)'}\n\n")
+            if c["opis"]:
+                self.txt.insert("end", f"{c['opis']}\n\n")
+            self.txt.insert("end", f"formula: {c['formula'] or 'brez formule (ni zapisana)'}\n\n")
+            if c["kljucneBesede"]:
+                self.txt.insert("end", "ključne besede: " + ", ".join(f"{w} ×{n}" for w, n in c["kljucneBesede"]) + "\n\n")
+            self.txt.insert("end", "--- celotna vsebina ---\n\n")
+        self.txt.insert("end", vsebina.get("vsebina") or "(prazna datoteka)")
+
+
+class DrevoOkno(tk.Toplevel):
+    """Drevo projekta (kot na GitHubu) + branje dokumentov: klik na datoteko odpre vsebino."""
+
+    def __init__(self, master: tk.Tk, project_root: str) -> None:
+        super().__init__(master)
+        self.project_root = project_root
+        self.title("Atmavictu · drevo projekta (branje dokumentov)")
+        self.geometry("1100x700")
+        paned = ttk.Panedwindow(self, orient="horizontal")
+        paned.pack(fill="both", expand=True)
+        levo = ttk.Frame(paned)
+        self.tree = ttk.Treeview(levo, selectmode="browse")
+        self.tree.pack(fill="both", expand=True)
+        self.tree.bind("<<TreeviewSelect>>", self._on_select)
+        ttk.Button(levo, text="Osveži drevo", command=self.osvezi).pack(fill="x")
+        paned.add(levo, weight=1)
+        desno = ttk.Frame(paned)
+        self.vsebina = tk.Text(desno, wrap="none", font=("Consolas", 9))
+        self.vsebina.pack(fill="both", expand=True)
+        paned.add(desno, weight=2)
+        self.osvezi()
+
+    def osvezi(self) -> None:
+        self.tree.delete(*self.tree.get_children())
+        try:
+            d = cli_json("drevo", self.project_root, "12")
+        except Exception as e:
+            self.vsebina.delete("1.0", "end")
+            self.vsebina.insert("end", f"Napaka: {e}")
+            return
+        self._drevo_cache = d["drevo"]
+        self._vstavi("", d["drevo"])
+        naslov = f"drevo: {d['steviloVozlisc']} vozlišč" + (" (deloma presekano)" if d["presekano"] else "")
+        self.title(f"Atmavictu · drevo projekta - {naslov}")
+
+    def _vstavi(self, parent: str, vozlisce: dict) -> None:
+        pot = vozlisce["pot"]
+        iid = self.tree.insert(parent, "end", iid=pot or ".", text=vozlisce["ime"] + ("/" if vozlisce["vrsta"] == "mapa" else f"  ({vozlisce.get('velikost', 0)} B)"), open=False)
+        for o in vozlisce.get("otroci", []):
+            self._vstavi(iid, o)
+
+    def _on_select(self, _ev=None) -> None:
+        sel = self.tree.selection()
+        if not sel or not hasattr(self, "_drevo_cache"):
+            return
+        pot = sel[0]
+        vozlisce = self._najdi(self._drevo_cache, pot)
+        if vozlisce is None or vozlisce["vrsta"] != "datoteka":
+            return
+        try:
+            v = cli_json("beri", self.project_root, pot)
+        except Exception as e:
+            self.vsebina.delete("1.0", "end")
+            self.vsebina.insert("end", f"Napaka: {e}")
+            return
+        self.vsebina.delete("1.0", "end")
+        if v.get("binarna"):
+            self.vsebina.insert("end", f"{pot} - binarna datoteka ({v['velikost']} B), vsebina ni prikazana")
+        elif v.get("presekano"):
+            self.vsebina.insert("end", f"{pot} - {v.get('sporocilo')}")
+        else:
+            self.vsebina.insert("end", f"{pot} ({v['velikost']} B)\n\n{v.get('vsebina') or '(prazna datoteka)'}")
+
+    def _najdi(self, vozlisce: dict, pot: str):
+        if vozlisce["pot"] == pot:
+            return vozlisce
+        for o in vozlisce.get("otroci", []):
+            r = self._najdi(o, pot)
+            if r:
+                return r
+        return None
+
+
+class OblakOkno(tk.Toplevel):
+    """Oblak ključnih besed iz celic znanja; klik na besedo filtrira celice, klik na celico odpre okno."""
+
+    def __init__(self, master: tk.Tk, project_root: str) -> None:
+        super().__init__(master)
+        self.project_root = project_root
+        self.title("Atmavictu · oblak besed (celice znanja)")
+        self.geometry("1000x720")
+        self.izbrana: str | None = None
+        top = ttk.Frame(self)
+        top.pack(fill="x", padx=8, pady=4)
+        ttk.Button(top, text="Osveži", command=self.osvezi).pack(side="left")
+        self.info = ttk.Label(top, text="")
+        self.info.pack(side="left", padx=8)
+        self.oblak = tk.Text(self, wrap="word", height=10, font=("TkDefaultFont", 10))
+        self.oblak.pack(fill="x", padx=8, pady=4)
+        self.oblak.tag_config("beseda", foreground="#0066cc", underline=True)
+        self.oblak.tag_bind("beseda", "<Button-1>", self._on_beseda_click)
+        self.oblak.configure(state="disabled")
+        spodaj = ttk.Frame(self)
+        spodaj.pack(fill="both", expand=True, padx=8, pady=4)
+        self.celice_lst = tk.Listbox(spodaj, font=("Consolas", 9))
+        self.celice_lst.pack(side="left", fill="both", expand=True)
+        self.celice_lst.bind("<Double-Button-1>", self._on_celica_dbl)
+        self.osvezi()
+
+    def osvezi(self) -> None:
+        try:
+            b = cli_json("besede", self.project_root)
+            c = cli_json("celice", self.project_root)
+        except Exception as e:
+            self.info.configure(text=f"Napaka: {e}")
+            return
+        self._celice = c["celice"]
+        self.info.configure(text=f"besed: {b['skupajBesed']} skupaj, {b['unikatnih']} unikatnih (vse prikazane)")
+        self.oblak.configure(state="normal")
+        self.oblak.delete("1.0", "end")
+        top = b["top"]
+        maxc = top[0][1] if top else 1
+        for w, n in top:
+            size = 8 + round(18 * (n / maxc))
+            tag = f"w_{w}"
+            self.oblak.tag_config(tag, font=("TkDefaultFont", size, "bold" if n >= maxc * 0.5 else "normal"), foreground="#0066cc" if w != self.izbrana else "#cc0000", underline=True)
+            self.oblak.tag_bind(tag, "<Button-1>", lambda e, ww=w: self._izberi_besedo(ww))
+            self.oblak.insert("end", f"{w} ", (tag,))
+        self.oblak.configure(state="disabled")
+        self._prikazi_celice()
+
+    def _izberi_besedo(self, w: str) -> None:
+        self.izbrana = None if self.izbrana == w else w
+        self.osvezi()
+
+    def _on_beseda_click(self, ev) -> None:
+        idx = self.oblak.index(f"@{ev.x},{ev.y}")
+        tags = self.oblak.tag_names(idx)
+        for t in tags:
+            if t.startswith("w_"):
+                self._izberi_besedo(t[2:])
+                return
+
+    def _prikazi_celice(self) -> None:
+        self.celice_lst.delete(0, "end")
+        if not self.izbrana:
+            self.info.configure(text=self.info.cget("text") + "  · klik na besedo filtrira celice")
+            return
+        ujem = [c for c in self._celice if any(w == self.izbrana for w, _n in c["kljucneBesede"])]
+        for c in ujem:
+            self.celice_lst.insert("end", f"{c['datoteka']} — {c['naslov'] or '(brez naslova)'}")
+        self.info.configure(text=f"beseda „{self.izbrana}“: {len(ujem)} celic (dvojni klik odpre okno)")
+
+    def _on_celica_dbl(self, _ev=None) -> None:
+        sel = self.celice_lst.curselection()
+        if not sel:
+            return
+        vrstica = self.celice_lst.get(sel[0])
+        datoteka = vrstica.split(" — ")[0]
+        CelicaOkno(self, self.project_root, f"canon/{datoteka}")
+
+
+class StrukturaOkno(tk.Toplevel):
+    """Struktura (mreža): veriga, bistvo projekta, register, canon, besede, celice, igra - vse na enem mestu."""
+
+    def __init__(self, master: tk.Tk, project_root: str) -> None:
+        super().__init__(master)
+        self.project_root = project_root
+        self.title("Atmavictu · struktura (mreža)")
+        self.geometry("1000x720")
+        top = ttk.Frame(self)
+        top.pack(fill="x", padx=8, pady=4)
+        ttk.Button(top, text="Osveži", command=self.osvezi).pack(side="left")
+        ttk.Label(top, text="Išči po vseh virih:").pack(side="left", padx=(12, 4))
+        self.iskanje_var = tk.StringVar()
+        ttk.Entry(top, textvariable=self.iskanje_var, width=30).pack(side="left")
+        ttk.Button(top, text="Išči", command=self.isci).pack(side="left", padx=4)
+        self.txt = tk.Text(self, wrap="word", font=("Consolas", 9))
+        self.txt.pack(fill="both", expand=True, padx=8, pady=4)
+        self.celice_lst = tk.Listbox(self, height=6, font=("Consolas", 9))
+        self.celice_lst.pack(fill="x", padx=8, pady=4)
+        self.celice_lst.bind("<Double-Button-1>", self._on_celica_dbl)
+        ttk.Label(self, text="celice znanja (dvojni klik odpre okno celice):").pack(anchor="w", padx=8)
+        self.osvezi()
+
+    def _izpisi(self, s: str) -> None:
+        self.txt.insert("end", s + "\n")
+
+    def osvezi(self) -> None:
+        self.txt.delete("1.0", "end")
+        root = self.project_root
+        if not has_manifest(root):
+            self._izpisi("VERIGA: brez manifesta (projekt še ni začet - manifest se ustvari ob prvem vnosu)")
+        else:
+            ok, _out = run_verify(root)
+            self._izpisi(f"VERIGA: {'PASS' if ok else 'FAIL'}")
+        try:
+            ov = svc_json(root, "GET", "/api/overview")
+            self._izpisi(f"manifest: vhodni={len(ov.get('incomingTexts', []))} odlomki={len(ov.get('fragments', []))} vstavitve={len(ov.get('insertions', []))} pojmi={len(ov.get('concepts', []))}")
+        except Exception as e:
+            self._izpisi(f"manifest: napaka ({e})")
+        reg = register_stats(root)
+        self._izpisi(f"register: {reg['vrstic']} dogodkov ({', '.join(f'{k}×{v}' for k, v in sorted(reg['poVrsti'].items())) or 'prazno'})")
+        self._izpisi(f"canon: {canon_count()} datotek")
+        try:
+            b = cli_json("besede", root)
+            self._izpisi(f"besede: {b['skupajBesed']} skupaj, {b['unikatnih']} unikatnih; najpogostejše: " + ", ".join(f"{w} ×{n}" for w, n in b["top"][:20]))
+        except Exception as e:
+            self._izpisi(f"besede: napaka ({e})")
+        try:
+            ok_i, out_i = igra_cli(root, "stanje")
+            st = parse_igra_stanje(out_i)
+            self._izpisi(f"igra: {st['veriga']} (potez: {st['potez']})")
+        except Exception as e:
+            self._izpisi(f"igra: napaka ({e})")
+        self.celice_lst.delete(0, "end")
+        try:
+            c = cli_json("celice", root)["celice"]
+            self._celice = c
+            for x in c:
+                self.celice_lst.insert("end", f"{x['datoteka']} — {x['naslov'] or '(brez naslova)'}")
+            self._izpisi(f"celice znanja: {len(c)} (glej seznam spodaj)")
+        except Exception as e:
+            self._celice = []
+            self._izpisi(f"celice: napaka ({e})")
+
+    def isci(self) -> None:
+        q = self.iskanje_var.get().strip()
+        if not q:
+            return
+        self.txt.delete("1.0", "end")
+        try:
+            r = cli_json("poisci", self.project_root, q)
+            self._izpisi(f"iskanje „{q}“: {r['stevilo']} zadetkov")
+            for z in r["zadetki"]:
+                self._izpisi(f"[{z['vir']}] {z['pot']}: {z['predogled']}")
+        except Exception as e:
+            self._izpisi(f"napaka: {e}")
+
+    def _on_celica_dbl(self, _ev=None) -> None:
+        sel = self.celice_lst.curselection()
+        if not sel:
+            return
+        datoteka = self.celice_lst.get(sel[0]).split(" — ")[0]
+        CelicaOkno(self, self.project_root, f"canon/{datoteka}")
+
+
+class VnosKodeOkno(tk.Toplevel):
+    """Vnos kode/teksta: knjiži v manifest prek TS jedra (capture), nato preglej manifest."""
+
+    def __init__(self, master: tk.Tk, project_root: str) -> None:
+        super().__init__(master)
+        self.project_root = project_root
+        self.title("Atmavictu · vnos kode / teksta (knjiži v manifest)")
+        self.geometry("900x640")
+        ttk.Label(self, text="Naslov vnosa:").pack(anchor="w", padx=8, pady=(8, 0))
+        self.naslov_var = tk.StringVar()
+        ttk.Entry(self, textvariable=self.naslov_var, width=80).pack(fill="x", padx=8)
+        ttk.Label(self, text="Koda / tekst (prilepi sem):").pack(anchor="w", padx=8, pady=(8, 0))
+        self.koda = tk.Text(self, wrap="none", font=("Consolas", 10))
+        self.koda.pack(fill="both", expand=True, padx=8)
+        gumbi = ttk.Frame(self)
+        gumbi.pack(fill="x", padx=8, pady=6)
+        ttk.Button(gumbi, text="Knjiži v manifest (capture)", command=self.knjizi).pack(side="left")
+        ttk.Button(gumbi, text="Osveži manifest", command=self.osvezi).pack(side="left", padx=6)
+        self.log_txt = tk.Text(self, height=10, font=("Consolas", 9), state="disabled")
+        self.log_txt.pack(fill="x", padx=8, pady=4)
+        self.osvezi()
+
+    def log(self, msg: str) -> None:
+        self.log_txt.configure(state="normal")
+        self.log_txt.insert("end", msg.rstrip() + "\n")
+        self.log_txt.see("end")
+        self.log_txt.configure(state="disabled")
+
+    def knjizi(self) -> None:
+        naslov = self.naslov_var.get().strip() or "vnos"
+        body = self.koda.get("1.0", "end").rstrip("\n")
+        ok, out = cli_raw("capture", self.project_root, naslov, body)
+        self.log(("OK:\n" if ok else "NAPAKA:\n") + out)
+        self.osvezi()
+
+    def osvezi(self) -> None:
+        try:
+            m = svc_json(self.project_root, "GET", "/api/manifest")
+            self.log(f"vhodni teksti: {len(m.get('incomingTexts', []))}, odlomki: {len(m.get('fragments', []))}, vstavitve: {len(m.get('insertions', []))}")
+        except Exception as e:
+            self.log(f"manifest napaka: {e}")
+
+
+MAPA_BESEDILO = """Mapa aplikacije - kaj počne Atmavictu in kako (vse lokalno, brez strežnika, strošek 0)
+
+ZAGON (edina datoteka za dvoklik)
+  atma-app.cmd  -> odpre python kontrolno okno (atma-gui.py); brez njega ni zagona
+  atma-gui.py   -> kontrolno okno: preverjanje verige, gumbi za okna, pregled bistva
+  src-tauri/target/release/atmavictu.exe -> lokalna namizna aplikacija (če obstaja)
+
+OKNA APLIKACIJE (vsa python/tkinter ali exe webview, lokalno)
+  Struktura  - mreža: veriga, register, canon, besede, celice, igra, iskanje
+  Vnos kode  - prilepiš kodo/tekst -> knjiži v manifest (capture), sortira
+  Mapa       - ta razlaga
+  Drevo      - projekt kot drevo (kot na GitHubu), klik na datoteko = branje
+  Oblak      - oblak ključnih besed; klik na besedo filtrira celice
+  Igra       - gojišče (ward: ai stem cells): celice iz LICENSE-OSNOVA.md v poteze,
+               vsaka poteza hash-vezana v igra.jsonl
+  Celica     - okno ene celice znanja (naslov, opis, formula, ključne besede, vsebina)
+
+TOK PODATKOV (vsak korak zapisan in preverljiv)
+  vir (incoming/*.txt) -> vhodni tekst (book.workbench.json) -> odlomek -> vstavitev -> poglavje
+  veriga dogodkov: REGISTER-PREVERJANJ.jsonl (hash-vezana, append-only)
+  veriga potez: igra.jsonl (hash-vezana) + pečat OSNOVE v LICENSE-MANIFEST
+
+PRAVILA
+  canon/ je knjižnica znanja (samo branje); celica = ena canon datoteka
+  branje datotek je varno: pot ostane znotraj projekta, binarne/velike samo označene
+  igra: poteza mora imeti pogoj+posledico (pravilo OSNOVE), dokaz mora kazati na obstoječ hash
+"""
+
+
+class MapaOkno(tk.Toplevel):
+    """Mapa aplikacije: kaj je kaj, kam gre kaj, katera pravila veljajo (statična razlaga)."""
+
+    def __init__(self, master: tk.Tk, project_root: str) -> None:
+        super().__init__(master)
+        self.title("Atmavictu · mapa aplikacije")
+        self.geometry("900x640")
+        txt = tk.Text(self, wrap="word", font=("Consolas", 10))
+        txt.pack(fill="both", expand=True, padx=8, pady=8)
+        txt.insert("end", MAPA_BESEDILO)
+        txt.configure(state="disabled")
+
+
 class AtmaGui(tk.Tk):
     def __init__(self, project_root: str) -> None:
         super().__init__()
@@ -352,17 +746,17 @@ class AtmaGui(tk.Tk):
         bar = ttk.Frame(self)
         bar.pack(pady=6)
         ttk.Button(bar, text="Zaženi aplikacijo", command=self.on_start).grid(row=0, column=0, padx=4)
-        ttk.Button(bar, text="Struktura (okno)", command=self.on_structure).grid(row=0, column=1, padx=4)
-        ttk.Button(bar, text="Vnos kode (okno)", command=self.on_vnos).grid(row=0, column=2, padx=4)
-        ttk.Button(bar, text="Mapa (okno)", command=self.on_mapa).grid(row=0, column=3, padx=4)
+        ttk.Button(bar, text="Struktura (python okno)", command=self.on_structure).grid(row=0, column=1, padx=4)
+        ttk.Button(bar, text="Vnos kode (python okno)", command=self.on_vnos).grid(row=0, column=2, padx=4)
+        ttk.Button(bar, text="Mapa (python okno)", command=self.on_mapa).grid(row=0, column=3, padx=4)
         ttk.Button(bar, text="Preveri verigo", command=self.on_verify).grid(row=0, column=4, padx=4)
         ttk.Button(bar, text="Osveži podatke", command=self.on_refresh).grid(row=0, column=5, padx=4)
         ttk.Button(bar, text="Izberi projekt…", command=self.on_pick).grid(row=0, column=6, padx=4)
         ttk.Button(bar, text="Odpri mapo", command=self.on_open_dir).grid(row=0, column=7, padx=4)
         ttk.Button(bar, text="Odpri register", command=self.on_open_register).grid(row=0, column=8, padx=4)
         ttk.Button(bar, text="Igra - gojišče (python okno)", command=self.on_igra).grid(row=0, column=9, padx=4)
-        ttk.Button(bar, text="Drevo (okno)", command=self.on_drevo).grid(row=0, column=10, padx=4)
-        ttk.Button(bar, text="Oblak (okno)", command=self.on_oblak).grid(row=0, column=11, padx=4)
+        ttk.Button(bar, text="Drevo (python okno)", command=self.on_drevo).grid(row=0, column=10, padx=4)
+        ttk.Button(bar, text="Oblak (python okno)", command=self.on_oblak).grid(row=0, column=11, padx=4)
 
         self.stats = tk.Text(self, height=8, width=76, state="disabled", bg="#16181d", fg="#e6e6e6")
         self.stats.pack(padx=10, pady=4, fill="x")
@@ -463,28 +857,28 @@ class AtmaGui(tk.Tk):
         self.on_refresh()
 
     def on_mapa(self) -> None:
-        self._launch_exe(("--mapa",))
-        self.log("Zaganjam okno MAPA - kaj aplikacija počne, mapirano in razloženo na enem mestu.")
+        MapaOkno(self, self.project_root)
+        self.log("Odprto PYTHON okno MAPA - kaj aplikacija počne, mapirano in razloženo na enem mestu. Brez strežnika, strošek 0.")
 
     def on_vnos(self) -> None:
-        self._launch_exe(("--vnos",))
-        self.log("Zaganjam okno VNOS KODE - prilepiš kodo ali tekst, aplikacija jo izvede lokalno, knjiži in sortira. Brez strežnika, strošek 0.")
+        VnosKodeOkno(self, self.project_root)
+        self.log("Odprto PYTHON okno VNOS KODE - prilepiš kodo ali tekst, knjiži se v manifest prek TS jedra (capture). Brez strežnika, strošek 0.")
 
     def on_igra(self) -> None:
         IgraOkno(self, self.project_root)
         self.log("Odprto PYTHON okno IGRA (gojišče: ward, ai stem cells) - tkinter, brez exe, brez HTML, brez strežnika. Celice logike iz LICENSE-OSNOVA.md sestavljaš v poteze; vsaka poteza gre prek TS jedra hash-vezano v igra.jsonl. Strošek 0.")
 
     def on_structure(self) -> None:
-        self._launch_exe(("--struktura",))
-        self.log("Zaganjam okno STRUKTURA - venec, veriga dogodkov, mreža projekta, omrežje in strošek na enem mestu. Vse lokalno, brez zunanjega omrežja, strošek 0.")
+        StrukturaOkno(self, self.project_root)
+        self.log("Odprto PYTHON okno STRUKTURA - veriga, register, canon, besede, celice, igra, iskanje na enem mestu. Vse lokalno, brez strežnika, strošek 0.")
 
     def on_drevo(self) -> None:
-        self._launch_exe(("--drevo",))
-        self.log("Zaganjam okno DREVO - projekt kot drevo (kot na GitHubu), klik na datoteko prebere vsebino. Brez strežnika, strošek 0.")
+        DrevoOkno(self, self.project_root)
+        self.log("Odprto PYTHON okno DREVO - projekt kot drevo (kot na GitHubu), klik na datoteko prebere vsebino. Brez strežnika, strošek 0.")
 
     def on_oblak(self) -> None:
-        self._launch_exe(("--oblak",))
-        self.log("Zaganjam okno OBLAK - oblak ključnih besed iz celic znanja; klik na besedo filtrira celice, klik na celico odpre njeno okno. Brez strežnika, strošek 0.")
+        OblakOkno(self, self.project_root)
+        self.log("Odprto PYTHON okno OBLAK - oblak ključnih besed iz celic znanja; klik na besedo filtrira celice, dvojni klik na celico odpre njeno okno. Brez strežnika, strošek 0.")
 
 
 def main() -> None:
