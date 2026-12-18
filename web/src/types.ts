@@ -196,6 +196,7 @@ export interface IgraPoteza {
   occurredAt: string;
   previousHash: string;
   hash: string;
+  dokaz?: string[];
 }
 
 export interface IgraStanje {

@@ -106,6 +106,26 @@ test("verifyIgraChain: prazna veriga je PASS, dve potezi PASS, prirejena poteza 
   }
 });
 
+test("verifyIgraChain: dokaz, ki ne kaže na obstoječo potezo, je FAIL", async () => {
+  const root = await makeRoot();
+  try {
+    const l1 = potezaLine(GENESIS_HASH, 1, "ce A potem B");
+    const h1 = JSON.parse(l1).hash as string;
+    const payload2 = { seq: 2, celice: ["pogoj", "posledica", "dokaz"], pravilo: "sledi", occurredAt: "2026-12-18T00:00:00Z", previousHash: h1, dokaz: ["0".repeat(64)] };
+    const l2 = JSON.stringify({ ...payload2, hash: hashPoteza(h1, payload2) });
+    await writeFile(join(root, "igra.jsonl"), l1 + "\n" + l2 + "\n", "utf8");
+    const bad = verifyIgraChain(root);
+    assert.equal(bad.status, "FAIL");
+    assert.ok(bad.napake.some((n) => n.includes("dokaz")));
+    const payload3 = { ...payload2, dokaz: [h1] };
+    const l3 = JSON.stringify({ ...payload3, hash: hashPoteza(h1, payload3) });
+    await writeFile(join(root, "igra.jsonl"), l1 + "\n" + l3 + "\n", "utf8");
+    assert.equal(verifyIgraChain(root).status, "PASS");
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test("verifyOsnovaSeal: PASS ob ujemanju, FAIL ob prirejeni osnovi", async () => {
   const root = await makeRoot();
   try {
