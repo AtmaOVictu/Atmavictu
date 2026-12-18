@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
-import { WorkbenchApiError, tauriApi, workbenchApi } from "./api";
+import { isTauri, setTauriProjectRoot, WorkbenchApiError, tauriApi, workbenchApi } from "./api";
 import type {
   ConceptWithCount,
   ExtraLibraryEntry,
@@ -29,10 +29,6 @@ interface WorkbenchState {
   isLoading: boolean;
 }
 
-function isTauri(): boolean {
-  return Boolean((window as Window & { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__);
-}
-
 const EMPTY_STATE: Omit<WorkbenchState, "isLoading"> = {
   manifest: null, verify: null, library: [], tree: [], concepts: [], analysis: [], overview: null,
   extraLibrary: null, wreathVerify: null, wreathReport: null, error: null,
@@ -45,32 +41,27 @@ export function useWorkbench() {
   const refetchAll = useCallback(async () => {
     setState((previous) => ({ ...previous, isLoading: true }));
     try {
-      if (isTauri()) {
-        if (!projectRoot) {
-          setState({ ...EMPTY_STATE, isLoading: false });
-          return;
-        }
-        const [manifest, verify, seal] = await Promise.all([
-          tauriApi.readManifest(projectRoot), tauriApi.verifyManifest(projectRoot), tauriApi.readSeal(projectRoot),
-        ]);
-        const sealErrors = seal ? [] : ["book.workbench.seal.json is absent."];
-        setState({
-          ...EMPTY_STATE,
-          manifest,
-          verify: { isValid: verify.isValid && sealErrors.length === 0, errors: [...verify.errors, ...sealErrors] },
-          wreathVerify: null,
-          isLoading: false,
-        });
-        return;
-      }
-      const selectedProject = projectRoot ? { projectRoot } : await workbenchApi.getProject();
+      // Namizni (Tauri) način: privzeti projekt je koren repozitorija exeja;
+      // vsi klici delovnega toka tečejo prek kratkoživečega CLI klica (run_cli), ne prek strežnika.
+      const selectedProject = projectRoot
+        ? { projectRoot }
+        : isTauri()
+          ? { projectRoot: await tauriApi.defaultProjectRoot() }
+          : await workbenchApi.getProject();
       setProjectRoot(selectedProject.projectRoot);
+      if (isTauri()) setTauriProjectRoot(selectedProject.projectRoot);
+      const seal = isTauri() ? await tauriApi.readSeal(selectedProject.projectRoot) : null;
       const [manifest, verify, library, tree, concepts, analysis, overview, extraLibrary, wreathVerify, wreathReport] = await Promise.all([
         workbenchApi.getManifest(), workbenchApi.getVerify(), workbenchApi.getLibrary(), workbenchApi.getTree(),
         workbenchApi.getConcepts(), workbenchApi.getAnalysisSource(), workbenchApi.getOverview(),
         workbenchApi.getExtraLibrary(), workbenchApi.getWreathVerify(), workbenchApi.getWreathReport(),
       ]);
-      setState({ manifest, verify, library, tree, concepts, analysis, overview, extraLibrary, wreathVerify, wreathReport, error: null, isLoading: false });
+      const sealErrors = isTauri() && !seal ? ["book.workbench.seal.json is absent."] : [];
+      setState({
+        manifest,
+        verify: { isValid: verify.isValid && sealErrors.length === 0, errors: [...verify.errors, ...sealErrors] },
+        library, tree, concepts, analysis, overview, extraLibrary, wreathVerify, wreathReport, error: null, isLoading: false,
+      });
     } catch (error) {
       setState((previous) => ({ ...previous, error: describeError(error), isLoading: false }));
     }
@@ -84,8 +75,13 @@ export function useWorkbench() {
   }, [refetchAll]);
 
   const selectProject = useCallback(async (root: string) => {
-    // V Tauri prod načinu obvestimo tudi stranski API proces (če teče); sicer samo lokalno stanje.
-    try { await workbenchApi.selectProject(root); } catch { /* stranski strežnik ni dosegljiv */ }
+    if (isTauri()) {
+      // Namizni način: samo lokalno stanje — delovni tok teče prek CLI klica z novim rootom.
+      setTauriProjectRoot(root);
+      setProjectRoot(root);
+      return;
+    }
+    try { await workbenchApi.selectProject(root); } catch { /* lokalni strežnik ni dosegljiv */ }
     setProjectRoot(root);
   }, []);
 
