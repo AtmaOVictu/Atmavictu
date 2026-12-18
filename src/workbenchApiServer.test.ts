@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import type { AddressInfo } from "node:net";
 import test from "node:test";
 
@@ -588,6 +590,45 @@ test("semantic endpoints degrade gracefully when Qdrant/Ollama are unreachable",
     await cleanupTempDirectory(projectRoot);
   }
 });
+test("zgrajen UI (web/dist) se postreže na /, API na /api/* ostane nedotaknjen (PADC: prej samo 404)", async () => {
+  const projectRoot = await createTempDirectory();
+  const server = startWorkbenchApiServer(projectRoot, 0);
+  const baseUrl = await waitForBaseUrl(server);
+
+  try {
+    const webDist = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "web", "dist");
+    if (existsSync(join(webDist, "index.html"))) {
+      const root = await fetch(`${baseUrl}/`);
+      assert.equal(root.status, 200);
+      assert.match(root.headers.get("content-type") ?? "", /text\/html/);
+      assert.match(await root.text(), /<div id="root">/);
+
+      // SPA fallback: katerakoli ne-API pot vrne index.html
+      const spa = await fetch(`${baseUrl}/neka/pot`);
+      assert.equal(spa.status, 200);
+      assert.match(await spa.text(), /<div id="root">/);
+
+      // statična sredstva
+      const html = await (await fetch(`${baseUrl}/`)).text();
+      const assetMatch = html.match(/src="(\/assets\/[^"]+\.js)"/);
+      assert.ok(assetMatch, "index.html naj vsebuje sklic na /assets/*.js");
+      const asset = await fetch(`${baseUrl}${assetMatch[1]}`);
+      assert.equal(asset.status, 200);
+    } else {
+      // brez zgrajenega UI mora / ostati 404 (staro vedenje), API pa deluje
+      const root = await fetch(`${baseUrl}/`);
+      assert.equal(root.status, 404);
+    }
+
+    const verify = await getJson<ManifestValidationResult>(`${baseUrl}/api/verify`);
+    assert.equal(verify.isValid, true);
+    assert.deepEqual(verify.errors, []);
+  } finally {
+    server.close();
+    await cleanupTempDirectory(projectRoot);
+  }
+});
+
 async function getJson<T>(url: string): Promise<T> {
   const response = await fetch(url);
   return (await response.json()) as T;
