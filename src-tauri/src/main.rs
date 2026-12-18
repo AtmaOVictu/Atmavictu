@@ -236,6 +236,150 @@ fn read_manifest(project_root:String)->Result<Value,String>{let root=PathBuf::fr
 #[command]fn read_seal(project_root:String)->Result<Option<Value>,String>{match fs::read_to_string(Path::new(&project_root).join("book.workbench.seal.json")){Ok(s)=>serde_json::from_str(&s).map(Some).map_err(|e|e.to_string()),Err(e)if e.kind()==std::io::ErrorKind::NotFound=>Ok(None),Err(e)=>Err(e.to_string())}}
 #[command]fn verify_wreath(project_root:String)->Result<WreathVerifyResult,String>{let root=Path::new(&project_root);let text=match fs::read_to_string(root.join("LICENSE-MANIFEST")){Ok(x)=>x,Err(_)=>return Ok(WreathVerifyResult{status:"UNVERIFIED".into(),total:0,matched:0})};let m:Value=serde_json::from_str(&text).map_err(|e|e.to_string())?;let items=m["items"].as_array().or_else(||m["files"].as_array()).ok_or("items/files missing")?;let(mut total,mut matched)=(0,0);for item in items{let p=item["path"].as_str().unwrap_or("");if !p.starts_with("LICENSE")||p=="LICENSE-MANIFEST"{continue}let rel=Path::new(p);if rel.is_absolute()||rel.components().any(|c|!matches!(c,std::path::Component::Normal(_))){continue}total+=1;if let Ok(bytes)=fs::read(root.join(rel)){let size=item["size_bytes"].as_u64().or_else(||item["size"].as_u64()).unwrap_or(0);if bytes.len()as u64==size&&format!("{:x}",Sha256::digest(bytes))==item["sha256"].as_str().unwrap_or(""){matched+=1}}}let status=if total==0{"UNVERIFIED"}else if total==matched{"PASS"}else{"FAIL"};Ok(WreathVerifyResult{status:status.into(),total,matched})}
 #[command]fn detect_drift(project_root:String)->Result<WreathDriftResult,String>{let root=Path::new(&project_root);let hash=fs::read(root.join("LICENSE.md")).ok().map(|b|format!("{:x}",Sha256::digest(b)));let text=fs::read_to_string(root.join("LICENSE-MANIFEST")).unwrap_or_default();let m:Value=serde_json::from_str(&text).unwrap_or(Value::Null);let items=m["items"].as_array().or_else(||m["files"].as_array());let slot=items.and_then(|a|a.iter().find(|e|e["path"]=="LICENSE.md")).and_then(|e|e["sha256"].as_str()).map(str::to_owned);let drift=hash!=slot;Ok(WreathDriftResult{drift,door_hash:hash,manifest_slot_hash:slot,details:if drift{vec!["LICENSE.md hash differs from manifest".into()]}else{vec![]}})}
+/// ---------- Igra: ward (ai stem cells) ----------
+/// Lokalna igra brez AI: celice so zapecatene v LICENSE-OSNOVA.md, poteze se
+/// zapisujejo hash-vezano v igra.jsonl v projektni mapi.
+
+fn osnova_json(root:&Path)->Result<Value,String>{
+  let text=fs::read_to_string(root.join("LICENSE-OSNOVA.md")).map_err(|e|format!("LICENSE-OSNOVA.md manjka ali ni berljiva: {e}"))?;
+  let start=text.find("```json").ok_or("OSNOVA nima strojno berljivega json bloka")?;
+  let rest=&text[start+7..];
+  let end=rest.find("```").ok_or("OSNOVA json blok ni zaprt")?;
+  serde_json::from_str(&rest[..end]).map_err(|e|format!("OSNOVA json blok ni veljaven: {e}"))
+}
+fn osnova_celice(root:&Path)->Result<Vec<String>,String>{Ok(osnova_json(root)?["celice"].as_array().map(|a|a.iter().filter_map(|c|c.as_str().map(String::from)).collect()).unwrap_or_default())}
+
+/// Prebere igra.jsonl in preveri hash-verigo. Vrne (poteze, veriga_ok, zadnji_hash).
+fn igra_preberi_verigo(root:&Path)->Result<(Vec<Value>,bool,String),String>{
+  let path=root.join("igra.jsonl");
+  let text=match fs::read_to_string(&path){Ok(t)=>t,Err(e)if e.kind()==std::io::ErrorKind::NotFound=>return Ok((Vec::new(),true,"0".repeat(64))),Err(e)=>return Err(e.to_string())};
+  let mut prev="0".repeat(64);let mut entries=Vec::new();let mut ok=true;
+  for line in text.lines(){
+    if line.trim().is_empty(){continue}
+    let v:Value=serde_json::from_str(line).map_err(|e|e.to_string())?;
+    let hash=v["hash"].as_str().unwrap_or("").to_string();
+    let mut payload=v.clone();if let Some(o)=payload.as_object_mut(){o.remove("hash");}
+    let expect=format!("{:x}",Sha256::digest(format!("{}{}",prev,serde_json::to_string(&canonical(&payload)).unwrap()).as_bytes()));
+    if hash!=expect{ok=false}
+    prev=hash;entries.push(v);
+  }
+  Ok((entries,ok,prev))
+}
+
+#[command]
+fn igra_stanje(project_root:String)->Result<Value,String>{
+  let root=Path::new(&project_root);
+  let celice=osnova_celice(root)?;
+  let (poteze,veriga_ok,zadnji)=igra_preberi_verigo(root)?;
+  Ok(json!({"celice":celice,"poteze":poteze,"veriga":if veriga_ok{"PASS"}else{"FAIL"},"zadnjiHash":zadnji,"steviloPotez":poteze.len()}))
+}
+
+#[command]
+fn igra_poteza(project_root:String,celice:Vec<String>,pravilo:String)->Result<Value,String>{
+  let root=Path::new(&project_root);
+  let dovoljene=osnova_celice(root)?;
+  if celice.is_empty(){return Err("poteza potrebuje vsaj eno celico".into())}
+  for c in &celice{if !dovoljene.iter().any(|d|d==c){return Err(format!("neznana celica '{c}' - ni zapecatena v LICENSE-OSNOVA.md"))}}
+  let pravila=osnova_json(root)?["pravila"].clone();
+  if let Some(rabiti)=pravila["poteza_rabiti_celice"].as_array(){
+    for r in rabiti{if let Some(rs)=r.as_str(){if !celice.iter().any(|c|c==rs){return Err(format!("poteza mora vsebovati celico '{rs}' (pravilo OSNOVE)"))}}}
+  }
+  let max_c=pravila["poteza_najvec_celic"].as_u64().unwrap_or(6) as usize;
+  if celice.len()>max_c{return Err(format!("prevec celic: {} > {max_c}",celice.len()))}
+  let n_znakov=pravilo.chars().count();
+  let max_z=pravila["pravilo_najvec_znakov"].as_u64().unwrap_or(500) as usize;
+  if n_znakov==0||n_znakov>max_z{return Err(format!("pravilo mora imeti 1..{max_z} znakov (ima {n_znakov})"))}
+  let (poteze,_,prev)=igra_preberi_verigo(root)?;
+  let seq=poteze.len() as u64+1;
+  let entry=json!({"seq":seq,"celice":celice,"pravilo":pravilo,"occurredAt":Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis,true),"previousHash":prev});
+  let hash=format!("{:x}",Sha256::digest(format!("{}{}",prev,serde_json::to_string(&canonical(&entry)).unwrap()).as_bytes()));
+  let mut full=entry.clone();full.as_object_mut().unwrap().insert("hash".into(),json!(hash));
+  let mut f=OpenOptions::new().create(true).append(true).open(root.join("igra.jsonl")).map_err(|e|e.to_string())?;
+  writeln!(f,"{}",serde_json::to_string(&full).unwrap()).map_err(|e|e.to_string())?;
+  let (_,veriga_ok,zadnji)=igra_preberi_verigo(root)?;
+  Ok(json!({"poteza":full,"veriga":if veriga_ok{"PASS"}else{"FAIL"},"zadnjiHash":zadnji}))
+}
+
+#[command]
+fn igra_preveri(project_root:String)->Result<Value,String>{
+  let root=Path::new(&project_root);
+  let mut napake:Vec<String>=Vec::new();
+  let (poteze,veriga_ok,zadnji)=igra_preberi_verigo(root)?;
+  if !veriga_ok{napake.push("veriga igra.jsonl je pretrgana (hash se ne ujema)".into())}
+  let osnova_hash=fs::read(root.join("LICENSE-OSNOVA.md")).ok().map(|b|format!("{:x}",Sha256::digest(b)));
+  let manifest_text=fs::read_to_string(root.join("LICENSE-MANIFEST")).unwrap_or_default();
+  let slot=serde_json::from_str::<Value>(&manifest_text).ok()
+    .and_then(|m|m["items"].as_array().cloned())
+    .and_then(|a|a.into_iter().find(|e|e["path"]=="LICENSE-OSNOVA.md"))
+    .and_then(|e|e["sha256"].as_str().map(String::from));
+  let pecat=match (&osnova_hash,&slot){
+    (Some(h),Some(s)) if h==s=>"PASS".to_string(),
+    (Some(_),Some(_))=>{napake.push("LICENSE-OSNOVA.md hash se ne ujema s pecatom v LICENSE-MANIFEST".into());"FAIL".to_string()},
+    (Some(_),None)=>{napake.push("LICENSE-OSNOVA.md ni navedena v LICENSE-MANIFEST".into());"NI_V_MANIFESTU".to_string()},
+    (None,_)=>{napake.push("LICENSE-OSNOVA.md manjka".into());"MANJKA".to_string()},
+  };
+  let status=if napake.is_empty(){"PASS"}else{"FAIL"};
+  Ok(json!({"status":status,"veriga":if veriga_ok{"PASS"}else{"FAIL"},"osnovaPecat":pecat,"steviloPotez":poteze.len(),"zadnjiHash":zadnji,"napake":napake}))
+}
+
+/// Odpre svoje okno "Igra" (ward: ai stem cells).
+#[command]
+fn open_igra_window(app: tauri::AppHandle) -> Result<(), String> {
+  use tauri::{WebviewWindowBuilder, WebviewUrl};
+  if let Some(w) = app.get_webview_window("igra") {
+    w.set_focus().map_err(|e| e.to_string())?;
+    return Ok(());
+  }
+  WebviewWindowBuilder::new(&app, "igra", WebviewUrl::App("index.html#/igra".into()))
+    .title("Atmavictu · igra (ward: ai stem cells)")
+    .inner_size(1000.0, 780.0)
+    .build()
+    .map_err(|e| e.to_string())?;
+  Ok(())
+}
+
+#[cfg(test)]mod igra_tests{
+  use super::*;
+  fn osnova_md()->String{"```json\n{\"osnova\":\"ward\",\"celice\":[\"pogoj\",\"posledica\",\"trditev\"],\"pravila\":{\"poteza_rabiti_celice\":[\"pogoj\",\"posledica\"],\"poteza_najvec_celic\":4,\"pravilo_najvec_znakov\":100}}\n```\n".to_string()}
+  #[test]
+  fn igra_poteza_veriga_in_preveri(){
+    let root=std::env::temp_dir().join(format!("igra-test-{}",uuid::Uuid::new_v4()));
+    fs::create_dir_all(&root).unwrap();
+    fs::write(root.join("LICENSE-OSNOVA.md"), osnova_md()).unwrap();
+    let bytes=fs::read(root.join("LICENSE-OSNOVA.md")).unwrap();
+    let manifest=json!({"items":[{"path":"LICENSE-OSNOVA.md","size_bytes":bytes.len(),"sha256":format!("{:x}",Sha256::digest(&bytes))}]});
+    fs::write(root.join("LICENSE-MANIFEST"),serde_json::to_string(&manifest).unwrap()).unwrap();
+    let r=root.to_string_lossy().to_string();
+    assert!(igra_poteza(r.clone(),vec!["trditev".into()],"x".into()).is_err());
+    assert!(igra_poteza(r.clone(),vec!["pogoj".into(),"posledica".into()],"".into()).is_err());
+    assert!(igra_poteza(r.clone(),vec!["pogoj".into(),"neznana".into()],"x".into()).is_err());
+    let p1=igra_poteza(r.clone(),vec!["pogoj".into(),"posledica".into()],"ce A potem B".into()).unwrap();
+    assert_eq!(p1["veriga"],"PASS");
+    let p2=igra_poteza(r.clone(),vec!["pogoj".into(),"posledica".into(),"trditev".into()],"A velja".into()).unwrap();
+    assert_eq!(p2["veriga"],"PASS");
+    let pv=igra_preveri(r.clone()).unwrap();
+    assert_eq!(pv["status"],"PASS");
+    assert_eq!(pv["osnovaPecat"],"PASS");
+    assert_eq!(pv["steviloPotez"],2);
+    let st=igra_stanje(r.clone()).unwrap();
+    assert_eq!(st["steviloPotez"],2);
+    assert_eq!(st["celice"].as_array().unwrap().len(),3);
+    let path=root.join("igra.jsonl");
+    let text=fs::read_to_string(&path).unwrap().replace("ce A potem B","ce A potem C");
+    fs::write(&path,text).unwrap();
+    let pv2=igra_preveri(r.clone()).unwrap();
+    assert_eq!(pv2["veriga"],"FAIL");
+    assert_eq!(pv2["status"],"FAIL");
+    let _=fs::remove_file(root.join("igra.jsonl"));
+    igra_poteza(r.clone(),vec!["pogoj".into(),"posledica".into()],"ok".into()).unwrap();
+    fs::write(root.join("LICENSE-OSNOVA.md"), osnova_md()+"x").unwrap();
+    let pv3=igra_preveri(r.clone()).unwrap();
+    assert_eq!(pv3["osnovaPecat"],"FAIL");
+    assert_eq!(pv3["status"],"FAIL");
+    let _=fs::remove_dir_all(&root);
+  }
+}
+
 #[cfg(test)]mod canon_tests{
   use super::*;
   #[test]
@@ -298,4 +442,4 @@ fn read_canon_file(project_root:String,rel:String)->Result<String,String>{
   fs::read_to_string(canon).map_err(|e|e.to_string())
 }
 
-fn main(){tauri::Builder::default().plugin(tauri_plugin_log::Builder::default().build()).plugin(tauri_plugin_dialog::init()).plugin(tauri_plugin_fs::init()).setup(|app|{let args:Vec<String>=std::env::args().collect();if args.iter().any(|a| a=="--struktura"){open_structure_window(app.handle().clone())?; }if args.iter().any(|a| a=="--vnos"){open_vnos_window(app.handle().clone(), None)?; }if args.iter().any(|a| a=="--mapa"){open_mapa_window(app.handle().clone())?; }Ok(())}).invoke_handler(tauri::generate_handler![read_manifest,verify_manifest,read_seal,verify_wreath,detect_drift,cli_script_path,default_project_root,register_summary,open_structure_window,open_vnos_window,open_mapa_window,focus_main_window,run_snippet,run_cli,list_cases,create_case,add_case_evidence,record_case_review,add_case_action,update_case_action,export_project_backup,preview_backup,restore_backup,export_case_bundle,preview_case_import,import_case_bundle,list_canon,read_canon_file]).run(tauri::generate_context!()).expect("error building desktop app")}
+fn main(){tauri::Builder::default().plugin(tauri_plugin_log::Builder::default().build()).plugin(tauri_plugin_dialog::init()).plugin(tauri_plugin_fs::init()).setup(|app|{let args:Vec<String>=std::env::args().collect();if args.iter().any(|a| a=="--struktura"){open_structure_window(app.handle().clone())?; }if args.iter().any(|a| a=="--vnos"){open_vnos_window(app.handle().clone(), None)?; }if args.iter().any(|a| a=="--mapa"){open_mapa_window(app.handle().clone())?; }if args.iter().any(|a| a=="--igra"){open_igra_window(app.handle().clone())?; }Ok(())}).invoke_handler(tauri::generate_handler![read_manifest,verify_manifest,read_seal,verify_wreath,detect_drift,cli_script_path,default_project_root,register_summary,open_structure_window,open_vnos_window,open_mapa_window,open_igra_window,igra_stanje,igra_poteza,igra_preveri,focus_main_window,run_snippet,run_cli,list_cases,create_case,add_case_evidence,record_case_review,add_case_action,update_case_action,export_project_backup,preview_backup,restore_backup,export_case_bundle,preview_case_import,import_case_bundle,list_canon,read_canon_file]).run(tauri::generate_context!()).expect("error building desktop app")}

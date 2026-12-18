@@ -1,0 +1,180 @@
+import { useCallback, useEffect, useState } from "react";
+
+import { setTauriProjectRoot, tauriApi } from "./api";
+import type { IgraPreveri, IgraStanje } from "./types";
+
+const box: React.CSSProperties = {
+  border: "1px solid #ccc",
+  borderRadius: 6,
+  padding: "10px 12px",
+  margin: "8px 0",
+  background: "#fafafa",
+};
+const h: React.CSSProperties = { margin: "2px 0 8px 0", fontSize: 15 };
+
+/**
+ * Igra "ward" (ai stem cells): celice logike so zapečatene v LICENSE-OSNOVA.md,
+ * poteze se zapisujejo hash-vezano v igra.jsonl. Brez AI, brez strežnika.
+ */
+export function IgraView() {
+  const [root, setRoot] = useState<string | null>(null);
+  const [stanje, setStanje] = useState<IgraStanje | null>(null);
+  const [izbrane, setIzbrane] = useState<string[]>([]);
+  const [pravilo, setPravilo] = useState("");
+  const [sporocilo, setSporocilo] = useState<string | null>(null);
+  const [preveri, setPreveri] = useState<IgraPreveri | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const osvezi = useCallback(async () => {
+    const r = await tauriApi.defaultProjectRoot();
+    setRoot(r);
+    setTauriProjectRoot(r);
+    setStanje(await tauriApi.igraStanje(r));
+  }, []);
+
+  useEffect(() => {
+    void osvezi();
+  }, [osvezi]);
+
+  const preklopiCelico = (c: string) => {
+    setIzbrane((prev) => (prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]));
+  };
+
+  const zazisiPotezo = async () => {
+    if (!root || busy) return;
+    setBusy(true);
+    setSporocilo(null);
+    try {
+      const res = await tauriApi.igraPoteza(root, izbrane, pravilo.trim());
+      setSporocilo(`Poteza #${res.poteza.seq} zapisana v verigo: ${res.veriga}. hash: ${res.poteza.hash.slice(0, 16)}…`);
+      setIzbrane([]);
+      setPravilo("");
+      await osvezi();
+    } catch (e) {
+      setSporocilo(`Poteza zavrnjena: ${e instanceof Error ? e.message : String(e)}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const preveriVerigo = async () => {
+    if (!root || busy) return;
+    setBusy(true);
+    try {
+      setPreveri(await tauriApi.igraPreveri(root));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const celice = stanje?.celice ?? [];
+  const rabiti = ["pogoj", "posledica"];
+  const lahkoZapisem = izbrane.length > 0 && rabiti.every((r) => izbrane.includes(r)) && pravilo.trim().length > 0;
+
+  return (
+    <div style={{ padding: 16, fontFamily: "sans-serif", maxWidth: 960 }}>
+      <h1 style={{ fontSize: 19, margin: "0 0 4px 0" }}>Igra — ward (ai stem cells)</h1>
+      <div style={{ color: "#555", marginBottom: 8 }}>
+        projekt: {root ?? "…"} · osnova: LICENSE-OSNOVA.md (zapečatena v LICENSE-MANIFEST) · veriga potez: igra.jsonl
+      </div>
+
+      <div style={box}>
+        <h2 style={h}>Celice (zapečatene v osnovi)</h2>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+          {celice.map((c) => {
+            const izbrana = izbrane.includes(c);
+            return (
+              <button
+                key={c}
+                type="button"
+                onClick={() => preklopiCelico(c)}
+                style={{
+                  padding: "4px 10px",
+                  borderRadius: 12,
+                  border: izbrana ? "2px solid #0645ad" : "1px solid #999",
+                  background: izbrana ? "#dbe9ff" : "#fff",
+                  cursor: "pointer",
+                }}
+              >
+                {c}
+              </button>
+            );
+          })}
+        </div>
+        <div style={{ marginTop: 6, fontSize: 13, color: "#555" }}>
+          poteza mora vsebovati vsaj celici <code>pogoj</code> in <code>posledica</code> (pravilo OSNOVE)
+        </div>
+      </div>
+
+      <div style={box}>
+        <h2 style={h}>Sestavi potezo (pravilo)</h2>
+        <textarea
+          value={pravilo}
+          onChange={(e) => setPravilo(e.target.value)}
+          rows={3}
+          maxLength={500}
+          placeholder="npr. če velja pogoj, potem velja posledica"
+          style={{ width: "100%", boxSizing: "border-box", fontFamily: "monospace" }}
+        />
+        <div style={{ marginTop: 6, display: "flex", gap: 8, alignItems: "center" }}>
+          <button type="button" disabled={!lahkoZapisem || busy} onClick={() => void zazisiPotezo()}>
+            Zapiši potezo v verigo
+          </button>
+          <button type="button" disabled={busy} onClick={() => void preveriVerigo()}>
+            Preveri verigo
+          </button>
+          {stanje && (
+            <span>
+              veriga: <strong style={{ color: stanje.veriga === "PASS" ? "green" : "red" }}>{stanje.veriga}</strong> · potez:{" "}
+              {stanje.steviloPotez}
+            </span>
+          )}
+        </div>
+        {sporocilo && <div style={{ marginTop: 6 }}>{sporocilo}</div>}
+        {preveri && (
+          <div style={{ marginTop: 6 }}>
+            <strong style={{ color: preveri.status === "PASS" ? "green" : "red" }}>
+              {preveri.status === "PASS" ? "VERIFY: PASS" : "VERIFY: FAIL"}
+            </strong>{" "}
+            (veriga: {preveri.veriga}, pečat OSNOVE: {preveri.osnovaPecat}, potez: {preveri.steviloPotez})
+            {preveri.napake.length > 0 && (
+              <ul style={{ margin: "4px 0 0 18px" }}>
+                {preveri.napake.map((n) => (
+                  <li key={n}>{n}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div style={box}>
+        <h2 style={h}>Veriga potez (igra.jsonl, hash-vezana)</h2>
+        {(stanje?.poteze ?? []).length === 0 ? (
+          <div style={{ color: "#555" }}>še ni potez — sestavi prvo zgoraj.</div>
+        ) : (
+          <table style={{ borderCollapse: "collapse" }}>
+            <thead>
+              <tr>
+                <th style={{ textAlign: "left", padding: "2px 12px 2px 0" }}>#</th>
+                <th style={{ textAlign: "left", padding: "2px 12px 2px 0" }}>celice</th>
+                <th style={{ textAlign: "left", padding: "2px 12px 2px 0" }}>pravilo</th>
+                <th style={{ textAlign: "left", padding: "2px 12px 2px 0" }}>hash</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(stanje?.poteze ?? []).map((p) => (
+                <tr key={p.seq}>
+                  <td style={{ padding: "2px 12px 2px 0" }}>{p.seq}</td>
+                  <td style={{ padding: "2px 12px 2px 0" }}>{p.celice.join(", ")}</td>
+                  <td style={{ padding: "2px 12px 2px 0" }}>{p.pravilo}</td>
+                  <td style={{ padding: "2px 12px 2px 0", fontFamily: "monospace", fontSize: 12 }}>{p.hash.slice(0, 16)}…</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+    </div>
+  );
+}
