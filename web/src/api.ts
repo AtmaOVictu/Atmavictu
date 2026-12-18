@@ -185,6 +185,8 @@ export const tauriApi = {
   recordCaseReview: (projectRoot: string, caseId: string, input: { reviewer: string; executor: string; outcome: "SUPPORTED" | "DISPUTED" | "INCONCLUSIVE"; scope: string; findings: string[] }) => invoke<VblCase>("record_case_review", { projectRoot, caseId, ...input }),
   addCaseAction: (projectRoot: string, caseId: string, input: { description: string; owner: string; actor: string }) => invoke<VblCase>("add_case_action", { projectRoot, caseId, ...input }),
   updateCaseAction: (projectRoot: string, caseId: string, actionId: string, status: "OPEN" | "DONE", actor: string) => invoke<VblCase>("update_case_action", { projectRoot, caseId, actionId, status, actor }),
+  listCanon: (projectRoot: string) => invoke<string[]>("list_canon", { projectRoot }),
+  readCanonFile: (projectRoot: string, rel: string) => invoke<string>("read_canon_file", { projectRoot, rel }),
   openFolder: async (): Promise<string | null> => {
     const selected = await open({
       directory: true,
