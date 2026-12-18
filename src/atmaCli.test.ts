@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import test from "node:test";
 import { promisify } from "node:util";
@@ -12,6 +13,48 @@ import type { WorkbenchManifest } from "./workbenchManifest.js";
 import { MANIFEST_FILE_NAME } from "./workbenchManifestRepository.js";
 
 const execFileAsync = promisify(execFile);
+
+test("igra ukaz: poteza in preveri prek CLI", async () => {
+  const root = await mkdtemp(join(tmpdir(), "igra-cli-"));
+  const osnova = [
+    "# LICENSE-OSNOVA",
+    "```json",
+    JSON.stringify({
+      osnova: "ward",
+      verzija: 2,
+      celice: ["pogoj", "posledica", "dokaz"],
+      pravila: { poteza_rabiti_celice: ["pogoj", "posledica"], poteza_najvec_celic: 6, pravilo_najvec_znakov: 500, veriga_datoteka: "igra.jsonl", dokaz_mora_biti_v_verigi: true, zacetni_hash: "0".repeat(64) },
+    }),
+    "```",
+  ].join("\n");
+  await writeFile(join(root, "LICENSE-OSNOVA.md"), osnova, "utf8");
+  const osnovaBytes = Buffer.from(osnova.replace(/\r\n/g, "\n"), "utf8");
+  await writeFile(
+    join(root, "LICENSE-MANIFEST"),
+    JSON.stringify({
+      items: [
+        {
+          path: "LICENSE-OSNOVA.md",
+          size_bytes: osnovaBytes.length,
+          sha256: createHash("sha256").update(osnovaBytes).digest("hex"),
+        },
+      ],
+    }),
+    "utf8",
+  );
+  const cli = join(dirname(fileURLToPath(import.meta.url)), "atmaCli.js");
+  try {
+    const stanje = await execFileAsync(process.execPath, [cli, "igra", "stanje", root]);
+    assert.match(stanje.stdout, /IGRA VERIGA: PASS/);
+    const p1 = await execFileAsync(process.execPath, [cli, "igra", "poteza", root, "ce A potem B", "pogoj,posledica"]);
+    assert.match(p1.stdout, /POTEZA ZAPISANA: seq=1/);
+    const preveri = await execFileAsync(process.execPath, [cli, "igra", "preveri", root]);
+    assert.match(preveri.stdout, /IGRA VERIFY: PASS/);
+    await assert.rejects(execFileAsync(process.execPath, [cli, "igra", "poteza", root, "x", "trditev"]));
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
 
 test("parseAtmaCliArgs rejects unknown command", () => {
   assert.throws(

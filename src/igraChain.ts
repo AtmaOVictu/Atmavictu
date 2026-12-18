@@ -159,6 +159,66 @@ export function verifyOsnovaSeal(root: string): OsnovaSealResult {
   return { status: slot.sha256.toLowerCase() === actual ? "PASS" : "FAIL", sha256: actual };
 }
 
+/** Prebere vse poteze iz igra.jsonl (brez preverjanja verige). */
+export function preberiPoteze(root: string): IgraPoteza[] {
+  const file = path.join(root, IGRA_CHAIN_FILE);
+  let text: string;
+  try {
+    text = fs.readFileSync(file, "utf8");
+  } catch {
+    return [];
+  }
+  const out: IgraPoteza[] = [];
+  for (const line of text.split("\n")) {
+    if (line.trim().length === 0) continue;
+    out.push(JSON.parse(line) as IgraPoteza);
+  }
+  return out;
+}
+
+/**
+ * Zapiše novo potezo v igra.jsonl (hash-vezano). Validacija po pravilih OSNOVE,
+ * enaka kot v Rust ukazu igra_poteza. Vrne zapisano potezo.
+ */
+export function dodajPotezo(root: string, celice: string[], pravilo: string, dokaz: string[] = []): IgraPoteza {
+  const osnova = loadOsnova(root);
+  const dovoljene = osnova.celice;
+  if (celice.length === 0) throw new Error("poteza potrebuje vsaj eno celico");
+  for (const c of celice) {
+    if (!dovoljene.includes(c)) throw new Error(`neznana celica '${c}' - ni zapečatena v ${OSNOVA_FILE}`);
+  }
+  const pravila = osnova.pravila;
+  for (const r of pravila.poteza_rabiti_celice ?? []) {
+    if (!celice.includes(r)) throw new Error(`poteza mora vsebovati celico '${r}' (pravilo OSNOVE)`);
+  }
+  const maxC = pravila.poteza_najvec_celic ?? 6;
+  if (celice.length > maxC) throw new Error(`preveč celic: ${celice.length} > ${maxC}`);
+  const nZnakov = [...pravilo].length;
+  const maxZ = pravila.pravilo_najvec_znakov ?? 500;
+  if (nZnakov === 0 || nZnakov > maxZ) throw new Error(`pravilo mora imeti 1..${maxZ} znakov (ima ${nZnakov})`);
+  const poteze = preberiPoteze(root);
+  if (celice.includes("dokaz") && pravila.dokaz_mora_biti_v_verigi) {
+    if (dokaz.length === 0) throw new Error("poteza s celico 'dokaz' potrebuje vsaj en hash obstoječe poteze v verigi");
+    const znani = new Set(poteze.map((p) => p.hash));
+    for (const d of dokaz) {
+      if (!znani.has(d)) throw new Error(`dokaz '${d}' ni hash nobene poteze v verigi`);
+    }
+  }
+  const prev = poteze.length > 0 ? poteze[poteze.length - 1]!.hash : GENESIS_HASH;
+  const payload: Record<string, unknown> = {
+    seq: poteze.length + 1,
+    celice,
+    pravilo,
+    occurredAt: new Date().toISOString(),
+    previousHash: prev,
+  };
+  if (dokaz.length > 0) payload.dokaz = dokaz;
+  const hash = hashPoteza(prev, payload);
+  const entry = { ...payload, hash } as IgraPoteza;
+  fs.appendFileSync(path.join(root, IGRA_CHAIN_FILE), JSON.stringify(entry) + "\n", "utf8");
+  return entry;
+}
+
 /** Skupni pregled igre za `verify`: veriga potez + pečat OSNOVE.
  *  Če projekt igre ne uporablja (ni igra.jsonl in ni LICENSE-OSNOVA.md), to ni napaka. */
 export function verifyIgra(root: string): { ok: boolean; chain: IgraChainResult; seal: OsnovaSealResult; lines: string[] } {

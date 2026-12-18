@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { setTauriProjectRoot, tauriApi } from "./api";
-import type { ManifestValidationResult, RegisterSummary, WreathDriftResult, WreathVerification, WorkbenchManifest } from "./types";
+import type { IgraPreveri, IgraStanje, ManifestValidationResult, RegisterSummary, WreathDriftResult, WreathVerification, WorkbenchManifest } from "./types";
 
 const box: React.CSSProperties = {
   border: "1px solid #ccc",
@@ -25,6 +25,8 @@ export function StrukturaView() {
   const [reg, setReg] = useState<RegisterSummary | null>(null);
   const [manifest, setManifest] = useState<WorkbenchManifest | null>(null);
   const [verify, setVerify] = useState<ManifestValidationResult | null>(null);
+  const [igra, setIgra] = useState<IgraStanje | null>(null);
+  const [igraPrev, setIgraPrev] = useState<IgraPreveri | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -33,18 +35,22 @@ export function StrukturaView() {
         const r = await tauriApi.defaultProjectRoot();
         setRoot(r);
         setTauriProjectRoot(r);
-        const [wv, dr, rg, mf, vr] = await Promise.all([
+        const [wv, dr, rg, mf, vr, ig, ip] = await Promise.all([
           tauriApi.verifyWreath(r),
           tauriApi.detectDrift(r),
           tauriApi.registerSummary(r),
           tauriApi.readManifest(r),
           tauriApi.verifyManifest(r),
+          tauriApi.igraStanje(r).catch(() => null),
+          tauriApi.igraPreveri(r).catch(() => null),
         ]);
         setWreath(wv);
         setDrift(dr);
         setReg(rg);
         setManifest(mf);
         setVerify(vr);
+        setIgra(ig);
+        setIgraPrev(ip);
       } catch (e) {
         setError(e instanceof Error ? e.message : String(e));
       }
@@ -90,6 +96,46 @@ export function StrukturaView() {
           </div>
         ) : (
           "nalagam…"
+        )}
+      </div>
+
+      <div style={box}>
+        <h2 style={h}>Igra — gojišče (veriga potez igra.jsonl + pečat LICENSE-OSNOVA.md)</h2>
+        {igra && igraPrev ? (
+          <div>
+            veriga potez: <strong style={{ color: igra.veriga === "PASS" ? "green" : "red" }}>{igra.veriga}</strong> ·
+            potez: <strong>{igra.steviloPotez}</strong> · zadnji hash:{" "}
+            <code>{igra.zadnjiHash ? igra.zadnjiHash.slice(0, 16) + "…" : "ni potez"}</code> · pečat OSNOVE:{" "}
+            <strong>{igraPrev.osnovaPecat}</strong>
+            {igra.poteze.length > 0 && (
+              <table style={{ marginTop: 6, borderCollapse: "collapse" }}>
+                <thead>
+                  <tr>
+                    <th style={{ textAlign: "left", padding: "2px 10px 2px 0" }}>#</th>
+                    <th style={{ textAlign: "left", padding: "2px 10px 2px 0" }}>pravilo</th>
+                    <th style={{ textAlign: "left", padding: "2px 10px 2px 0" }}>celice</th>
+                    <th style={{ textAlign: "left", padding: "2px 10px 2px 0" }}>dokaz</th>
+                    <th style={{ textAlign: "left", padding: "2px 10px 2px 0" }}>hash</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {igra.poteze.slice(-10).map((p) => (
+                    <tr key={p.seq}>
+                      <td style={{ padding: "2px 10px 2px 0" }}>{p.seq}</td>
+                      <td style={{ padding: "2px 10px 2px 0" }}>{p.pravilo}</td>
+                      <td style={{ padding: "2px 10px 2px 0" }}>{p.celice.join(", ")}</td>
+                      <td style={{ padding: "2px 10px 2px 0", fontFamily: "monospace", fontSize: 12 }}>
+                        {(p.dokaz ?? []).map((d) => d.slice(0, 8) + "…").join(", ")}
+                      </td>
+                      <td style={{ padding: "2px 10px 2px 0", fontFamily: "monospace", fontSize: 12 }}>{p.hash.slice(0, 16)}…</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        ) : (
+          "igra ni na voljo (ni LICENSE-OSNOVA.md)"
         )}
       </div>
 
