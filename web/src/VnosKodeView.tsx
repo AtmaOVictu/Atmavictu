@@ -19,6 +19,8 @@ const box: React.CSSProperties = {
 export function VnosKodeView() {
   const [root, setRoot] = useState<string | null>(null);
   const [language, setLanguage] = useState<string>("python");
+  const [chapter, setChapter] = useState<string>("koda/python");
+  const [chapters, setChapters] = useState<string[]>([]);
   const [title, setTitle] = useState<string>("");
   const [code, setCode] = useState<string>("");
   const [busy, setBusy] = useState(false);
@@ -34,6 +36,13 @@ export function VnosKodeView() {
   }, []);
 
   const say = (line: string) => setLog((prev) => [...prev, line]);
+
+  // pravilo sortiranja (vidno in pregledno): koda → koda/<jezik>, besedilo → besedilo/vhod
+  const ruleFor = (lang: string) => (lang === "txt" ? "besedilo/vhod" : `koda/${lang}`);
+  const onLanguage = (lang: string) => {
+    setLanguage(lang);
+    setChapter(ruleFor(lang));
+  };
 
   const onRun = async () => {
     if (!root || code.trim().length === 0) return;
@@ -93,7 +102,7 @@ export function VnosKodeView() {
         <div style={{ marginBottom: 6 }}>
           <label>
             jezik:{" "}
-            <select value={language} onChange={(e) => setLanguage(e.target.value)}>
+            <select value={language} onChange={(e) => onLanguage(e.target.value)}>
               <option value="python">python</option>
               <option value="js">js (node)</option>
               <option value="bash">bash</option>
@@ -117,7 +126,19 @@ export function VnosKodeView() {
           onChange={(e) => setCode(e.target.value)}
         />
         <div style={{ color: "#555", fontSize: 12, marginTop: 4 }}>
-          pravilo sortiranja: koda → <code>koda/&lt;jezik&gt;</code> · besedilo → <code>besedilo/vhod</code>
+          pravilo sortiranja: koda → <code>koda/&lt;jezik&gt;</code> · besedilo → <code>besedilo/vhod</code> ·
+          ciljno poglavje lahko spremeniš:{" "}
+          <input
+            style={{ width: 220, fontFamily: "monospace" }}
+            value={chapter}
+            onChange={(e) => setChapter(e.target.value)}
+            list="poglavja"
+          />
+          <datalist id="poglavja">
+            {chapters.map((c) => (
+              <option key={c} value={c} />
+            ))}
+          </datalist>
         </div>
       </div>
 
