@@ -639,6 +639,64 @@ fn open_igra_window(app: tauri::AppHandle) -> Result<(), String> {
     let _=fs::remove_dir_all(&root);
   }
   #[test]
+  fn vsi_ukazi_gumbov_se_odzovejo_brez_panike(){
+    let root=std::env::temp_dir().join(format!("vsi-ukazi-{}",uuid::Uuid::new_v4()));
+    fs::create_dir_all(root.join("canon")).unwrap();
+    fs::write(root.join("canon/a.md"),"# Energija\n\nEnergija je sposobnost opravljanja dela.\n").unwrap();
+    fs::write(root.join("LICENSE-OSNOVA.md"),osnova_md()).unwrap();
+    let r=root.to_string_lossy().to_string();
+    assert!(read_manifest(r.clone()).is_ok());
+    assert!(verify_manifest(r.clone()).unwrap()["isValid"]==true);
+    assert!(read_seal(r.clone()).is_ok());
+    assert!(verify_wreath(r.clone()).is_ok());
+    assert!(detect_drift(r.clone()).is_ok());
+    assert!(register_summary(r.clone()).is_ok());
+    assert!(list_cases(r.clone()).unwrap().is_empty());
+    let c=create_case(r.clone(),"Test".into(),"trditev".into(),"avtor".into()).unwrap();
+    let cid=c["id"].as_str().unwrap().to_string();
+    let c2=add_case_evidence(r.clone(),cid.clone(),"e1".into(),"vir".into(),"vsebina".into(),"avtor".into()).unwrap();
+    assert_eq!(c2["evidence"].as_array().unwrap().len(),1);
+    let c3=add_case_action(r.clone(),cid.clone(),"akcija".into(),"lastnik".into(),"avtor".into()).unwrap();
+    let aid=c3["actions"].as_array().unwrap()[0]["id"].as_str().unwrap().to_string();
+    let c4=update_case_action(r.clone(),cid.clone(),aid,"DONE".into(),"avtor".into()).unwrap();
+    assert_eq!(c4["actions"].as_array().unwrap()[0]["status"],"DONE");
+    let c5=record_case_review(r.clone(),cid.clone(),"pregledovalec".into(),"izvajalec".into(),"SUPPORTED".into(),"celoten".into(),vec!["najdeno".into()]).unwrap();
+    assert_eq!(c5["status"],"SUPPORTED");
+    assert!(igra_stanje(r.clone()).is_ok());
+    let p=igra_poteza(r.clone(),vec!["pogoj".into(),"posledica".into()],"ce pogoj, potem posledica".into(),None).unwrap();
+    assert_eq!(p["veriga"],"PASS");
+    let s=igra_simuliraj(r.clone(),vec!["pogoj".into(),"posledica".into()],"simulacija".into(),None).unwrap();
+    assert_eq!(s["veljavna"],true);
+    assert!(igra_preveri(r.clone()).is_ok());
+    assert!(besede_pregled(r.clone(),None,None).is_ok());
+    assert!(besede_pregled(r.clone(),Some("energ".into()),Some(5)).is_ok());
+    assert!(celice_pregled(r.clone()).unwrap()["stevilo"]==1);
+    assert_eq!(list_canon(r.clone()).unwrap().len(),1);
+    assert!(read_canon_file(r.clone(),"a.md".into()).is_ok());
+    assert!(read_canon_file(r.clone(),"../escape.md".into()).is_err());
+    assert!(poisci_vse(r.clone(),"energija".into()).unwrap()["stevilo"].as_u64().unwrap()>0);
+    let dest=root.join("backup.atma.json");
+    let dest_s=dest.to_string_lossy().to_string();
+    assert!(export_project_backup(r.clone(),dest_s.clone()).is_ok());
+    assert!(preview_backup(dest_s.clone()).is_ok());
+    let dest2=root.join("obnovljen");
+    assert!(restore_backup(dest_s.clone(),dest2.to_string_lossy().to_string(),false).is_ok());
+    assert!(export_case_bundle(r.clone(),cid.clone(),dest_s.clone()).is_ok());
+    assert!(preview_case_import(dest_s.clone()).is_ok());
+    let target2=root.join("uvoz");
+    fs::create_dir_all(&target2).unwrap();
+    assert!(import_case_bundle(target2.to_string_lossy().to_string(),dest_s.clone()).is_ok());
+    assert!(import_case_bundle(target2.to_string_lossy().to_string(),dest_s.clone()).is_err());
+    let sr=run_snippet(r.clone(),"txt".into(),"samo tekst".into()).unwrap();
+    assert!(sr.ok&&!sr.ran);
+    assert!(run_snippet(r.clone(),"python".into(),"print('x')".into()).unwrap().ok);
+    assert!(run_cli(vec![]).is_err());
+    assert!(run_cli(vec!["verify".into(),"x".into()]).is_err());
+    assert!(default_project_root().is_ok());
+    assert!(cli_script_path().is_ok());
+    let _=fs::remove_dir_all(&root);
+  }
+  #[test]
   fn celice_pregled_izlusci_naslov_opis_formulo(){
     let root=std::env::temp_dir().join(format!("celice-{}",uuid::Uuid::new_v4()));
     fs::create_dir_all(root.join("canon")).unwrap();
