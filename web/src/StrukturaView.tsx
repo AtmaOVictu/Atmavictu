@@ -11,6 +11,7 @@ const box: React.CSSProperties = {
   background: "#fafafa",
 };
 
+const cell: React.CSSProperties = { textAlign: "left", padding: "3px 14px 3px 0", verticalAlign: "top" };
 const h: React.CSSProperties = { margin: "4px 0 8px 0", fontSize: 15 };
 
 /**
@@ -128,6 +129,46 @@ export function StrukturaView() {
           </div>
         ) : (
           "nalagam…"
+        )}
+      </div>
+
+
+      <div style={box}>
+        <h2 style={h}>Zadnji vnosi (klik → Vnos kode za revizijo)</h2>
+        {manifest && manifest.incomingTexts.length > 0 ? (
+          <table>
+            <thead>
+              <tr>
+                <th style={cell}>vnos</th>
+                <th style={cell}>naslov</th>
+                <th style={cell}>status</th>
+                <th style={cell}>odlomki</th>
+                <th style={cell}>vstavitve</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[...manifest.incomingTexts].reverse().slice(0, 10).map((inc) => {
+                const frags = manifest.fragments.filter((f) => f.incomingTextId === inc.id);
+                const ins = manifest.insertions.filter((i) => frags.some((f) => f.id === i.fragmentId));
+                return (
+                  <tr
+                    key={inc.id}
+                    style={{ cursor: "pointer" }}
+                    onClick={() => void tauriApi.openVnosWindow(inc.id)}
+                    title="Odpre Vnos kode s predizbranim vnosom"
+                  >
+                    <td style={cell}><code>{inc.id}</code></td>
+                    <td style={cell}>{inc.title ?? "?"}</td>
+                    <td style={cell}>{inc.status}</td>
+                    <td style={cell}>{frags.length}</td>
+                    <td style={cell}>{ins.length}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        ) : (
+          "še ni vnosov — ustvari jih v oknu Vnos kode"
         )}
       </div>
 
