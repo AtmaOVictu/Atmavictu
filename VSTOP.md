@@ -2,7 +2,9 @@
 
 Lokalna delovna miza za knjige: zajameš vhodno besedilo, ga razrežeš na odlomke in potrjen odlomek vstaviš v poglavje svoje knjige. Vse ostane na tvojem računalniku.
 
-## Zagon (en ukaz)
+## Zagon (ena sama datoteka za dvoklik)
+
+**Klikni:** [atma-app.cmd](atma-app.cmd)  -  edina datoteka, ki jo potrebuješ. Odpre python kontrolno okno (`atma-gui.py`), ki preveri verigo, zažene lokalni API in odpre aplikacijo (exe ali brskalnik).
 
 ```
 atma-app.cmd                 (projekt = trenutna mapa)
