@@ -164,9 +164,10 @@ class AtmaGui(tk.Tk):
         super().__init__()
         self.title("Atmavictu")
         self.project_root = project_root
+        self.configure(bg="#1e1e1e")
 
-        tk.Label(self, text="Atmavictu - lokalna aplikacija", font=("TkDefaultFont", 14, "bold")).pack(pady=(10, 2))
-        tk.Label(self, text=f"projekt: {project_root}", wraplength=560).pack(pady=2)
+        tk.Label(self, text="Atmavictu - lokalna aplikacija", font=("TkDefaultFont", 14, "bold"), bg="#1e1e1e", fg="#e6e6e6").pack(pady=(10, 2))
+        tk.Label(self, text=f"projekt: {project_root}", wraplength=560, bg="#1e1e1e", fg="#9aa0aa").pack(pady=2)
 
         bar = ttk.Frame(self)
         bar.pack(pady=6)
@@ -181,9 +182,9 @@ class AtmaGui(tk.Tk):
         ttk.Button(bar, text="Odpri register", command=self.on_open_register).grid(row=0, column=8, padx=4)
         ttk.Button(bar, text="Igra - gojišče (okno)", command=self.on_igra).grid(row=0, column=9, padx=4)
 
-        self.stats = tk.Text(self, height=8, width=76, state="disabled", bg="#f4f4f4")
+        self.stats = tk.Text(self, height=8, width=76, state="disabled", bg="#16181d", fg="#e6e6e6")
         self.stats.pack(padx=10, pady=4, fill="x")
-        self.status = tk.Text(self, height=10, width=76, state="disabled")
+        self.status = tk.Text(self, height=10, width=76, state="disabled", bg="#1e1e1e", fg="#e6e6e6")
         self.status.pack(padx=10, pady=4, fill="both", expand=True)
 
         self.log("Pripravljen.")
