@@ -6,7 +6,7 @@ Izmera pri viru (21. 10. 2026, ⊢):
 
 - `.github/workflows/atmavictu-ci.yml` v orgu ⟨ne⟩ obstaja — preverjenih 16 repozitorijev.
 - `tests.yml` se sproži na vsakem `pull_request: branches: [main]` — `paths:` filtra ⟨ni⟩ nobenemu telesu.
-- Job `web` (typecheck strict + vite build) je zapečen v `tests.yml` — ZAPRTA VRZELA (21. 10. 2026): prej je sprememba samo v `web/` pomenila 0 CI.
+- Job `web` (typecheck strict + vite build) je zapečaten v `tests.yml` — ZAPRTA VRZELA (21. 10. 2026): prej je sprememba samo v `web/` pomenila 0 CI.
 
 Priča teka: check runs na ⟨PR⟩-ju te veje.
 

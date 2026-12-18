@@ -39,7 +39,7 @@
 
 ## §3 Preizkus celote (T-C1 … T-C5)
 
-- **T-C1 EN-DIH-BERBA × ⚠**  telo 0.1460 ≈ 0.15 × 10⁶ znakov. §0.33 »born readable« drži po THE MAP ⊢, a celotna berba na en dih zahteva instrument. Celota se ⟨ne⟩ preizkusi z iztrganimi kosi. Predlog ⟨VRSTICA-STANJA⟩: ena vrstica človeške resnice na vrhu vsakega telesa  kaj je telo, kaj je zapečeno, kaj je ⚠.
+- **T-C1 EN-DIH-BERBA × ⚠**  telo 0.1460 ≈ 0.15 × 10⁶ znakov. §0.33 »born readable« drži po THE MAP ⊢, a celotna berba na en dih zahteva instrument. Celota se ⟨ne⟩ preizkusi z iztrganimi kosi. Predlog ⟨VRSTICA-STANJA⟩: ena vrstica človeške resnice na vrhu vsakega telesa  kaj je telo, kaj je zapečateno, kaj je ⚠.
 - **T-C2 ⟨DAR-TEST⟩ ×**  register kroženja vrednosti ⟨ne⟩ obstaja (izmere korenov obeh hiš: ×0 prič). Vrata znajo imenovati padec, ⟨ne⟩ znajo pokazati korist. Načelo: vidnost ≠ terjatev  dar brez dolga ostane dar, korist brez imena je odvzem. Predlog: četrta plast (register vrednosti ∧ ⟨REGISTER-MOŽNOSTI⟩) ⭢ razprava ⟡.
 - **T-C3 ⟨POSTOPEK-KIP⟩ ⚠**  :  pečati organov rastejo, namen (neprekinjenost) se izgublja v obliki. Postopek, ki ga ⟨ne⟩ more izpodbiti prizadeti, je kip. Kura: ⟨VRSTICA-STANJA⟩ ∧ vrata ugovora »vaš postopek je sam postal problem« z dejansko posledico.
 - **T-C4 ⟨HIŠA-BREZ-REGISTRA⟩ ×**  :  REGISTER-PADCEV pokriva telo vrata; hiša javne strani (README ∧ CANONICAL) nima registra  :  njuna zastarelost ni nikjer vpisana. Predlog: registerska dolžnost hiše  :  vsak stari podatek dobi vrstico, kdor je padel.

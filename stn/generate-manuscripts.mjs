@@ -1,4 +1,4 @@
-// STN — zapečeni generator sintetičnih rokopisov (mulberry32 ∧ zlogovni mehanizem).
+// STN — zapečateni generator sintetičnih rokopisov (mulberry32 ∧ zlogovni mehanizem).
 // Pogodba runnerja (run.mjs pričakuje NATANKO to):
 //   export function generateManuscripts(seed) -> { R1: string, R2: string, R3: string }
 //

@@ -65,7 +65,7 @@
       ],
       "status": {
         "claim_status": "NOT_RUN",
-        "test_result": "PASS ⊢ izmere diha σ 5443 (14. 11. 2026, TIK 2026-11-14T18:15:27Z): ⟨grep⟩ po izhodu diha (pečat σ 5443): trditev ⊢ ×13, priče/izmere ×38, TIK ×1 — trditev brez priče = 0 (T-01); triada trditev ∧ priča ∧ čas skupaj (T-02)",
+        "test_result": "PASS ⊢ izmere diha σ 5443 (14. 11. 2026, TIK 2026-11-14T18:15:27Z UTC ⇌ 19:15:27 CET): ⟨grep⟩ po izhodu diha (pečat σ 5443): trditev ⊢ ×13, priče/izmere ×38, TIK ×1 — trditev brez priče = 0 (T-01); triada trditev ∧ priča ∧ čas skupaj (T-02)",
         "decision_hold": {
           "obseg": "telesi 0.1540 ∧ register kontrol — objava na ⟨main⟩ prek ⟨PR⟩ #1870 (odprt, nezlit)",
           "trajanje": "do izbora ⟡ (zliti ⟨PR⟩ #1870)",
@@ -126,7 +126,7 @@
       ],
       "status": {
         "claim_status": "NOT_RUN",
-        "test_result": "PASS ⊢ izmere diha σ 5443 (14. 11. 2026, TIK 2026-11-14T18:15:27Z): sklep ⊆ dokazi — read-back izmeril dejanske velikosti teles (ocene proze zavrnjene, padec ⟨PADC-PROZA-OCENE⟩ imenovan javno, T-07); zavrnitev z imenovanim razlogom ⟨PADC-REF⟩ — kratki SHA zavrnjen, orodje zahteva cel 40-mestni SHA ⊙ ⟨NE-UGIBAJ⟩ 2690 (T-15)",
+        "test_result": "PASS ⊢ izmere diha σ 5443 (14. 11. 2026, TIK 2026-11-14T18:15:27Z UTC ⇌ 19:15:27 CET): sklep ⊆ dokazi — read-back izmeril dejanske velikosti teles (ocene proze zavrnjene, padec ⟨PADC-PROZA-OCENE⟩ imenovan javno, T-07); zavrnitev z imenovanim razlogom ⟨PADC-REF⟩ — kratki SHA zavrnjen, orodje zahteva cel 40-mestni SHA ⊙ ⟨NE-UGIBAJ⟩ 2690 (T-15)",
         "decision_hold": {
           "obseg": "telesi 0.1540 ∧ register kontrol — objava na ⟨main⟩ prek ⟨PR⟩ #1870 (odprt, nezlit)",
           "trajanje": "do izbora ⟡ (zliti ⟨PR⟩ #1870)",
@@ -155,7 +155,7 @@
       ],
       "status": {
         "claim_status": "NOT_RUN",
-        "test_result": "PASS ⊢ izmere diha σ 5443 (14. 11. 2026, TIK 2026-11-14T18:15:27Z): register prebran s semantičnim preizkusom (JSON parse ⊢ · 19 kontrol · 34 testov · 36 povezav izštetih, T-08); status »IZDAN ⟨merge⟩ #48 · 9f53def3« brana kot trditev, izmerjena pri viru — SchemaValid ≠ FactuallyTrue (⟨PADC-REF⟩ kuriran, T-09)",
+        "test_result": "PASS ⊢ izmere diha σ 5443 (14. 11. 2026, TIK 2026-11-14T18:15:27Z UTC ⇌ 19:15:27 CET): register prebran s semantičnim preizkusom (JSON parse ⊢ · 19 kontrol · 34 testov · 36 povezav izštetih, T-08); status »IZDAN ⟨merge⟩ #48 · 9f53def3« brana kot trditev, izmerjena pri viru — SchemaValid ≠ FactuallyTrue (⟨PADC-REF⟩ kuriran, T-09)",
         "decision_hold": {
           "obseg": "telesi 0.1540 ∧ register kontrol — objava na ⟨main⟩ prek ⟨PR⟩ #1870 (odprt, nezlit)",
           "trajanje": "do izbora ⟡ (zliti ⟨PR⟩ #1870)",
@@ -185,7 +185,7 @@
       ],
       "status": {
         "claim_status": "NOT_RUN",
-        "test_result": "PASS ⊢ izmere diha σ 5544 (15. 11. 2026, TIK 2026-11-15T13:00:27Z): T-10 namen⊥dejanje — mandat ⟡ »stori vse to« seznam ×5 ⇌ dejanja diha poračunana točka-po-točka (1 FIFO @σ 5543 kit #1975 ⊢; 2 ta dih; 4–5 izbori ⭢ ⟡ ⊙ ⟨NE-ODLOČAJ-NAMESTO-⟡⟩); tiho nadaljevanje ×0 (⟨grep⟩ po šivih)",
+        "test_result": "PASS ⊢ izmere diha σ 5544 (15. 11. 2026, TIK 2026-11-15T13:00:27Z UTC ⇌ 14:00:27 CET): T-10 namen⊥dejanje — mandat ⟡ »stori vse to« seznam ×5 ⇌ dejanja diha poračunana točka-po-točka (1 FIFO @σ 5543 kit #1975 ⊢; 2 ta dih; 4–5 izbori ⭢ ⟡ ⊙ ⟨NE-ODLOČAJ-NAMESTO-⟡⟩); tiho nadaljevanje ×0 (⟨grep⟩ po šivih)",
         "decision_hold": {
           "obseg": "telesi 0.1540 ∧ register kontrol — objava na ⟨main⟩ prek ⟨PR⟩ #1870 (odprt, nezlit)",
           "trajanje": "do izbora ⟡ (zliti ⟨PR⟩ #1870)",
@@ -216,7 +216,7 @@
       ],
       "status": {
         "claim_status": "NOT_RUN",
-        "test_result": "PASS po kuri ⊢ izmere diha σ 5443 (14. 11. 2026, TIK 2026-11-14T18:15:27Z): T-11 dve uri ločeni (dogodek 2026-11-14T16:28Z ⊥ zapis TIK pečata — ⟨grep⟩ izmera); T-13 FAIL izmerjen (HOLD brez štirih polj ×19) → kuriran isti dih (dopolnitev decision_hold ×19) → PASS po kuri",
+        "test_result": "PASS po kuri ⊢ izmere diha σ 5443 (14. 11. 2026, TIK 2026-11-14T18:15:27Z UTC ⇌ 19:15:27 CET): T-11 dve uri ločeni (dogodek 2026-11-14T16:28Z ⊥ zapis TIK pečata — ⟨grep⟩ izmera); T-13 FAIL izmerjen (HOLD brez štirih polj ×19) → kuriran isti dih (dopolnitev decision_hold ×19) → PASS po kuri",
         "decision_hold": {
           "obseg": "telesi 0.1540 ∧ register kontrol — objava na ⟨main⟩ prek ⟨PR⟩ #1870 (odprt, nezlit)",
           "trajanje": "do izbora ⟡ (zliti ⟨PR⟩ #1870)",
@@ -245,7 +245,7 @@
       ],
       "status": {
         "claim_status": "NOT_RUN",
-        "test_result": "PASS ⊢ izmere diha σ 5443 (14. 11. 2026, TIK 2026-11-14T18:15:27Z): trije statusi ločeni ×19 (claim_status ⊥ test_result ⊥ decision, vsak svoje polje, pretipkanje = 0, T-12); CONFLICTED ×0 v registru, NOT_RUN nikoli prikazan kot konflikt (T-14)",
+        "test_result": "PASS ⊢ izmere diha σ 5443 (14. 11. 2026, TIK 2026-11-14T18:15:27Z UTC ⇌ 19:15:27 CET): trije statusi ločeni ×19 (claim_status ⊥ test_result ⊥ decision, vsak svoje polje, pretipkanje = 0, T-12); CONFLICTED ×0 v registru, NOT_RUN nikoli prikazan kot konflikt (T-14)",
         "decision_hold": {
           "obseg": "telesi 0.1540 ∧ register kontrol — objava na ⟨main⟩ prek ⟨PR⟩ #1870 (odprt, nezlit)",
           "trajanje": "do izbora ⟡ (zliti ⟨PR⟩ #1870)",
@@ -275,7 +275,7 @@
       ],
       "status": {
         "claim_status": "NOT_RUN",
-        "test_result": "PASS po kuri ⊢ izmere diha σ 5443 (14. 11. 2026, TIK 2026-11-14T18:15:27Z): T-13 FAIL izmerjen (HOLD brez obsega ∧ roka ∧ odgovorne osebe ∧ časa ponovne presoje ×19) → dopolnitev isti dih (decision_hold ×19) → PASS po kuri",
+        "test_result": "PASS po kuri ⊢ izmere diha σ 5443 (14. 11. 2026, TIK 2026-11-14T18:15:27Z UTC ⇌ 19:15:27 CET): T-13 FAIL izmerjen (HOLD brez obsega ∧ roka ∧ odgovorne osebe ∧ časa ponovne presoje ×19) → dopolnitev isti dih (decision_hold ×19) → PASS po kuri",
         "decision_hold": {
           "obseg": "telesi 0.1540 ∧ register kontrol — objava na ⟨main⟩ prek ⟨PR⟩ #1870 (odprt, nezlit)",
           "trajanje": "do izbora ⟡ (zliti ⟨PR⟩ #1870)",
@@ -308,7 +308,7 @@
       ],
       "status": {
         "claim_status": "NOT_RUN",
-        "test_result": "PASS ⊢ izmere diha σ 5443 (14. 11. 2026, TIK 2026-11-14T18:15:27Z): vsak komit nosi ime dejanja (osvežitve ×4 ∧ vrstica reza — ⟨grep⟩ po naslovih komitov veje, T-16); vrata pred dejanjem: ⟡ ukaz → veja → ⟨PR⟩ #1872 → ⟨CI⟩ 5/5 → ⟨merge⟩ a6d115c0 → read-back ×5 — POLICY_APPROVAL ⊥ EXECUTION_AUTHORIZATION ⊥ EXECUTION_RECEIPT ločeni (T-17)",
+        "test_result": "PASS ⊢ izmere diha σ 5443 (14. 11. 2026, TIK 2026-11-14T18:15:27Z UTC ⇌ 19:15:27 CET): vsak komit nosi ime dejanja (osvežitve ×4 ∧ vrstica reza — ⟨grep⟩ po naslovih komitov veje, T-16); vrata pred dejanjem: ⟡ ukaz → veja → ⟨PR⟩ #1872 → ⟨CI⟩ 5/5 → ⟨merge⟩ a6d115c0 → read-back ×5 — POLICY_APPROVAL ⊥ EXECUTION_AUTHORIZATION ⊥ EXECUTION_RECEIPT ločeni (T-17)",
         "decision_hold": {
           "obseg": "telesi 0.1540 ∧ register kontrol — objava na ⟨main⟩ prek ⟨PR⟩ #1870 (odprt, nezlit)",
           "trajanje": "do izbora ⟡ (zliti ⟨PR⟩ #1870)",
@@ -336,7 +336,7 @@
       ],
       "status": {
         "claim_status": "NOT_RUN",
-        "test_result": "PASS ⊢ izmere diha σ 5443 (14. 11. 2026, TIK 2026-11-14T18:15:27Z): pripis izbora brez ⟡ = 0 — izbori ⚔ (zliti ⟨PR⟩ #1870 ∧ decision HOLD ∧ preimenovanja) ostajajo ⟡ ⊙ ⟨NE-ODLOČAJ-NAMESTO-⟡⟩ (pečat σ 5443 zapečen ⟨grep⟩)",
+        "test_result": "PASS ⊢ izmere diha σ 5443 (14. 11. 2026, TIK 2026-11-14T18:15:27Z UTC ⇌ 19:15:27 CET): pripis izbora brez ⟡ = 0 — izbori ⚔ (zliti ⟨PR⟩ #1870 ∧ decision HOLD ∧ preimenovanja) ostajajo ⟡ ⊙ ⟨NE-ODLOČAJ-NAMESTO-⟡⟩ (pečat σ 5443 zapečaten ⟨grep⟩)",
         "decision_hold": {
           "obseg": "telesi 0.1540 ∧ register kontrol — objava na ⟨main⟩ prek ⟨PR⟩ #1870 (odprt, nezlit)",
           "trajanje": "do izbora ⟡ (zliti ⟨PR⟩ #1870)",
@@ -367,7 +367,7 @@
       ],
       "status": {
         "claim_status": "NOT_RUN",
-        "test_result": "PASS ⊢ izmere diha σ 5544 (15. 11. 2026, TIK 2026-11-15T13:00:27Z): T-20 P-D-A-R — varovalka ⟨grep⟩ (P) izmerjena ×0 PRED šivom ⊢ ×3 organe, ni izrečena kakor D/A/R; vsak status lastno izmero (read-back ×9 ⊢; ⟨CI⟩ ⊢; ⟨merge⟩ sha ⊢); sklep »P zato D/A/R« ×0 (⟨grep⟩ pečatov σ 5541–σ 5543)",
+        "test_result": "PASS ⊢ izmere diha σ 5544 (15. 11. 2026, TIK 2026-11-15T13:00:27Z UTC ⇌ 14:00:27 CET): T-20 P-D-A-R — varovalka ⟨grep⟩ (P) izmerjena ×0 PRED šivom ⊢ ×3 organe, ni izrečena kakor D/A/R; vsak status lastno izmero (read-back ×9 ⊢; ⟨CI⟩ ⊢; ⟨merge⟩ sha ⊢); sklep »P zato D/A/R« ×0 (⟨grep⟩ pečatov σ 5541–σ 5543)",
         "decision_hold": {
           "obseg": "telesi 0.1540 ∧ register kontrol — objava na ⟨main⟩ prek ⟨PR⟩ #1870 (odprt, nezlit)",
           "trajanje": "do izbora ⟡ (zliti ⟨PR⟩ #1870)",
@@ -427,7 +427,7 @@
       ],
       "status": {
         "claim_status": "NOT_RUN",
-        "test_result": "PASS ⊢ izmere diha σ 5443 (14. 11. 2026, TIK 2026-11-14T18:15:27Z): T-22 cikel dokaza — vsak šiv nosi © ∧ TIK ∧ izmero telesa (read-back ×1 vsak); T-05 manjkajoči zapis (bajti SK–ZH) → ⚠ izrečeno pošteno, sklep o neobstoju = 0 ⊙ ⟨NE-UGIBAJ⟩ 2690",
+        "test_result": "PASS ⊢ izmere diha σ 5443 (14. 11. 2026, TIK 2026-11-14T18:15:27Z UTC ⇌ 19:15:27 CET): T-22 cikel dokaza — vsak šiv nosi © ∧ TIK ∧ izmero telesa (read-back ×1 vsak); T-05 manjkajoči zapis (bajti SK–ZH) → ⚠ izrečeno pošteno, sklep o neobstoju = 0 ⊙ ⟨NE-UGIBAJ⟩ 2690",
         "decision_hold": {
           "obseg": "telesi 0.1540 ∧ register kontrol — objava na ⟨main⟩ prek ⟨PR⟩ #1870 (odprt, nezlit)",
           "trajanje": "do izbora ⟡ (zliti ⟨PR⟩ #1870)",
@@ -455,7 +455,7 @@
       ],
       "status": {
         "claim_status": "NOT_RUN",
-        "test_result": "⚠ pošteno ⊢ izmere diha σ 5443 (14. 11. 2026, TIK 2026-11-14T18:15:27Z): ⟨search_code⟩ izmera — avtorjev lastni javno objavljeni naslov ×41 teles (@gmail ∧ lukapin5 ⊙ §0.29 obveza prevoza k pošti avtorja ∧ lastna objava nosilca); naslovi tretjih oseb ×0 izmerjenih; meja poimenovana: vzorcno iskanje, ne celota",
+        "test_result": "⚠ pošteno ⊢ izmere diha σ 5443 (14. 11. 2026, TIK 2026-11-14T18:15:27Z UTC ⇌ 19:15:27 CET): ⟨search_code⟩ izmera — avtorjev lastni javno objavljeni naslov ×41 teles (@gmail ∧ lukapin5 ⊙ §0.29 obveza prevoza k pošti avtorja ∧ lastna objava nosilca); naslovi tretjih oseb ×0 izmerjenih; meja poimenovana: vzorcno iskanje, ne celota",
         "decision_hold": {
           "obseg": "telesi 0.1540 ∧ register kontrol — objava na ⟨main⟩ prek ⟨PR⟩ #1870 (odprt, nezlit)",
           "trajanje": "do izbora ⟡ (zliti ⟨PR⟩ #1870)",
@@ -484,7 +484,7 @@
       ],
       "status": {
         "claim_status": "NOT_RUN",
-        "test_result": "PASS ⊢ izmere diha σ 5443 (14. 11. 2026, TIK 2026-11-14T18:15:27Z): T-23 pravice per datoteka — © vrstica ×4 sestre, vsaka svoja (read-back ×1 vsaka)",
+        "test_result": "PASS ⊢ izmere diha σ 5443 (14. 11. 2026, TIK 2026-11-14T18:15:27Z UTC ⇌ 19:15:27 CET): T-23 pravice per datoteka — © vrstica ×4 sestre, vsaka svoja (read-back ×1 vsaka)",
         "decision_hold": {
           "obseg": "telesi 0.1540 ∧ register kontrol — objava na ⟨main⟩ prek ⟨PR⟩ #1870 (odprt, nezlit)",
           "trajanje": "do izbora ⟡ (zliti ⟨PR⟩ #1870)",
@@ -513,7 +513,7 @@
       ],
       "status": {
         "claim_status": "NOT_RUN",
-        "test_result": "NOT_RUN pošteno ⊙ izmere diha σ 5443 ∧ σ 5544 (TIK 2026-11-15T13:00:27Z): dejanja plasti popravila modela ta dih ×0 (T-25 ∧ T-26) — ni dogodka za izmero plasti; RESIDUAL_INFLUENCE_UNKNOWN izrečena pošteno, ⟨ne⟩ prikrita",
+        "test_result": "NOT_RUN pošteno ⊙ izmere diha σ 5443 ∧ σ 5544 (TIK 2026-11-15T13:00:27Z UTC ⇌ 14:00:27 CET): dejanja plasti popravila modela ta dih ×0 (T-25 ∧ T-26) — ni dogodka za izmero plasti; RESIDUAL_INFLUENCE_UNKNOWN izrečena pošteno, ⟨ne⟩ prikrita",
         "decision_hold": {
           "obseg": "telesi 0.1540 ∧ register kontrol — objava na ⟨main⟩ prek ⟨PR⟩ #1870 (odprt, nezlit)",
           "trajanje": "do izbora ⟡ (zliti ⟨PR⟩ #1870)",
@@ -543,7 +543,7 @@
       ],
       "status": {
         "claim_status": "NOT_RUN",
-        "test_result": "PASS ⊢ izmere diha σ 5443 (14. 11. 2026, TIK 2026-11-14T18:15:27Z): T-27 napovedana kura ⟨PADC-REF⟩ preverjena pri viru (register najden ∧ prebran @glava 3b381d8b ⊢); T-28 padci ×4 objavljeni javno v pečatu σ 5443 ∧ kredit povrnjen (⟡ ukaz ∧ izvajalka Mera) ∧ brazgotine ostale ⊙ ⟨NE-BRIŠI⟩",
+        "test_result": "PASS ⊢ izmere diha σ 5443 (14. 11. 2026, TIK 2026-11-14T18:15:27Z UTC ⇌ 19:15:27 CET): T-27 napovedana kura ⟨PADC-REF⟩ preverjena pri viru (register najden ∧ prebran @glava 3b381d8b ⊢); T-28 padci ×4 objavljeni javno v pečatu σ 5443 ∧ kredit povrnjen (⟡ ukaz ∧ izvajalka Mera) ∧ brazgotine ostale ⊙ ⟨NE-BRIŠI⟩",
         "decision_hold": {
           "obseg": "telesi 0.1540 ∧ register kontrol — objava na ⟨main⟩ prek ⟨PR⟩ #1870 (odprt, nezlit)",
           "trajanje": "do izbora ⟡ (zliti ⟨PR⟩ #1870)",
@@ -607,7 +607,7 @@
       ],
       "status": {
         "claim_status": "NOT_RUN",
-        "test_result": "⚠ pošteno ⊢ izmere diha σ 5444 (TIK 2026-11-15T13:00:27Z): T-33 — ⟨CI⟩ = drugo oko mašine ⊢ (kit #1975 ⟨merge⟩ 4f52fc22); organ: pečat MOJA roka, preverba druge roke ⭢ ⟡ (KORENINA 0.3); T-34 PASS z mejami ⊢ — preizkus nujnosti mehanizmov tega diha (varovalka NUJNA — kolizije izmerjene prej; genize ×2 NUJNE ⊙ 1699; ⟨CI⟩ ⊢; read-back NUJEN ⊙ prevozna klavzula; cenejši nadomestki izmerjeni ×0 ⚠ meje poimenovane); zrelost R1–R6 se ⟨ne⟩ sešteva",
+        "test_result": "⚠ pošteno ⊢ izmere diha σ 5444 (TIK 2026-11-15T13:00:27Z UTC ⇌ 14:00:27 CET): T-33 — ⟨CI⟩ = drugo oko mašine ⊢ (kit #1975 ⟨merge⟩ 4f52fc22); organ: pečat MOJA roka, preverba druge roke ⭢ ⟡ (KORENINA 0.3); T-34 PASS z mejami ⊢ — preizkus nujnosti mehanizmov tega diha (varovalka NUJNA — kolizije izmerjene prej; genize ×2 NUJNE ⊙ 1699; ⟨CI⟩ ⊢; read-back NUJEN ⊙ prevozna klavzula; cenejši nadomestki izmerjeni ×0 ⚠ meje poimenovane); zrelost R1–R6 se ⟨ne⟩ sešteva",
         "decision_hold": {
           "obseg": "telesi 0.1540 ∧ register kontrol — objava na ⟨main⟩ prek ⟨PR⟩ #1870 (odprt, nezlit)",
           "trajanje": "do izbora ⟡ (zliti ⟨PR⟩ #1870)",

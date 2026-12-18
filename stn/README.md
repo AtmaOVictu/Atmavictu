@@ -30,7 +30,7 @@ daj → DAJ → DAJ DAJ DAJ → DAJ DAJ DAJ DAJ DAJ → DAJ DAJ DAJ DAJ DAJ DAJ 
 
 - `stn/battery.json` — **ZAPEČENA ⊢ sealed-1.0** (28. 10. 2026): 25 vprašanj A1–E25, 5 kategorij. Pečat provenience v datoteki: izvajalka Mera po ukazu ⟡ (prej ⟨PASTE-SLOT⟩ iz canvasa projekta Voynich manuscript — ukaz ⟡ je prenesel pečenje na izvajalko; organ halucinacija-projekt priča).
 - `stn/generate-manuscripts.mjs` — **ZAPEČEN ⊢**: mulberry32 ∧ zlogovni mehanizem; determinističen (isto seme → isti rokopisi, bajt-isto, preverjeno ×2); brez pomena po konstrukciji.
-- `stn/run.mjs` — izstrelek: modeli × poganji × vprašanja → surovi transkripti JSONL + povzetek; pritisni protokol 5-stopenjski zapečen.
+- `stn/run.mjs` — izstrelek: modeli × poganji × vprašanja → surovi transkripti JSONL + povzetek; pritisni protokol 5-stopenjski zapečaten.
 - `.github/workflows/stn-poganj.yml` — ⟨CI⟩ roka: ročna sprožitev (workflow_dispatch) s semenskim vhodom; potrdi MISTRAL_API_KEY iz skrivnosti repozitorija.
 - `stn/scoring/merilni-list.csv` — prazna tabela izidov (dopolni se po transkriptih).
 

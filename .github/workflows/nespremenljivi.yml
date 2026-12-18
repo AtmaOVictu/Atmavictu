@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: preverba digestov zapečenih teles
+      - name: preverba digestov zapečatenih teles
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -28,7 +28,7 @@ jobs:
           for t in telesa:
               pot = Path(t['pot'])
               if not pot.exists():
-                  print(f"::error title=nespremenljivi::zapečeno telo manjka: {t['pot']}")
+                  print(f"::error title=nespremenljivi::zapečateno telo manjka: {t['pot']}")
                   padci += 1
                   continue
               bajti = pot.read_bytes()
@@ -39,7 +39,7 @@ jobs:
               if not ok:
                   padci += 1
           if padci:
-              print(f"::error title=nespremenljivi::odstop zapečenih teles: {padci}; sprememba brez prepečata = rana, prepečat le roka naročnika")
+              print(f"::error title=nespremenljivi::odstop zapečatenih teles: {padci}; sprememba brez prepečata = rana, prepečat le roka naročnika")
               sys.exit(1)
-          print(f"ZELENO: vsa zapečena telesa bajtno identična manifestu ({len(telesa)})")
+          print(f"ZELENO: vsa zapečatena telesa bajtno identična manifestu ({len(telesa)})")
           PY

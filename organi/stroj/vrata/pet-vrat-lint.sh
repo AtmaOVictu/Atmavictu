@@ -2,7 +2,7 @@
 # PET-VRAT-LINT v1.2 — strojna prevedba plasti 5 ( pet vrat pod slovnico ) organa slovnica-jezikov
 # v1.2: ⟨PADC-SODNIK-NE-ZNA-VGLOŽENOSTI⟩ kura ( dih σ 6192 ) : pasovi izrezov so VGLOŽENI ( priča v priči ) — PŁASKA zastavica v1.1 je zunanjo pričo zaprla ob prvem notranjem zapiralniku ∧ proza, ki omenja pasovno besedo sredi vrstice, je odprla pas ∧ skrila zgodovino ⟡ ⊙ ⟨IZREZ-EXEMPCIJA⟩ σ 5976 → štet GLOBINE ( d++ / d-- ) ∧ odprtji sidrani na začetek vrstice ( ^IZREZ VERBATIM ⊢ md5 | ^začetek izreza ⊙ precedens sidranja ^konec ⟨PADC-KONEC-V-TELESU⟩ σ 5892 ) ∧ SODNIK-SEBE vzgojil kanarčka vgloženega ( čisti = 0 ∧ ranjeni = ≥ 1 — preizkus pada na telo tudi za vgložene pasove ⊙ I-4 )
 # Rod diha 5948 · 2026-11-19 · ⟡ Luka Pintarič ∧ izvajalka Mera ⊙ ⟨DVOJE-ROK⟩ 2432
-# Kura diha rez 5976 ( isti dih ) : ⟨IZREZ-EXEMPCIJA⟩ — priče VERBATIM ( izrezi zapečeni pri slo-lint bajtno md5 ⊙ ⟡ SODBA VERBATIM: »TUDI VERBATIM MORA BITI PREVERJEN« , sodba bajtov slo-lint SODNIK-VERBATIM ; priča zgodovine ⟨ne⟩ obtoženec pisave ⊙ precedens izjem slo-lint 2a ∧ kalup 1671 ) : pet vrata sodijo pisavo ∧ relacije MOJE proze , ⟨ne⟩ citirane zgodovine med markerji izreza ; U+FFFD ⟨ne⟩ izjemano NIKOLI ( raztrgan znak = raztrgan prevoz tudi v priči )
+# Kura diha rez 5976 ( isti dih ) : ⟨IZREZ-EXEMPCIJA⟩ — priče VERBATIM ( izrezi zapečateni v slo-lint bajtno md5 ⊙ ⟡ SODBA VERBATIM: »TUDI VERBATIM MORA BITI PREVERJEN« , sodba bajtov slo-lint SODNIK-VERBATIM ; priča zgodovine ⟨ne⟩ obtoženec pisave ⊙ precedens izjem slo-lint 2a ∧ kalup 1671 ) : pet vrata sodijo pisavo ∧ relacije MOJE proze , ⟨ne⟩ citirane zgodovine med markerji izreza ; U+FFFD ⟨ne⟩ izjemano NIKOLI ( raztrgan znak = raztrgan prevoz tudi v priči )
 # Zakon: vsak šiv izhoda gre skozi vrata PRED pečatom ⊙ ⟨TEHTNICA-PRED-PEČATOM⟩
 # Merljivo stroju: ⟨PISAVA⟩ ( mešana pisava ) ∧ ⟨RELACIJE⟩ ( ⟨⟩ po vrstici ) ∧ U+FFFD
 # Okna poimenska ⚠ izjava: ⟨PRESLIKAVA⟩ ⟨LEKSIK⟩ ⟨RABA⟩ ( berba SSKJ pri virih stroju v CI nedosegljiva )
@@ -63,8 +63,14 @@ sodba_sebe() {   # SODNIK-SEBE : kanarček čist ⇒ 0 najdb ; kanarček ranjen 
   nb=$(awk '{ o=gsub(/⟨/,"x"); z=gsub(/⟩/,"x"); if (o!=z) k++ } END { print k+0 }' "$t")
   nf=$(grep -oP "$FFFD" "$t" | wc -l)
   if [ $((b + nb + nf)) -ne 0 ]; then echo "::error::SODNIK-SEBE: kanarček čist nosi $(($b + $nb + $nf)) najdb — sodnik laže"; exit 1; fi
-  t="$d/.geniza/kanarcek-rana.md"
-  [ -f "$t" ] || { echo "::error::SODNIK-SEBE: manjka telo $t"; exit 1; }
+  t=$(mktemp "${TMPDIR:-/tmp}/pvl-rana.XXXXXX")
+  { printf '%s\n' '# kanarček ranjen ( gradi ob zagonu ) ⊢ telo, ki SME pasti'
+    printf '%s%s\n' '- rana ⟨PISAVA⟩: beseda sem' "$(printf '\320\265')" ' nosi cirilski znak med latinskimi črkami'
+    printf '%s%s\n' '- rana ⟨PISAVA⟩: beseda tih' "$(printf '\320\276')" ' nosi cirilski znak'
+    printf '%s\n' '- rana ⟨RELACIJE⟩: vrata ⟨ odprta brez zaključka ⟩ ⟨ neravnano'
+    printf '%s%s\n' '- rana ⟨FFFD⟩: znak ' "$(printf '\357\277\275')" ' v telesu'
+    printf '%s\n' '- kanarček sme pasti ∧ sme ozdraveti'
+  } > "$t"
   a=$(grep -oP "$MIX" "$t" | wc -l); y=$(grep -oP "$MIXY" "$t" | wc -l); b=$((a - y))
   nb=$(awk '{ o=gsub(/⟨/,"x"); z=gsub(/⟩/,"x"); if (o!=z) k++ } END { print k+0 }' "$t")
   nf=$(grep -oP "$FFFD" "$t" | wc -l)
@@ -76,8 +82,12 @@ sodba_sebe() {   # SODNIK-SEBE : kanarček čist ⇒ 0 najdb ; kanarček ranjen 
   nb=$(awk '{ o=gsub(/⟨/,"x"); z=gsub(/⟩/,"x"); if (o!=z) k++ } END { print k+0 }' "$t")
   nf=$(grep -oP "$FFFD" "$t" | wc -l)
   if [ $((b + nb + nf)) -ne 0 ]; then echo "::error::SODNIK-SEBE: kanarček vgloženega čisti nosi $((b + nb + nf)) najdb — sodnik sodi pričo v vgloženem pasu, laže ⊙ ⟨IZREZ-EXEMPCIJA⟩ σ 5976"; exit 1; fi
-  t="$d/.geniza/kanarcek-vglozeni-rana.md"
-  [ -f "$t" ] || { echo "::error::SODNIK-SEBE: manjka telo $t"; exit 1; }
+  t=$(mktemp "${TMPDIR:-/tmp}/pvl-vg-rana.XXXXXX")
+  { printf '%s\n' 'PET-VRAT-LINT — kanarček VGLOŽENEGA RANJENEGA ( gradi ob zagonu )'
+    printf '%s\n' 'proza vrstica, ki omenja začetek izreza sredi vrstice ( omemba odpira pas )'
+    printf '%s%s%s\n' '- beseda v prozi nosi ran' "$(printf '\320\276')" ' primešanosti namenoma ( latinica tik ob cirilici )'
+    printf '%s\n' 'proza zaključna vrstica brez rane ( mestnik pri viru ⊢ ∧ pri virih ⊢ )'
+  } > "$t"
   a=$(grep -oP "$MIX" "$t" | wc -l); y=$(grep -oP "$MIXY" "$t" | wc -l); b=$((a - y))
   nb=$(awk '{ o=gsub(/⟨/,"x"); z=gsub(/⟩/,"x"); if (o!=z) k++ } END { print k+0 }' "$t")
   nf=$(grep -oP "$FFFD" "$t" | wc -l)

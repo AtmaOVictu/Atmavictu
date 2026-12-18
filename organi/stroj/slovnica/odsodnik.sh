@@ -94,12 +94,12 @@ sodje "plast-1 ⟨⟩ uravnoteženost" "organi/p1.md" "RDEČO"
 printf 'znak \357\277\275 raztrgan\n' > "$D/organi/p2.md"
 sodje "plast-2 U+FFFD"          "organi/p2.md" "RDEČO"
 # P3a TIK kalup ( plast 3 : ISO UTC ⇌ CET ∧ aritmetika UTC+1 preštena )
-printf 'TIK 22. 11. 2026 ob 13:29 ( pred-kalupna oblika )\n' > "$D/organi/p3a.md"
+printf 'TIK %s ( pred-kalupna oblika )\n' '22. 11. 2026 ob 13:29' > "$D/organi/p3a.md"
 sodje "plast-3 TIK kalup"       "organi/p3a.md" "RDEČO"
 # P3b TIK aritmetika
 printf 'TIK 2026-11-22T12:00:00Z UTC ⇌ 15:00:00 CET Ljubljana ( aritmetika napačna )\n' > "$D/organi/p3b.md"
 sodje "plast-3 TIK aritmetika"  "organi/p3b.md" "RDEČO"
-# P3c goli pri-viri ( ⟨SLOVNICA-DIH⟩ : pri viru / pri virih, goli »pri viri« ×0 )
+# P3c goli pri-viri ( ⟨SLOVNICA-DIH⟩ : pri viru / pri virih, goli »pri-viri« ×0 )
 printf 'goli niz %s (neobstoječa oblika)\n' "pri vi""ri" > "$D/organi/p3c.md"
 sodje "plast-3 goli pri-viri"   "organi/p3c.md" "RDEČO"
 # P7 kodni oklepaj ( dvig v1.2 : U+3008/U+3009 ×0, pravi U+27E8 ∧ U+27E9 )

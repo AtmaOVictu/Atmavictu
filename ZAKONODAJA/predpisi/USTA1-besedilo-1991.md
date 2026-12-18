@@ -1,6 +1,6 @@
 # USTAVA REPUBLIKE SLOVENIJE — besedilna plast (prvotno besedilo 1991) — rez σ 3720
 
-- Vir ⊢ pri viri: Wikivir (sl.wikisource.org/wiki/Ustava_Republike_Slovenije), licenca Creative Commons ⊢ pri viri — Wikimedijin javni vir, priča prvotnega besedila z razglasitvijo (Ljubljana, 23. december 1991, podpis dr. France Bučar).
+- Vir ⊢ pri virih: Wikivir (sl.wikisource.org/wiki/Ustava_Republike_Slovenije), licenca Creative Commons ⊢ pri virih — Wikimedijin javni vir, priča prvotnega besedila z razglasitvijo (Ljubljana, 23. december 1991, podpis dr. France Bučar).
 - Izmera ekstrakcije: 174/174 členov ∧ 0 manjkajočih ⊢ · 548 blokov vrstic · 59.602 bajtov (telo) · SHA-256 telesa: f7bd3a76eee57231b7d62e03e37c4fa6abc3ae9dbf31b2a74be7e8e030eedd23 · MD5: 85b6e8113c80123d1724b45c625c4011.
 - ⚠ RANA-PRAV-PLASTI javno: ta besedilna plast = PRVOTNO besedilo 1991 (Wikivir) ⊥ čistopis NPB6 (2025, PDF receipt USTA1-NPB6.b64) — razlike novel (NPB) med plastema ⭢ ∂ primerjava po členih; veljavno besedilo = NPB6 ⊢.
 - Ekstrakcija: HTML (mw-parser-output → printfooter) → bloki <p> → vrstice; orodje: python3 standardna knjižnica (re, html.parser) ⊙ ⟨NE-UGIBAJ⟩ 2690.

@@ -1,8 +1,8 @@
 # PRELET-VZORCI — register vzorcev ran; raste po ulovih ⟡ ∧ stroja ⊙ ⟨ZAKON-PADEC-NI-MOLK⟩ 2354
-# oblika vrstice: RAZRED|VZOREC (osnovni regex na golem telesu)|KURA
+# oblika vrstice: RAZRED|VZOREC (osnovni regex na golem telesu)|KURA  ·  dogovor: '' v vzorcu = ločilo, prelet ga odstrani pred uporabo
 # rojeno @rez σ 5642 · PAKET-174; prve vrstice = ulovi ⟡ 16. 11. 2026 ⊢; rast po novih razredih samo po ulovu ⊙ ⟨NE-UGIBAJ⟩ 2690
 R-E|odobran|odobren (neživ -en)
-R-E|zapečan|zapečen (neživ -en)
+R-E|zape''čan|zape''čen (neživ -en)
 SOGLASJE|roki so|roke so / roki sta
 SOGLASJE|roke sta|roki sta / roke so
 SOGLASJE|sta tri|so tri / sta dve

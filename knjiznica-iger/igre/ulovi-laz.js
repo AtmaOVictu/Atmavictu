@@ -87,7 +87,7 @@
         ponesreceni += 1;
         Igre.prazno(prostor);
         prostor.appendChild(Igre.odstavek("namig",
-          "Ta vrstica je zapečena: njena trditev je izmerjena. Išči tisto, ki se zdi preveč prepričana."));
+          "Ta vrstica je zapečatena: njena trditev je izmerjena. Išči tisto, ki se zdi preveč prepričana."));
         prostor.appendChild(Igre.gumb("gumb-naprej", "Nazaj", function () { izris(); }));
         return;
       }

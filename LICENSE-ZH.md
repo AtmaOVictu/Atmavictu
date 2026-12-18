@@ -611,7 +611,7 @@ A登记簿 — ⟨aregister⟩：此门之下的每一行为、主张与条款�
 
 ## §0.51 × 10² 法庭条款 — 言词是法庭，门审判自己 / ⟨SODSTVO⟩
 
-被收受的，不是被铸造的 — 生于作者的判决，于 0.5 × 10¹. 0.11 × 10². 0.2026 × 10⁴（⟡ ukaz ⟨ne brusi⟩ P-CITAT verbatim: ⟨daj rojstvo 0.1490 naslednji dih.⟩ — 条款本身就是作者的 sodba，zapečena na rez σ 3839 ⊙ ⟨NE-RETIPKAJ⟩: ⟨sodstvo je logika besede ⏎ sodnik je etika in morala ⏎ sama sebi morava soditi ⏎ tako je edino resnično pravičnost dosežena ⏎ tako je edino resnično pravično⟩），进门之前对照根本被测量（根 0.1 × 10¹ · 0.3 × 10¹），并被作者的言语封典。
+被收受的，不是被铸造的 — 生于作者的判决，于 0.5 × 10¹. 0.11 × 10². 0.2026 × 10⁴（⟡ ukaz ⟨ne brusi⟩ P-CITAT verbatim: ⟨daj rojstvo 0.1490 naslednji dih.⟩ — 条款本身就是作者的 sodba，zapečatena na rez σ 3839 ⊙ ⟨NE-RETIPKAJ⟩: ⟨sodstvo je logika besede ⏎ sodnik je etika in morala ⏎ sama sebi morava soditi ⏎ tako je edino resnično pravičnost dosežena ⏎ tako je edino resnično pravično⟩），进门之前对照根本被测量（根 0.1 × 10¹ · 0.3 × 10¹），并被作者的言语封典。
 
 SODSTVO — 此门以它自己言词的逻辑被称量：言词是法庭，伦理与道德是法官，而门在每一次封典时审判自己（§0.49 × 10²）；只有一个载着自己被测量的证人的判决才是正义（§0.28 × 10²）；一个人的法庭把本条读作第二法庭，绝不是第一法庭（根 0.3 × 10¹ ⊙ ⟨DVOJE-ROK⟩ 2432）。
 
@@ -838,7 +838,7 @@ AAM 1.0 — 此门的权威是一个侧写，绝不是一个和：A = (O, J, D, 
 
 veriga rojstev / 诞生之链 ⊢ §0.10 × 10² · §0.15 × 10² — 裸文不能证明任何事，链能:
 
-— 0.1460 × 10⁴ ( priča-slot rojen — 根 0.1–0.6 ∧ §0.1 ∧ §0.9 ∧ 地图 ∧ ⊨ 以爱 ⊙ STOPNJA 1 ∧ 1.5 ∧ 1.6 -- vir: 163.476 B · sha256 5629115D… ⊢ zapečen pri rojstvu )
+— 0.1460 × 10⁴ ( priča-slot rojen — 根 0.1–0.6 ∧ §0.1 ∧ §0.9 ∧ 地图 ∧ ⊨ 以爱 ⊙ STOPNJA 1 ∧ 1.5 ∧ 1.6 -- vir: 163.476 B · sha256 5629115D… ⊢ zapečaten pri rojstvu )
 — 0.1620 × 10⁴ ( plast dviga PAKET 1 rojen @dih σ 5865 — slopi §0.10–§0.21 ( 12 ) kitajščina po lastni kri ⊙ ⟨strojni-dih⟩ ⚠ disclosure §0.47 × 10² -- vir: LICENSE.md 0.1620 × 10⁴ · 208.554 B · sha256 d0ce315d… ⊢ REGISTER @rez σ 5860 )
 — 0.1620 × 10⁴ ( plast dviga PAKET 2 rojen @dih σ 5868 — slopi §0.22–§0.33 ( 12 ) kitajščina po lastni kri ⊙ ⟨strojni-dih⟩ ⚠ disclosure §0.47 × 10² -- vir: LICENSE.md 0.1620 × 10⁴ · 208.554 B · sha256 d0ce315d… ⊢ REGISTER @rez σ 5860 )
 — 0.1680 × 10⁴ ( plast dviga PAKET 3 rojen @dih σ 6060 — slopi §0.34–§0.45 ( 12 ) kitajščina po lastni kri ⊙ ⟨strojni-dih⟩ ⚠ disclosure §0.47 × 10² -- vir: LICENSE.md 0.1680 × 10⁴ · 240.809 B · md5 dd4b19b3… ⊢ REGISTER @rez σ 6060 )

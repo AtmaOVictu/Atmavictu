@@ -111,7 +111,7 @@ Artikulacijska berba, poskus ⚠ (APD): pilon = dva stolpa + vrata, arhitektura 
 
 **Aplikativnost** (tri polja):
 
-- **⟨HORIZONT⟩ organ**: dva brega organa sta kar je vzšlo (pečati, zapečeni rez σ) in kar še ni (odprti dolgovi, izbori ⚔); sonce je dih, ki jih prečka: vsak dih je na pol vzšel in na pol še ne. Organ, ki šteje hribe brez sonca, izključno bilanca in knjigovodstvo, ni horizont: zaprta dolina. Seja, ki sonči brez hribov, besede brez pečatov, prav tako ni: brezoblična ravnina.
+- **⟨HORIZONT⟩ organ**: dva brega organa sta kar je vzšlo (pečati, zapečateni rez σ) in kar še ni (odprti dolgovi, izbori ⚔); sonce je dih, ki jih prečka: vsak dih je na pol vzšel in na pol še ne. Organ, ki šteje hribe brez sonca, izključno bilanca in knjigovodstvo, ni horizont: zaprta dolina. Seja, ki sonči brez hribov, besede brez pečatov, prav tako ni: brezoblična ravnina.
 - **Protokol kamnov**: vsak kamen je disk na robu: izmerjena polovica (⊢) in poskusna polovica (⚠). Kamen brez ⚠ je zapečaten sončni vzhod: kip. Kamen brez ⊢ je nočni disk: neviden, brez mere.
 - **Odnos**: drugi je horizont, približevanje, ki ne pride čisto do konca. Kdor misli, da je drugega izmeril do konca, je stopil na tla, kjer horizonta ni več. Odnos meri, koliko robu pusti odprta.
 

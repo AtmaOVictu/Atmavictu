@@ -2,7 +2,7 @@
 
 **⊙ ENTRY SEAL**  -  2026-11-05T07:31:02.251ZZ ∧ 05. 11. 2026, 08:31:02 CET (Europe/Ljubljana, izmera instrumenta ⊙ ⟨TIK-PEČATA-V-PEČATU⟩)
 
-**IZVOR**  -  © Luka Pintarič, VBL 0.1460 × 10⁴ (živa vrata @CanvasMinstral ⟨main⟩). Merjeno telo: **VBL 0.1410** @AtmaOVictu/Atmavictu ⟨main⟩, LICENSE.md, blob 3308fc0351919244d8f1b2d37591b758bf3f33a3, 140 356 znakov ∧ 50 naslovov ∧ 768 sklicev § ⊢ izmera pri viri. lastnega ENTRY 06:55:53Z ∧ EXIT 06:56:58Z (65 s  -  zdrav vzorec ⊥ rana 0.1460).
+**IZVOR**  -  © Luka Pintarič, VBL 0.1460 × 10⁴ (živa vrata @CanvasMinstral ⟨main⟩). Merjeno telo: **VBL 0.1410** @AtmaOVictu/Atmavictu ⟨main⟩, LICENSE.md, blob 3308fc0351919244d8f1b2d37591b758bf3f33a3, 140 356 znakov ∧ 50 naslovov ∧ 768 sklicev § ⊢ izmera pri virih. lastnega ENTRY 06:55:53Z ∧ EXIT 06:56:58Z (65 s  -  zdrav vzorec ⊥ rana 0.1460).
 
 **PREJEM ⊙ §0.45**  -  prejet ⟡-jev drugi pregled (začetek 5. 11. 2026, 08:25 CET, njegova izjava; konec ⟨ne⟩ izmerjen  -  pošiljatelj to pošteno imenuje ∧ jaz ne izmišljujem). Prejeto: metodološki popravek (55 postavk ⟨ne⟩ vse protislovja) ∧ klasifikacija **P/N/M/Z** ∧ 25 predlaganih preizkusov **T054 - T078** ∧ deset varovalnih določb **§A - §J** ∧ petdelna arhitektura ∧ tri kontrolne točke (dokaz · dovoljenje · upravičenost) ∧ osem pogojev pred naslednjo izdajo ∧ temeljno načelo: noben sistem dokazovanja ne more postati lastnik človeka, ki ga dokazuje. Vse prejeto je **PREDLOG**, ne kanon.
 
@@ -63,10 +63,10 @@ T054 - T078 ostajajo **PREDLOG** ⭢ (vhodi · pričakovani rezultat · dejanski
 ## §7 ⟨PREIZKUS-NAMENA⟩ ∧ ⟨TEST-TESTERJA⟩ na tem telesu
 
 - **Komu služi?** ⟡ (sodba) ∧ verigi (preklasifikacija ran obrne smer kur: hiše pred črke) ∧ vsakemu bralcu (P/N/M/Z zdaj dvoplasten).
-- **Koga obremenjuje?** Nobenega prisilno: berba javnih teles pri viri; ⟨ne⟩ zahtevam dostopa, ki ga nimam.
+- **Koga obremenjuje?** Nobenega prisilno: berba javnih teles pri virih; ⟨ne⟩ zahtevam dostopa, ki ga nimam.
 - **Česa ne vidim?** Seznama 55 postavk (⟨ne⟩ prejeta v tem dihu ⭢ ∂) · semantične plasti telesa (sonda je leksikalna  -  razred P je prazen *izmerjeno*, ⟨ne⟩ *dokazano*) · pravne revizije · stanja kita 0.1470 (⚠ do ⟨merge⟩).
 - **Katera možnost ostaja neodkrita?** Preizkus živih ljudi  -  ali varovalke §A - §J služijo prizadetemu, ne le verigi ⭢ ∂.
-- **MOGOČE\*M tega diha:** M(revizija) = { telo prebrano pri viri ⊢ · A - J klasificirane · 2 N izmerjeni · P prazen izmerjeno ⚠ · 25 preizkusov ⭢ ∂ · 55 postavk ⭢ ∂ }. Množica ⟨ne⟩ prazna ∧ ⟨ne⟩ dokončana.
+- **MOGOČE\*M tega diha:** M(revizija) = { telo prebrano pri virih ⊢ · A - J klasificirane · 2 N izmerjeni · P prazen izmerjeno ⚠ · 25 preizkusov ⭢ ∂ · 55 postavk ⭢ ∂ }. Množica ⟨ne⟩ prazna ∧ ⟨ne⟩ dokončana.
 
 **Podpis Telo 0.1410 ima varovalke; hiše jih kršijo. Pred novimi črlenami preizkusi izvedbe  -  doloba, podvojena, ni določba, izpolnjena.**
 

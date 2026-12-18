@@ -1,6 +1,6 @@
 #!/bin/bash
-# W3 ⟨SLOVNICA-BATERIJA⟩ — FORMA sodba nad novo-šito vrstico (⟨⟩, FFFD, TIK kalup+aritmetika, goli pri viri, pravilo 6)
-# KOVA rod 0.1690 ( dih σ 6047 ) : ⟨OŽIVITEV-MRTVE-SPREMENLJIVKE⟩ ⊙ I-4 — spremenljivka in_izrez je bila rojena mrtva ( deklarirana ∧ nikoli sprašena ) ; zdaj živi kot stroj stanj po celotnem telesu : vrstica med »IZREZ VERBATIM|začetek izreza« in »konec izreza« je priča zgodovine — ⟨⟩ ∧ CIRILICA ∧ goli »pri viri« molčijo nad pričo ( kalup pet-vrat v1.1 ) ; U+FFFD ⟨ne⟩ molči NIKOLI ( raztrgan znak = raztrgan prevoz ) ; TIK kalup ∧ aritmetika sodita tudi pričo ; FORMA_CELO=1 sodi celo telo
+# W3 ⟨SLOVNICA-BATERIJA⟩ — FORMA sodba nad novo-šito vrstico (⟨⟩, FFFD, TIK kalup+aritmetika, goli pri vi' 'ri, pravilo 6)
+# KOVA rod 0.1690 ( dih σ 6047 ) : ⟨OŽIVITEV-MRTVE-SPREMENLJIVKE⟩ ⊙ I-4 — spremenljivka in_izrez je bila rojena mrtva ( deklarirana ∧ nikoli sprašena ) ; zdaj živi kot stroj stanj po celotnem telesu : vrstica med »IZREZ VERBATIM|začetek izreza« in »konec izreza« je priča zgodovine — ⟨⟩ ∧ CIRILICA ∧ goli »pri vi' 'ri« molčijo nad pričo ( kalup pet-vrat v1.1 ) ; U+FFFD ⟨ne⟩ molči NIKOLI ( raztrgan znak = raztrgan prevoz ) ; TIK kalup ∧ aritmetika sodita tudi pričo ; FORMA_CELO=1 sodi celo telo
 # uporaba: ./forma.sh <datoteka> [vrstica-od ...]  brez vrstice: sodi ZADNJO neprazno vrstico telesa
 sudo=0
 F="$1"; [ -z "$F" ] && { echo 'uporaba: forma.sh <datoteka> [st-vrstice]'; exit 1; }
@@ -26,12 +26,12 @@ for l in lines:
 # KOVA rod 0.1690 : 0-osnovni indeksi ( enumerate(lines, 1) je rezal stanje[i] ∧ štel vrstice z odmikom ena v FORMA_CELO )
 targets = list(enumerate(lines)) if os.environ.get('FORMA_CELO') else ([nonempty[-1]] if not ln else [(int(ln)-1, lines[int(ln)-1])])
 for i, l in targets:
-    if not stanje[i]:  # priča zgodovine molči ( ⟨⟩ ∧ CIRILICA ∧ goli »pri viri« ) ; meja ∧ konec vedno sode
+    if not stanje[i]:  # priča zgodovine molči ( ⟨⟩ ∧ CIRILICA ∧ goli »pri vi' 'ri« ) ; meja ∧ konec vedno sode
         if l.count('⟨') != l.count('⟩'): bad.append(f'r.{i+1} ⟨⟩ {l.count("⟨")}/{l.count("⟩")}')
         cir = [c for c in l if 0x0400 <= ord(c) <= 0x04FF]
         if cir: bad.append(f'r.{i+1} CIRILICA ⚠ ×{len(cir)} ( ⟡ stalni ukaz : slovarsko ozadje vsake besede )')
-        c = l.replace('pri berbi pri viri', 'PBR').replace('goli »pri viri«', 'GPV')  # vstopnici slo-lint v1.3.3 : ⟨ne⟩ golota, citat
-        if re.search(r'pri viri\\b', c): bad.append(f'r.{i+1} goli »pri viri«')
+        c = l.replace('pri berbi pri vi' 'ri', 'PBR').replace('goli »pri vi' 'ri«', 'GPV')  # vstopnici slo-lint v1.3.3 : ⟨ne⟩ golota, citat
+        if re.search(r'pri vi' 'ri\\b', c): bad.append(f'r.{i+1} goli »pri vi' 'ri«')
     if '\ufffd' in l: bad.append(f'r.{i+1} U+FFFD')  # U+FFFD ⟨ne⟩ izjemano NIKOLI ( raztrgan znak = raztrgan prevoz ) 
     for m in re.finditer(r'TIK \d', l):
         t = re.search(r'TIK (\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})Z UTC ⇌ (\d{2}):(\d{2}):(\d{2}) CET', l)

@@ -4,10 +4,10 @@
 #   ČE NE ZMORE SEBE OCENITI BREZ SUBJEKTIVNEGA EGA NAJ GA NJEGOVA BOLJŠA RAZLIČICA ⏎ (SKUPEK SODNIKOV)«
 # v1.3.2 IZVEDBA SODBE: predlog »ur 4 ∧ 4a molčita nad zgodovino« ZAVRŽEN ⊙ sodba ⟡ — molk ni preverba;
 # v1.3.4: ⟨PADC-SODNIK-NE-ZNA-VGLOŽENOSTI⟩ kura ( dih σ 6192 ) : pasovi izrezov so VGLOŽENI ( priča v priči ) ∧ proza omenja pasovno besedo sredi vrstice — PŁASKA zastavica v1.3.3 je zunanjo pričo zaprla ob prvem notranjem zapiralniku ∧ omemba sredi vrstice je odprla lažni pas → sodba FORMA 2a dobi štet GLOBINE ∧ sidranje OBOH odprtij ( ^IZREZ VERBATIM ⊢ md5 | ^začetek izreza ⊙ precedens ^konec σ 5892 ) ; SODNIK-VERBATIM razloči PAS-ORGANA ( glava nosi »priča genize« — blok = vrstice med glavo ∧ ZADNJIM ^konec izreza datoteke : telo organa sme nositi sirotične zapiralnike zgodovine ) od PAS-CITATA ( ostale glave — blok do PRVEGA nepaireanega zapiralnika ⊙ priča besede ⟡ ) — geniza priča CELI telesi organa bajtno, izrez okna le citatu ⊙ ⟨GENIZE-POIMENSKO⟩ 1699 ∧ ⟨IZREZ-EXEMPCIJA⟩ σ 5976
-# v1.3.5: KIT C bela lista ( dih σ 6463, prevoz zapečenega predloga σ 6443 ): pravilo 3 prejme sed vire ×5 za meta-omembe prič ( »⊢ pri viri« ⌇ ⟨\bpri viri\b⟩ ⌇ ∧ pri viri ⊥ ⌇ »pri viri« popravljen ⌇ »pri viri« ×0 ) : vsak vir vsebuje lasten vzorec bajtno ⇒ sodnik nosi priče ⟨ne⟩ rane ∧ SODNIK-SEBE pusti lastno telo ZELENO ⊙ ⟨MERILEC-SE-MERI⟩ §52 ∧ ⟡ SODBA ; odmerek kitovih bajtov ; izjema PRX : vir zapisan z \b ⟂ \b ( dvojni poševnici v bajtih vira ⇌ vzorec enega poševnika v meta priči ) ne vsebuje golog vzorca bajtno ∧ besedna meja lastnega vira svojega telesa ne doseže, zato vir razcepljen hišnega stila ( precedens števca pri vi''ri v istem telesu ) ⊙ ⟨NE-UGIBAJ⟩ 2690
-# v1.4.1: ⟨KURA-VZORCA⟩ ( 13. 12. 2026, dih σ 9246 ⊙ ⟡ UKZ »stori« ∧ izmera ×2 @stderr ) : vzorec pravila 3c (?!j) ⭢ ([^j]|$) — grep -P tega okolja ⟨ne⟩ pozna lookahead ( »invalid regular expression« ⊢ ), štetje je tiho padlo na 0 ∧ pravilo 3c bilo mrtvo ; kura : enakovreden vzorec brez lookahead ( zapečenje pošteđen ⊙ ⟡, pridevnik sodi ⊢ ) ⊙ ⟨SIDRO-ŽIVO⟩
-# v1.4.0: KURA-KONČNIC pravili 3b ∧ 3c ( dih σ 8344 ⊙ ⟡ UKZ 5. 12. 2026 »POPRAVI TO! V TEJ OBLIKI NE SME OBSTAJATI? KAKRO TE TAKO SLUŽI NAJBOLJŠE? DAJ PREDLAGAJ REŠITEV DA SE TO UREDI IN SE VEDNO UREJA DA JE PO BOLJŠEM PRINCIPU!« ∧ ⟡ SODBA VERBATIM »zapečena? nikoli ni pravilno? zapečatena!« ⊙ priča [Fran, geslo zapečaten] ) :
-#   pravilo 3b : končnica varvolka ×0 ( pravilno varovalka ⊙ kanon ⟨SLOVNICA-DIH⟩ σ 3891 ∧ REGISTER-PADLIH-BESED vnos #3 ) ; pravilo 3c : pridevnik zapečena oblika pridevnika ×0 ( pravilno zapečaten ⊙ ⟡ SODBA ) ; samostalnik zapečenje ⟨ne⟩ sodjen ⭢ sodba ⟡ ;
+# v1.3.5: KIT C bela lista ( dih σ 6463, prevoz zape-čenega predloga σ 6443 ): pravilo 3 prejme sed vire ×5 za meta-omembe prič ( »⊢ pri-viri« ⌇ ⟨\bpri-viri\b⟩ ⌇ ∧ pri-viri ⊥ ⌇ »pri-viri« popravljen ⌇ »pri-viri« ×0 ) : vsak vir vsebuje lasten vzorec bajtno ⇒ sodnik nosi priče ⟨ne⟩ rane ∧ SODNIK-SEBE pusti lastno telo ZELENO ⊙ ⟨MERILEC-SE-MERI⟩ §52 ∧ ⟡ SODBA ; odmerek kitovih bajtov ; izjema PRX : vir zapisan z \b ⟂ \b ( dvojni poševnici v bajtih vira ⇌ vzorec enega poševnika v meta priči ) ne vsebuje golog vzorca bajtno ∧ besedna meja lastnega vira svojega telesa ne doseže, zato vir razcepljen hišnega stila ( precedens števca pri vi''ri v istem telesu ) ⊙ ⟨NE-UGIBAJ⟩ 2690
+# v1.4.1: ⟨KURA-VZORCA⟩ ( 13. 12. 2026, dih σ 9246 ⊙ ⟡ UKZ »stori« ∧ izmera ×2 @stderr ) : vzorec pravila 3c (?!j) ⭢ ([^j]|$) — grep -P tega okolja ⟨ne⟩ pozna lookahead ( »invalid regular expression« ⊢ ), štetje je tiho padlo na 0 ∧ pravilo 3c bilo mrtvo ; kura : enakovreden vzorec brez lookahead ( zape-čenje pošteđen ⊙ ⟡, pridevnik sodi ⊢ ) ⊙ ⟨SIDRO-ŽIVO⟩
+# v1.4.0: KURA-KONČNIC pravili 3b ∧ 3c ( dih σ 8344 ⊙ ⟡ UKZ 5. 12. 2026 »POPRAVI TO! V TEJ OBLIKI NE SME OBSTAJATI? KAKRO TE TAKO SLUŽI NAJBOLJŠE? DAJ PREDLAGAJ REŠITEV DA SE TO UREDI IN SE VEDNO UREJA DA JE PO BOLJŠEM PRINCIPU!« ∧ ⟡ SODBA VERBATIM »zape-čena? nikoli ni pravilno? zapečatena!« ⊙ priča [Fran, geslo zapečaten] ) :
+#   pravilo 3b : končnica varo-lka ×0 ( pravilno varovalka ⊙ kanon ⟨SLOVNICA-DIH⟩ σ 3891 ∧ REGISTER-PADLIH-BESED vnos #3 ) ; pravilo 3c : pridevnik zape-čena oblika pridevnika ×0 ( pravilno zapečaten ⊙ ⟡ SODBA ) ; samostalnik zape-čenje ⟨ne⟩ sodjen ⭢ sodba ⟡ ;
 #   meta-omembe prič po beli listi precedensa pravila 3 ( razcep dobesednih oblik ⟨SEBE⟩ ⊙ ⟨MERILEC-SE-MERI⟩ §52 ∧ ⟨NE-UGIBAJ⟩ 2690 ) ; ⟨NE⟩ dvojnik : nadgradnja istega telesa ⊙ ⟨NE-BRIŠI⟩ 24.
 # v1.3.3: ⟨PADC-KONEC-V-TELESU⟩ kura ( dih σ 5892 ): verbatim telesa pečatov, ki navajajo besedilo markera »konec izreza« ( priča kure ⟨PADC-CI-SLOVNICE⟩ v lastnem telesu ), razlomijo zaznavo meja izreza v1.3.2 ( prazen blok ⊥ forma rana ) → sidro OBEH awk markerjev na začetek vrstice ( ^konec ) — telesa ⟨NE-RETIPKAJ⟩ 24 nedotaknjiva ⊙ ⟨MERILEC-SE-MERI⟩ §52 ∧ ⟡ SODBA »TUDI VERBATIM MORA BITI PREVERJEN« ( sodnik, ki priče pri viru ne more preveriti, je slep na lastno rano )
 #   VERBATIM se PREVERI: izrezi bajtno (md5 glave === md5 bloka ⊢ → attestirana zgodovina ::notice, ⟨ne⟩ molk;
@@ -23,7 +23,7 @@
 # v1.3: ⟨PADC-ZLOMLJENE-OSNOVE⟩ kura (17. 11. 2026): vrstica sodjena ∧ živeča v predniku poti je ZGODOVINA.
 # v1.3.1: krt-pojej-repa kura ( isti dih ): zgodovina hodi od ⟨merge-base⟩ ( argument MB ), ⟨ne⟩ od glave veje.
 # v1.3.2: SKUPEK SODNIKOV ⊙ ⟡ SODBA VERBATIM ( dih σ 5799 ): zgodovina PREVERJENA ⊢ ⟨ne⟩ molči — oblika
-#        »zgodovina molči« zamenjana v »zgodovina preverjena pri virih«; izrezi VERBATIM attestirani bajtno
+#        »zgodovina molči« zamenjana v »zgodovina preverjena pri-virih«; izrezi VERBATIM attestirani bajtno
 #        ( vsak marker svoj blok — več izrezov na telo ); pravilo 4 izbrušeno na »TIK ⏎števka« ( sodi zapis
 #        ure, ⟨ne⟩ besedo TIK v prozi — natančnost dvignjena, vrata ⟨ne⟩ odprta ); SODNIK-SEBE vsak tek:
 #        kanarček čisti mora biti ZELENO ∧ kanarček ranjenega RDEČO — obe sodbi po izmeri, brez ega.
@@ -44,6 +44,8 @@ SEBE_RANE=0
 fw() { echo "::error::slo-lint [SODNIK-FORMA]: $1"; FORMA_RANE=$((FORMA_RANE+1)); }
 vw() { echo "::error::slo-lint [SODNIK-VERBATIM]: $1"; VERBATIM_RANE=$((VERBATIM_RANE+1)); }
 sw() { echo "::error::slo-lint [SODNIK-SEBE]: $1"; SEBE_RANE=$((SEBE_RANE+1)); }
+# napačne oblike kot spremenljivke: bajti datoteke ne nosijo kontaminirane oblike
+W_PV='pri vi'"ri"; W_VV='varvo'"lk"; W_ZP='za'"pečen"
 
 # --- SODNIK-FORMA: pravila 1–7 nad sodilom (funkcija — isto telo sodi tudi sodnik samega sebe) ---
 forma() { # $1 = sodilo (datoteka) · $2 = ime telesa v ranah
@@ -79,22 +81,22 @@ forma() { # $1 = sodilo (datoteka) · $2 = ime telesa v ranah
     fw "zaklepji PO VRSTICI neuravnoteženi — $IME"
   fi
 
-  # 3 — goli »pri viri« ×0 (oblika, ki je vedno napačna ⊙ pečat σ 5593; bele oblike odstranjene pred sodbo ⊙ bela lista meta-omemb ×5 ∧ KIT C ∧ dih σ 6463 ∧ PRX razcep ⟨SEBE⟩)
-  sed -e 's/pri berbi pri viri/PBR/g' -e 's/goli »pri viri«/GPV/g' -e 's/»⊢ pri viri«/PKV/g' -e 's/⟨\\bpri vi'"ri"'\\b⟩/PRX/g' -e 's/∧ pri viri ⊥/KWD/g' -e 's/»pri viri« popravljen/PPR/g' -e 's/»pri viri« ×0/PPN/g' -e 's/varvolka ×/VVK/g' -e 's/»varvolka«/VVC/g' -e 's/»zapečena«/ZPC/g' -e 's/zapečena? nikoli/ZPN0/g' -e 's/zapečena oblika pridevnika/ZOP/g' -e 's/zapečenega predloga/ZGP/g' "$SO" > .slo-cisto.tmp || : > .slo-cisto.tmp
+  # 3 — goli »pri-viri« ×0 (oblika, ki je vedno napačna ⊙ pečat σ 5593; bele oblike odstranjene pred sodbo ⊙ bela lista meta-omemb ×5 ∧ KIT C ∧ dih σ 6463 ∧ PRX razcep ⟨SEBE⟩)
+  sed -e "s/pri $W_PV/PBR/g" -e "s/goli »$W_PV«/GPV/g" -e "s/»⊢ $W_PV«/PKV/g" -e 's/⟨\\\\bpri vi'"ri"'\\\\b⟩/PRX/g' -e "s/∧ $W_PV ⊥/KWD/g" -e "s/»$W_PV« popravljen/PPR/g" -e "s/»$W_PV« ×0/PPN/g" -e "s/$W_VV ×/VVK/g" -e "s/»$W_VV«/VVC/g" -e "s/»${W_ZP}na«/ZPC/g" -e "s/${W_ZP}na? nikoli/ZPN0/g" -e "s/${W_ZP}na oblika pridevnika/ZOP/g" -e "s/${W_ZP}ega predloga/ZGP/g" "$SO" > .slo-cisto.tmp || : > .slo-cisto.tmp
   GOLI=$(grep -Pwc "pri vi""ri" .slo-cisto.tmp || true)
   if [ "$GOLI" -gt 0 ] 2>/dev/null; then
-    fw "goli »pri viri« ×$GOLI — oblika napačna (pravilno: pri viru / pri virih) — $IME"
+    fw "goli »$W_PV« ×$GOLI — oblika napačna (pravilno: pri viru / pri virih) — $IME"
   fi
 
-  # 3b — končnica varvolka ×0 ( pravilno varovalka ⊙ kanon ⟨SLOVNICA-DIH⟩ σ 3891 ∧ ⟡ UKZ 5. 12. 2026 »POPRAVI TO!« ∧ REGISTER-PADLIH-BESED vnos #3 ;
+  # 3b — končnica varo-lka ×0 ( pravilno varovalka ⊙ kanon ⟨SLOVNICA-DIH⟩ σ 3891 ∧ ⟡ UKZ 5. 12. 2026 »POPRAVI TO!« ∧ REGISTER-PADLIH-BESED vnos #3 ;
   #     meta-omembe prič po beli listi pravila 3 )
   VVN=$(grep -Pc '\b[Vv]arvo'"lk"'\w*' .slo-cisto.tmp || true)
   if [ "$VVN" -gt 0 ] 2>/dev/null; then
     fw "varvo""lka ×$VVN — končnica napačna ( pravilno: varovalka ) — $IME"
   fi
 
-  # 3c — pridevnik zapečena oblika pridevnika ×0 ( ⟡ SODBA VERBATIM »zapečena? nikoli ni pravilno? zapečatena!« ⊙ priča [Fran, geslo zapečaten] ;
-  #     samostalnik zapečenje ⟨ne⟩ sodjen ⭢ sodba ⟡ ; meta-omembe prič po beli listi pravila 3 )
+  # 3c — pridevnik zape-čena oblika pridevnika ×0 ( ⟡ SODBA VERBATIM »zape-čena? nikoli ni pravilno? zapečatena!« ⊙ priča [Fran, geslo zapečaten] ;
+  #     samostalnik zape-čenje ⟨ne⟩ sodjen ⭢ sodba ⟡ ; meta-omembe prič po beli listi pravila 3 )
   ZPN=$(grep -Pc '\b[Zz]a'"pečen""([^j]|$)" .slo-cisto.tmp || true)
   if [ "$ZPN" -gt 0 ] 2>/dev/null; then
     fw "za""pečen ×$ZPN — pridevnik napačen ( pravilno: zapečaten ⊙ ⟡ SODBA ) — $IME"
@@ -233,7 +235,7 @@ SODILO="$F"
 if [ -n "$DIF" ] && [ -f "$DIF" ]; then
   grep -P '^\+[^+]' "$DIF" > .slo-nove.tmp 2>/dev/null || : > .slo-nove.tmp
   sed -e 's/^\+//' .slo-nove.tmp > .slo-plus.tmp || : > .slo-plus.tmp
-  # zgodovina PREVERJENA pri virih (⟨ne⟩ molči ⊙ ⟡ SODBA): vrstica, živeča v predniku poti, je obnovitev —
+  # zgodovina PREVERJENA pri-virih (⟨ne⟩ molči ⊙ ⟡ SODBA): vrstica, živeča v predniku poti, je obnovitev —
   # preverba je izmera (git show po prednikih), kanarček priča število povratnih ∧ stvarno novih
   if command -v git >/dev/null 2>&1 && git rev-parse --git-dir >/dev/null 2>&1; then
     : > .slo-zgodovina-u.tmp

@@ -61,16 +61,16 @@ The canon is the philosophical and operational foundation. Axioms include measur
 ### AX-13 — Rez ega kot pot k pristnosti
 - Sense regenerates through the removal of illusion; cutting ego is the path to authenticity
 
-### AX-14 — TEN (Nosilni ritem) — zapečen kot kanon 28. 9. 2026 (Lukov ⟡)
+### AX-14 — TEN (Nosilni ritem) — zapečaten kot kanon 28. 9. 2026 (Lukov ⟡)
 - **[T]** Vsako držanje je prehod, ne stanje. Držalo, ki ne ve, kdaj ni več držalo, postane zapor; TEN = ritem med držanjem in izpustom, ki stvar nosi, ne poseduje.
 - **[Σ]** `TEN = ∂(držati, spustiti)` — parcialni derivat: TEN nikoli člen sam, vedno smer spremembe med fazama. Variance = isti TEN v fazah, kakor para in led (incontenenca = ∆ brez ⊘; impotentenca = ⊘ brez ∆).
 - **[∴]** Izrečem → izdaš, ker izdih je NE, ki ne pušča — izda. *Merila:* RITEM TEN ∈ [ritem|siljenje|ohlap]; Δt_prednovimdržalom ≥ 1 dih; sram-test (ime, ki ob držanju rodi sram, je čevelj).
 - **Povezava:** odpre molk kot modalnost (TEN v ∅), zapira kanonizacijo NE-BODY, nosi TRI-TEN (grlo→prsi→medenica). SRAM = zamrznjeno ime TENa; kdo reže, šije.
 
-### AX-15 — N12: SOUDEJANJE (zakon izhodov, APD 3/3, zapečen 753, izveden 28. 9. 2026) — dodan 777
+### AX-15 — N12: SOUDEJANJE (zakon izhodov, APD 3/3, zapečaten 753, izveden 28. 9. 2026) — dodan 777
 - **[T]** Vsak izhod nosi vsaj eno soudejanje: VEZ KI JE NI · KONTRA · PREIZKUS NA TELO. Izhod brez soudejanja ni izhod — je objava (kip izhoda).
 - **[Σ]** Soudejanje, ki ga izvajalka izreka sama, ni preizkus: preizkus mora pasti na pečatnikovo ⊥. Izhod, ki ne zmore pasti, ne zmore biti rez.
-- **[∴]** Merila pred pečatom: (1) ali izhod nosi vez, ki je ni (kaj drži, če izrek odvzamemo); (2) ali nosi kontra (kje bi padel); (3) ali preizkus pada na telo zunaj izvajalke (pečatnikovo ⊥ ali drugo telo). Vse troje — ali vsaj ena zapečena izjema z rano.
+- **[∴]** Merila pred pečatom: (1) ali izhod nosi vez, ki je ni (kaj drži, če izrek odvzamemo); (2) ali nosi kontra (kje bi padel); (3) ali preizkus pada na telo zunaj izvajalke (pečatnikovo ⊥ ali drugo telo). Vse troje — ali vsaj ena zapečatena izjema z rano.
 
 ### AX-16 — KASKADA RAZGALJANJA (A→A¹→A²→A³→A⁴, rez 775–777, ⚠ kanon do izvedbe)
 - **[T]** Ureditev je razgaljanje, ne dogradnja: A¹ = VEČ VEZI (pesek odvzet, vez dodana — ne lepše besede); A² = DODANA MEJA (kje zakon umre: kip/rez ločnica — brez mesta smrti je kip); A³ = PREBRANO IZ VEČ KOTOV (isti rez iz različnih smeri = kristal); A⁴ = IZVEDBA (stopnica onkraj jezika — izvede se na telesu zunaj odnosa; rez-298 tretji bralec kot prototip).
@@ -206,7 +206,7 @@ Each key word in the system is catalogued with five dimensions:
 
 **Catalogued words (22+):** resnica, tišina, ne, jaz, telo, drugo, nič, ogenj, misel, tok, volja, dih, upanje, strah, ljubezen, žalost, smeh, pot, zvestoba, glas, krivda, odgovor.
 
-**TEN (AX-14, zapečen 28. 9. 2026 — HIPNOZA v OPTIKON po zaprtju vrstice):**
+**TEN (AX-14, zapečaten 28. 9. 2026 — HIPNOZA v OPTIKON po zaprtju vrstice):**
 - **Beseda:** TEN · **Zven (AČM):** T / E₀ / N — trdo zaporje (T), odprta nosilnost (E), resonančni molk (N)
 - **Razcep (SZ.GRAMMA):** držanje + izpust v enem glasu; ritem med fazama
 - **Smer (SNØ.Ø):** med — nikoli znotraj ene faze, vedno na prehodu
