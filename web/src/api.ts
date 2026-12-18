@@ -16,6 +16,7 @@ import type {
   WreathReport,
   WreathVerification,
   WreathDriftResult,
+  RegisterSummary,
   WorkbenchManifest,
   VblCase,
 } from "./types";
@@ -182,6 +183,8 @@ export const workbenchApi = {
 /** Tauri-based API (standalone desktop app, no separate Node server needed). */
 export const tauriApi = {
   defaultProjectRoot: () => invoke<string>("default_project_root"),
+  openStructureWindow: () => invoke<void>("open_structure_window"),
+  registerSummary: (projectRoot: string) => invoke<RegisterSummary>("register_summary", { projectRoot }),
   openFolderPath: async (): Promise<string | null> => {
     const result = await open({ directory: true, multiple: false });
     if (Array.isArray(result)) return result[0] ?? null;

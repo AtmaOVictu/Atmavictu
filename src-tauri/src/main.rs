@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::{fs::{self, OpenOptions}, io::Write, path::{Path, PathBuf}};
-use tauri::command;
+use tauri::{command, Manager};
 
 mod local_bundles;
 use local_bundles::BundlePreview;
@@ -91,6 +91,35 @@ fn default_project_root() -> Result<String, String> {
   repo_root().map(|p| p.to_string_lossy().into_owned())
 }
 
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct RegisterSummary { vrstic: usize, zadnji_hash: Option<String>, po_vrsti: Vec<(String, usize)> }
+
+/// Povzetek hash-vezanega registra (verige dogodkov) projekta — samo branje.
+#[command]
+fn register_summary(project_root: String) -> Result<RegisterSummary, String> {
+  let events = read_events(Path::new(&project_root))?;
+  let mut counts: std::collections::BTreeMap<String, usize> = std::collections::BTreeMap::new();
+  for e in &events { *counts.entry(e.event_type.clone()).or_insert(0) += 1; }
+  Ok(RegisterSummary { vrstic: events.len(), zadnji_hash: events.last().map(|e| e.hash.clone()), po_vrsti: counts.into_iter().collect() })
+}
+
+/// Odpre svoje okno "Struktura" (mreža, s katero operira aplikacija).
+#[command]
+fn open_structure_window(app: tauri::AppHandle) -> Result<(), String> {
+  use tauri::{WebviewWindowBuilder, WebviewUrl};
+  if let Some(w) = app.get_webview_window("struktura") {
+    w.set_focus().map_err(|e| e.to_string())?;
+    return Ok(());
+  }
+  WebviewWindowBuilder::new(&app, "struktura", WebviewUrl::App("index.html#/struktura".into()))
+    .title("Atmavictu · struktura (mreža)")
+    .inner_size(1000.0, 780.0)
+    .build()
+    .map_err(|e| e.to_string())?;
+  Ok(())
+}
+
 #[command]
 fn read_manifest(project_root:String)->Result<Value,String>{let root=PathBuf::from(project_root);let path=root.join("book.workbench.json");match fs::read_to_string(&path){Ok(s)=>serde_json::from_str(&s).map_err(|e|e.to_string()),Err(e)if e.kind()==std::io::ErrorKind::NotFound=>{fs::create_dir_all(&root).map_err(|e|e.to_string())?;let m=json!({"manifestVersion":"2","incomingTexts":[],"fragments":[],"insertions":[],"concepts":[]});let compact=serde_json::to_string(&m).map_err(|e|e.to_string())?;fs::write(&path,format!("{}\n",serde_json::to_string_pretty(&m).map_err(|e|e.to_string())?)).map_err(|e|e.to_string())?;let seal=json!({"manifestPath":path.to_string_lossy(),"manifestSha256":format!("{:x}",Sha256::digest(compact.as_bytes())),"receipts":{"manifest":true,"seal":true,"cli":false,"ci":false},"clock":{"sealedAt":Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis,true),"receivedAt":null,"ci":false,"cli":false}});fs::write(root.join("book.workbench.seal.json"),format!("{}\n",serde_json::to_string_pretty(&seal).map_err(|e|e.to_string())?)).map_err(|e|e.to_string())?;Ok(m)},Err(e)=>Err(e.to_string())}}
 #[command]fn verify_manifest(project_root:String)->Result<Value,String>{let m=read_manifest(project_root)?;let mut errors=Vec::new();if m["manifestVersion"].as_str()!=Some("2"){errors.push("manifestVersion must be 2".into())}for k in ["incomingTexts","fragments","insertions"]{if !m[k].is_array(){errors.push(format!("{k} must be array"))}}Ok(json!({"isValid":errors.is_empty(),"errors":errors}))}
@@ -113,6 +142,7 @@ fn read_manifest(project_root:String)->Result<Value,String>{let root=PathBuf::fr
   }
 }
 #[cfg(test)]mod tests{use super::*;#[test]fn run_cli_dovoli_samo_svc_in_brez_zastavic(){assert!(run_cli(vec!["verify".to_string(),"x".to_string()]).is_err());assert!(run_cli(vec!["svc".to_string(),"x".to_string(),"--meno".to_string()]).is_err());assert!(run_cli(vec![]).is_err());}
+#[test]fn register_summary_steje_dogodke_in_zadnji_hash(){let root=std::env::temp_dir().join(format!("reg-sum-{}",uuid::Uuid::new_v4()));fs::create_dir_all(&root).unwrap();let ev=|seq:u64,prev:Option<String>|json!({"case_event":{"eventId":uuid(),"caseId":"C-1","sequence":seq,"type":if seq==1{"case.created"}else{"review.recorded"},"occurredAt":"2026-12-18T00:00:00Z","actor":"test","previousHash":prev,"payload":{},"hash":format!("h{seq}")}});let mut prev=None;let mut lines=Vec::new();for seq in 1..=3u64{let e=ev(seq,prev.clone());prev=Some(format!("h{seq}"));lines.push(e.to_string());}fs::write(root.join("REGISTER-PREVERJANJ.jsonl"),lines.join("\n")).unwrap();let s=register_summary(root.to_string_lossy().into_owned()).unwrap();assert_eq!(s.vrstic,3);assert_eq!(s.zadnji_hash.as_deref(),Some("h3"));assert_eq!(s.po_vrsti.iter().map(|(k,v)|(k.as_str(),*v)).collect::<Vec<_>>(),vec![("case.created",1),("review.recorded",2)]);let _=fs::remove_dir_all(root);}
 #[test]fn bundle_case_roundtrip_and_integrity(){let root=std::env::temp_dir().join(format!("bundle-test-{}",uuid::Uuid::new_v4()));let target=std::env::temp_dir().join(format!("bundle-target-{}",uuid::Uuid::new_v4()));fs::create_dir_all(&root).unwrap();fs::create_dir_all(&target).unwrap();let result=(||->Result<(),String>{let r=root.to_string_lossy().to_string();let c=create_case(r.clone(),"Case".into(),"Claim".into(),"Reporter".into())?;let id=c["id"].as_str().unwrap();add_case_evidence(r.clone(),id.into(),"Evidence".into(),"Local".into(),"Text".into(),"Reporter".into())?;let b=local_bundles::export_case(&root,id)?;assert!(local_bundles::preview_text(&b)?.valid);let p=local_bundles::import_case(&target,&b)?;assert_eq!(p.case_count,1);let backup=local_bundles::export_project(&root)?;assert!(local_bundles::preview_text(&backup)?.valid);local_bundles::restore_project(&target,&backup,true)?;assert!(local_bundles::import_case(&target,&b).is_err());assert!(local_bundles::restore_project(&target,&backup,false).is_err());let tampered=backup.replace("book.workbench.json","changed.json");assert!(!local_bundles::preview_text(&tampered)?.valid);Ok(())})();let _=fs::remove_dir_all(root);let _=fs::remove_dir_all(target);result.unwrap();}}
 fn find_canon(project_root:&Path)->Result<PathBuf,String>{
   let mut cands=vec![project_root.join("canon")];
@@ -156,4 +186,4 @@ fn read_canon_file(project_root:String,rel:String)->Result<String,String>{
   fs::read_to_string(canon).map_err(|e|e.to_string())
 }
 
-fn main(){tauri::Builder::default().plugin(tauri_plugin_log::Builder::default().build()).plugin(tauri_plugin_dialog::init()).plugin(tauri_plugin_fs::init()).invoke_handler(tauri::generate_handler![read_manifest,verify_manifest,read_seal,verify_wreath,detect_drift,cli_script_path,default_project_root,run_cli,list_cases,create_case,add_case_evidence,record_case_review,add_case_action,update_case_action,export_project_backup,preview_backup,restore_backup,export_case_bundle,preview_case_import,import_case_bundle,list_canon,read_canon_file]).run(tauri::generate_context!()).expect("error building desktop app")}
+fn main(){tauri::Builder::default().plugin(tauri_plugin_log::Builder::default().build()).plugin(tauri_plugin_dialog::init()).plugin(tauri_plugin_fs::init()).setup(|app|{if std::env::args().any(|a| a=="--struktura"){open_structure_window(app.handle().clone())?; }Ok(())}).invoke_handler(tauri::generate_handler![read_manifest,verify_manifest,read_seal,verify_wreath,detect_drift,cli_script_path,default_project_root,register_summary,open_structure_window,run_cli,list_cases,create_case,add_case_evidence,record_case_review,add_case_action,update_case_action,export_project_backup,preview_backup,restore_backup,export_case_bundle,preview_case_import,import_case_bundle,list_canon,read_canon_file]).run(tauri::generate_context!()).expect("error building desktop app")}

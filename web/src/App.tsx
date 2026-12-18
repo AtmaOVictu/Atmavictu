@@ -11,8 +11,14 @@ import { VblCasesPanel } from "./components/VblCasesPanel";
 import { LocalTerminalPanel } from "./components/LocalTerminalPanel";
 import { tauriApi, workbenchApi } from "./api";
 import { useWorkbench } from "./useWorkbench";
+import { StrukturaView } from "./StrukturaView";
 
 export function App() {
+  // Ločeno okno "Struktura" (mreža) teče v svojem oknu prek index.html#/struktura
+  if (typeof window !== "undefined" && window.location.hash.includes("struktura")) {
+    return <StrukturaView />;
+  }
+
   const { manifest, verify, library, tree, extraLibrary, concepts, analysis, overview, error, isLoading, runAction, projectRoot, selectProject } = useWorkbench();
 
   const openProject = useCallback(async () => {
@@ -44,6 +50,15 @@ export function App() {
             Izberi projektno mapo
           </button>
         )}
+        <button
+          type="button"
+          className="link-button"
+          style={{ marginLeft: 12 }}
+          onClick={() => void tauriApi.openStructureWindow()}
+          title="Svoje okno: struktura (mreža) projekta"
+        >
+          Struktura (svoje okno)
+        </button>
       </header>
       <ManifestStatusBar manifest={manifest} verify={verify} error={error} />
       <PregledPanel overview={overview} extraLibrary={extraLibrary} onChanged={() => void runAction(async () => undefined)} />
