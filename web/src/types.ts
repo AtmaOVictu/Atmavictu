@@ -215,3 +215,14 @@ export interface IgraPreveri {
   zadnjiHash: string;
   napake: string[];
 }
+
+export interface SearchHit {
+  vir: string;
+  pot: string;
+  predogled: string;
+}
+
+export interface SearchResult {
+  zadetki: SearchHit[];
+  stevilo: number;
+}
