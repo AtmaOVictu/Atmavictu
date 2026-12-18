@@ -28,12 +28,29 @@ def run_verify(project_root: str) -> tuple[bool, str]:
     return ("VERIFY: PASS" in out), out
 
 
-def api_get(path: str, timeout: int = 3) -> dict | list | None:
+def manifest_overview(project_root: str) -> dict:
+    """Bistvo projekta direktno iz lokalnega manifesta (brez streznika)."""
+    path = os.path.join(project_root, "book.workbench.json")
     try:
-        with urllib.request.urlopen(URL + path, timeout=timeout) as r:
-            return json.loads(r.read().decode("utf-8"))
+        m = json.load(open(path, encoding="utf-8"))
     except Exception:
-        return None
+        return {}
+    return {
+        "incomingTotal": len(m.get("incomingTexts", [])),
+        "fragmentTotal": len(m.get("fragments", [])),
+        "insertionTotal": len(m.get("insertions", [])),
+        "conceptTotal": len(m.get("concepts", [])),
+        "chapters": m.get("chapters", []),
+    }
+
+
+def canon_count() -> int:
+    """Število datotek v lokalni knjižnici znanja (canon), samo branje."""
+    root = os.path.join(APP_DIR, "canon")
+    n = 0
+    for _dir, _sub, files in os.walk(root):
+        n += len(files)
+    return n
 
 
 def start_api(project_root: str) -> subprocess.Popen | None:
@@ -112,17 +129,17 @@ class AtmaGui(tk.Tk):
         self.log("Veriga je preverjena: vse je v redu." if ok else "POZOR: preverba ni uspela:\n" + out)
 
     def on_refresh(self) -> None:
-        ov = api_get("api/overview") or {}
-        ver = api_get("api/verify") or {}
-        lib = api_get("api/library/extra") or []
+        ov = manifest_overview(self.project_root)
+        ver_ok, _ = run_verify(self.project_root)
+        lib_n = canon_count()
         reg = register_stats(self.project_root)
         vrste = ", ".join(f"{k}×{v}" for k, v in sorted(reg["poVrsti"].items())) or "prazno"
         self.set_stats(
-            f"veriga: {'OK' if ver.get('isValid') else 'NAPAKA ' + str(ver.get('errors'))}   "
+            f"veriga: {'OK' if ver_ok else 'NAPAKA'}   "
             f"vhodni teksti: {ov.get('incomingTotal', 0)}   odlomki: {ov.get('fragmentTotal', 0)}   "
             f"vstavki: {ov.get('insertionTotal', 0)}   pojmi: {ov.get('conceptTotal', 0)}   "
             f"poglavja: {len(ov.get('chapters', []))}\n"
-            f"knjižnica znanja (canon): {len(lib)} datotek   register preverjanj: {reg['vrstic']} dogodkov ({vrste})"
+            f"knjižnica znanja (canon): {lib_n} datotek   register preverjanj: {reg['vrstic']} dogodkov ({vrste})"
         )
         self.log("Podatki osveženi.")
 
@@ -145,15 +162,14 @@ class AtmaGui(tk.Tk):
             self.log(f"Register še ne obstaja ({REGISTER}) - ustvari se ob prvem primeru (VBL).")
 
     def on_start(self) -> None:
-        if self.api_proc is None:
-            self.api_proc = start_api(self.project_root)
-            self.log(f"API teče na {URL}" if self.api_proc else "API ni uspelo zagnati (manjka build?).")
         if os.path.exists(EXE):
             subprocess.Popen([EXE], cwd=APP_DIR)
-            self.log("Namizna aplikacija (exe) zagnana - revizija VBL teče v njej prek nativnih ukazov.")
+            self.log("Lokalna aplikacija (exe) zagnana - UI teče lokalno v oknu, brez streznika; revizija VBL prek nativnih ukazov.")
         else:
+            if self.api_proc is None:
+                self.api_proc = start_api(self.project_root)
             webbrowser.open(URL)
-            self.log(f"Odprt brskalnik: {URL}")
+            self.log(f"Ni exeja - rezerva: lokalni API + brskalnik {URL}")
         self.on_refresh()
 
 
