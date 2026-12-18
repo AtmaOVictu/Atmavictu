@@ -171,3 +171,20 @@ export interface WreathDriftResult {
   manifest_slot_hash: string | null;
   details: string[];
 }
+
+export interface RegisterSummary {
+  vrstic: number;
+  zadnjiHash: string | null;
+  poVrsti: Array<[string, number]>;
+}
+
+export interface SnippetResult {
+  ok: boolean;
+  timedOut: boolean;
+  exitCode: number | null;
+  stdout: string;
+  stderr: string;
+  durationMs: number;
+  language: string;
+  ran: boolean;
+}
