@@ -49,6 +49,7 @@ export function App() {
       <PregledPanel overview={overview} extraLibrary={extraLibrary} onChanged={() => void runAction(async () => undefined)} />
       <main className="panes">
         <KnjiznicaPanel
+          projectRoot={projectRoot}
           library={library}
           extraLibrary={extraLibrary}
           onCapture={(input) => runAction(() => workbenchApi.captureIncoming(input))}

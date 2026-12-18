@@ -7,8 +7,12 @@
 ## What this is
 
 The headless core: manifest model, CLI tooling, and proof capture for the
-ONTOMATEMATIKA workbench. This repository **computes and verifies**; it
-renders nothing and depends on no UI framework.
+ONTOMATEMATIKA workbench. The core **computes and verifies** and has no UI
+dependency itself, but the same repository also carries the UI layers on top of
+it: the desktop app (`src-tauri/`, Tauri 2, launched via `atma-app.cmd` →
+`atma-gui.py` → `atmavictu.exe`), the web workbench (`web/`, React + Vite),
+and the optional local API server (`workbenchApiServer.ts`). End users start
+from [VSTOP.md](VSTOP.md).
 
 It is also the canonical home of the system's **corpus** — see
 [canon/](canon/README.md) (AX-canon, rozetni kamni, stotnije, OPTIKON).

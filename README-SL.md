@@ -7,9 +7,13 @@
 
 ## Kaj je to
 
-Brezglavo jedro: model manifesta, CLI orodja ∧ zajem dokazov za
-delovno mizo ONTOMATEMATIKA. Ta repozitorij **računa ∧ preverja**;
-ničesar ne izrisuje ∧ ne nosi nobene UI odvisnosti.
+Brezglavo jedro: model manifeste, CLI orodja ∧ zajem dokazov za
+delovno mizo ONTOMATEMATIKA. Jedro samo **računa ∧ preverja** ∧ ne nosi
+UI odvisnosti, a v istem repozitoriju so nanj naslonjene tudi UI plasti:
+namizna aplikacija (`src-tauri/`, Tauri 2, zagon prek `atma-app.cmd` →
+`atma-gui.py` → `atmavictu.exe`), spletni delovni mizi (`web/`, React + Vite)
+in izbirni lokalni API strežnik (`workbenchApiServer.ts`). Uporabniki začnejo
+v [VSTOP.md](VSTOP.md).
 
 Je tudi kanonski dom **korpusa** sistema — glej
 [canon/](canon/README.md) (AX-kanon, rozetni kamni, stotnije, OPTIKON).

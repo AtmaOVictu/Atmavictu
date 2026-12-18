@@ -4,18 +4,27 @@ Lokalna delovna miza za knjige: zajameš vhodno besedilo, ga razrežeš na odlom
 
 ## Zagon (ena sama datoteka za dvoklik)
 
-**Klikni:** [atma-app.cmd](atma-app.cmd)  -  edina datoteka, ki jo potrebuješ. Odpre python kontrolno okno (`atma-gui.py`), ki preveri verigo, zažene lokalni API in odpre aplikacijo (exe ali brskalnik).
+**Klikni:** [atma-app.cmd](atma-app.cmd)  -  edina datoteka, ki jo potrebuješ. Odpre python kontrolno okno (`atma-gui.py`), ki preveri verigo projekta in zažene lokalno namizno aplikacijo.
 
 ```
 atma-app.cmd                 (projekt = trenutna mapa)
 atma-app.cmd C:\moj\projekt
 ```
 
-Ob zagonu se licenca in veriga projekta preverita samodejno; če je kaj narobe, to izpiše po človeško.
+Ob zagonu se veriga projekta preveri samodejno (`atmaCli.js verify`); če je kaj narobe, to kontrolno okno izpiše po človeško.
+
+Če namizne aplikacije še ni (exe ni zgrajen), to okno jasno pove, kako jo zgraditi:
+
+```
+cd src-tauri
+cargo build --release
+```
+
+Brez lokalne aplikacije ni zagona - ni brskalnika, ni strežnika, ni rezerve prek HTTP.
 
 ## Kaj lahko narediš zdaj - en primer
 
-1. Odpri `http://127.0.0.1:4173`
+1. Zaženi `atma-app.cmd` (dvoklik) - odpre se namizna aplikacija
 2. Zajemi besedilo (npr. vsebino kakega dokumenta)
 3. Razreži ga na odlomke
 4. Potrdi odlomek in ga vstavi v poglavje knjige
@@ -26,7 +35,6 @@ Ob zagonu se licenca in veriga projekta preverita samodejno; če je kaj narobe, 
 - Vse je lokalno: manifest `book.workbench.json` v mapi projekta
 - Nič ne gre na internet
 - Vsaka sprememba je zapisana v verigi - nič se ne izgubi
-- Kadarkoli lahko izvoziš backup (bundle) projekta
 
 ## Licenca
 
@@ -39,9 +47,9 @@ node build/src/atmaCli.js show <projekt>     # prikaže stanje projekta
 node build/src/atmaCli.js verify <projekt>   # preveri, ali je vse skladno
 ```
 
-## Namizna aplikacija proti brskalniku
+## Namizna aplikacija
 
-`atma-app.cmd` najprej poskusi zagnati **namizno aplikacijo** `src-tauri\target\release\atmavictu.exe`  -  to je pravi lokalni program: celoten vmesnik je vgrajen v exe (ni brskalnika, ni strežnika, ni interneta), podatki pa ostanejo v mapi projekta. Če exeja ni (ni zgrajen), odpre brskalnik na `http://127.0.0.1:4173` prek lokalnega API strežnika  -  takrat je aplikacija vidna tudi v brskalniku, a vedno samo na tvojem računalniku.
+`atma-app.cmd` prek kontrolnega okna zažene **namizno aplikacijo** `src-tauri\target\release\atmavictu.exe`  -  to je pravi lokalni program: celoten vmesnik je vgrajen v exe (ni brskalnika, ni strežnika, ni interneta), podatki pa ostanejo v mapi projekta.
 
 Zagon namizne aplikacije ročno:
 

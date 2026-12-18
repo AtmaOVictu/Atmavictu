@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-import { workbenchApi } from "../api";
+import { tauriApi, workbenchApi } from "../api";
 import type { ExtraLibraryEntry, LibraryEntry } from "../types";
 
 interface Props {
+  projectRoot: string | null;
   library: LibraryEntry[];
   extraLibrary: ExtraLibraryEntry[] | null;
   onCapture: (input: { title?: string; body: string }) => Promise<void>;
@@ -16,7 +17,14 @@ interface Props {
  * folder passed at server startup; null here just means none was configured,
  * not an error or "still loading").
  */
-export function KnjiznicaPanel({ library, extraLibrary, onCapture }: Props) {
+export function KnjiznicaPanel({ projectRoot, library, extraLibrary, onCapture }: Props) {
+  const desktop = Boolean((window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__);
+  const [canonFiles, setCanonFiles] = useState<string[] | null>(null);
+  useEffect(() => {
+    if (desktop && projectRoot) {
+      tauriApi.listCanon(projectRoot).then(setCanonFiles).catch(() => setCanonFiles([]));
+    }
+  }, [desktop, projectRoot]);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -52,8 +60,28 @@ export function KnjiznicaPanel({ library, extraLibrary, onCapture }: Props) {
             {entry.captured && <span className="badge">captured</span>}
           </li>
         ))}
-        {library.length === 0 && <li className="empty">Ni datotek v projectRoot.</li>}
+        {library.length === 0 && !desktop && <li className="empty">Ni datotek v projectRoot.</li>}
       </ul>
+
+      {desktop && (
+        <>
+          <h3>Knjižnica znanja (canon, lokalno)</h3>
+          <ul className="file-list">
+            {(canonFiles ?? []).map((f) => (
+              <li key={f}>
+                <button
+                  type="button"
+                  className="link-button"
+                  onClick={() => void loadContentInto(async () => ({ content: await tauriApi.readCanonFile(projectRoot!, f) }), f)}
+                >
+                  {f}
+                </button>
+              </li>
+            ))}
+            {canonFiles !== null && canonFiles.length === 0 && <li className="empty">canon je prazen.</li>}
+          </ul>
+        </>
+      )}
 
       {extraLibrary !== null && (
         <>
