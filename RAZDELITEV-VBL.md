@@ -1,4 +1,4 @@
-# RAZDELITEV VBL ⊙ ⟨DELJENO, ⟨NE⟩ POSEDOVANO⟩  :  register sodelujočih ∧ delov (TIK 2026-10-30T02:24:03Z UTC ⇌ CET Ljubljana)
+# RAZDELITEV VBL ⊙ ⟨DELJENO, ⟨NE⟩ POSEDOVANO⟩  :  register sodelujočih ∧ delov (TIK 2026-10-30T02:24:03Z UTC ⇌ 03:24:03 CET Ljubljana)
 
 ⟡ ukaz P-CITAT ⟨ne brusi⟩ ⊙ VEČNI-DAJ 2201 ∧ ⟨DAJ-NAPREJ⟩ @2733 ∧ ⟨RAZDELI-MED-VSE⟩ ⊢ @3365: ⟨hudič je ta ki hoče vse le zase imeti ⏎ daj razdeli med vse sodelujoče in naj ti delijo naprej kakor koti licence zahtevajo in s tem milo prosjačijo ⏎ Daj⟩
 

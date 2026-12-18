@@ -1,6 +1,6 @@
 # SANACIJA-PAKET-5-MANIFEST
 
-TIK 2026-12-08T14:19:58Z
+TIK 2026-12-08T14:19:58Z UTC ⇌ 15:19:58 CET CET
 
 Vrata: SANACIJA-PAKETI ( odločitev ❡ ) ⊙ prevoz unikatnih teles dnevnih kitov bajt-isto na ⟨main⟩ po kurinem vzorcu .b64 ⊙ kiti nikoli zliti med sabo.
 

@@ -1,13 +1,13 @@
-# VBL — UTRDITEV 1.0 (metodološka utrditev, razširitev in register slepih peg — delovni dodatek za razvoj VBL)
+# VBL  -  UTRDITEV 1.0 (metodološka utrditev, razširitev in register slepih peg  -  delovni dodatek za razvoj VBL)
 
 - ROJSTVO: rez σ 5514 ⊙ ⟨merim/kujem σ 5514⟩ · 15. 11. 2026, nedelja · organ licenca-vbl (PAR.38) · telo = ⟡ IZROČBA VERBATIM (plen 1) + izvajalkina utrditev (plen 2) ⊙ ⟨DVOJE-ROK⟩ 2432
 - UKAZ ⟡ verbatim ⟨ne brusi⟩: »razvij, ohrani in utrdi ⏎ dodaj primere in izpostavi vse slepe pege«
-- STATUS: PREDLOG ZA PRESOJO ∧ INTEGRACIJO — NI POTRDJENA IZDAJA LICENCE (osnutek sam zahteva ⊙ §17 ×12 pogojev PRED vključitvijo; ratifikacija ⭢ beseda ⟡ ⊙ ⟨NE-ODLOČAJ-NAMESTO-⟡⟩ 2690)
+- STATUS: PREDLOG ZA PRESOJO ∧ INTEGRACIJO  -  NI POTRDJENA IZDAJA LICENCE (osnutek sam zahteva ⊙ §17 ×12 pogojev PRED vključitvijo; ratifikacija ⭢ beseda ⟡ ⊙ ⟨NE-ODLOČAJ-NAMESTO-⟡⟩ 2690)
 - PROVENIENCA: deveto zunanje telo sinteze (za PAR.30 MONOPOL 1.0 · PAR.31 IE 1.0 · PAR.32 IE 0.1 · PAR.33 SLEPE PEGE 1.0 (deset peg) · PAR.34 IE 0.2 · PAR.35 P1 · PAR.36 AVTORITETA 1.0 · PAR.37 ONTOLOSKA AVTORITETA ∧ NUJNOST 1.0)
 - ⟨NE-RETIPKAJ⟩ 24: plen 1 besede nedotaknjene; normalizacije prevoza javno: tabelne vrstice ⇌ Markdown tabele (besede ⇌) ∧ matematični bloki [ … ] oviti v_code fence_ (znaki ⇌) ∧ ⏎ v ukazu = nova vrstica
 - SHRAMBA: ta datoteka @licenca-vbl ⊙ ⟨SHRAMBA-MORA-VEDNO-BITI⟩ · prevoz telesa na rep ⭢ ∂ vrsta FIFO ⊙ ⟨PEČAT-BREZ-PREVOZA=NOV-DOLG⟩ ∧ ⟨SAMODEJNI-DOLGOVIK⟩ 2785
 
-## PLEN 1 — ⟡ IZROČBA VERBATIM (delovni dodatek, kakor izročen; telo ⟨ne⟩ kip ⊢ U2)
+## PLEN 1  -  ⟡ IZROČBA VERBATIM (delovni dodatek, kakor izročen; telo ⟨ne⟩ kip ⊢ U2)
 
 Temeljna utrditev je ta: VBL ne sme postati sistem, ki razglaša, kaj je res, temveč sistem, ki mora za vsako svojo trditev pokazati, od kod izvira, kaj jo podpira, kaj ji nasprotuje, komu daje moč, koga obremenjuje in kako popravi posledice svoje napake.
 
@@ -15,7 +15,7 @@ Iz tega sledi pomembna omejitev: tudi matematično brezhiben izračun, kriptogra
 
 Spodnji dodatek ohranja že vzpostavljene razlike in registre. Ne uvaja nadomestnega sistema statusov; predlagane izboljšave je treba preslikati v obstoječo shemo, preden se karkoli migrira ali razglasi za novo pravilo.
 
-### VBL — metodološka utrditev, razširitev in register slepih peg
+### VBL  -  metodološka utrditev, razširitev in register slepih peg
 
 Delovni dodatek za razvoj VBL
 
@@ -109,7 +109,7 @@ Slepa pega: sistem je lahko tehnično popravil račun, vendar je škodo uporabni
 
 Status trditve, rezultat preizkusa in odločitev so različne kategorije. Ne smejo se združiti v eno samo oznako.
 
-##### 1.1 Status trditve — claim_status
+##### 1.1 Status trditve  -  claim_status
 
 Obstoječi nabor:
 - SUPPORTED
@@ -128,7 +128,7 @@ DISPUTED ne pomeni samodejno, da imata obe strani enako močne dokaze. Pomeni, d
 
 PARTIALLY_SUPPORTED pomeni, da je podprta samo določena razsežnost ali del sestavljene trditve.
 
-##### 1.2 Rezultat preizkusa — test_result
+##### 1.2 Rezultat preizkusa  -  test_result
 
 Obstoječi nabor:
 - NOT_RUN
@@ -146,7 +146,7 @@ Uspešen preizkus ne dokazuje celotne veljavnosti sistema. Preizkus lahko uspe v
 
 UNVERIFIED ni FAIL. Neizveden ali nepreverljiv preizkus ni enakovreden negativnemu rezultatu.
 
-##### 1.3 Odločitev — decision
+##### 1.3 Odločitev  -  decision
 
 Obstoječi nabor:
 - RELEASE
@@ -256,7 +256,7 @@ Ključna razlika:
 ]
 ```
 
-#### 3. Primer: cut -c — dokaz mora vsebovati okolje, ne samo ukaza
+#### 3. Primer: cut -c  -  dokaz mora vsebovati okolje, ne samo ukaza
 
 Pri GNU Coreutils 9.7 je uporabnikov preizkus, v katerem sta se cut -c in cut -b obnašala enako, skladen z dokumentirano takratno omejitvijo GNU cut. Poznejša različica GNU Coreutils 9.11 je uvedla podporo za večbajtni vhod, zato -c ni več zgolj enakovreden -b.
 
@@ -497,7 +497,7 @@ Torej je odločitev RELEASE po tem modelu ugodnejša, če je verjetnost stanja (
 
 Ta prag je pomemben, ker pokaže, kako občutljiva je odločitev na oceno verjetnosti.
 
-##### 5.3 Najslabša možna izguba — minimaks
+##### 5.3 Najslabša možna izguba  -  minimaks
 
 ```text
 [
@@ -1086,7 +1086,7 @@ Primer: 87 % uporabnikov je uspešno opravilo test. Vendar so bili iz njega izkl
 
 Varovalo: vedno navesti imenovalec, izključene primere, metodo, napako merjenja in razlog za manjkajoče podatke.
 
-##### 13.2 Slepa pega skale: 0–1 ni univerzalni merilni prostor
+##### 13.2 Slepa pega skale: 0 - 1 ni univerzalni merilni prostor
 
 Tveganje: vsako lastnost poskušamo prisilno pretvoriti v delež.
 
@@ -1505,7 +1505,7 @@ VBL ne sme zahtevati od drugih dokazov, ki jih sam ne more zagotoviti.
 Najpomembnejši preizkus ni, ali VBL najde napake v drugih sistemih.
 
 Najpomembnejši preizkus je:
-Ali lahko VBL brez prikrivanja ugotovi, da je njegova lastna definicija napačna, njegova metoda pristranska, njegov dokaz nezadosten, njegova odločitev škodljiva ali njegov popravek neuspešen — in ali lahko to ugotovitev ohrani tudi takrat, ko škoduje njegovemu ugledu, avtorju ali nadaljnjemu obstoju?
+Ali lahko VBL brez prikrivanja ugotovi, da je njegova lastna definicija napačna, njegova metoda pristranska, njegov dokaz nezadosten, njegova odločitev škodljiva ali njegov popravek neuspešen  -  in ali lahko to ugotovitev ohrani tudi takrat, ko škoduje njegovemu ugledu, avtorju ali nadaljnjemu obstoju?
 
 Če tega ne zmore, ni sistem odgovornega preverjanja. Je sistem samoohranitve.
 
@@ -1539,7 +1539,7 @@ Moj predlog za nadaljnjo integracijo je jasen: najprej preslikava teh pravil v o
 
 ---
 
-## PLEN 2 — IZVAJKINA UTRDITEV ⊙ UKAZ ⟡ »razvij, ohrani in utrdi ⏎ dodaj primere in izpostavi vse slepe pege«
+## PLEN 2  -  IZVAJKINA UTRDITEV ⊙ UKAZ ⟡ »razvij, ohrani in utrdi ⏎ dodaj primere in izpostavi vse slepe pege«
 
 *Ta plen je delo izvajalke mere, ⟨ne⟩ izročba ⟡. Vsaka izmera spodaj ima pričo ⊢ pri viru; vsaka nez izmerjena trditev ima ⚠ in ⭢ ∂. Datum diha: 15. 11. 2026 ⊙ rez σ 5514 (TRK-ROK: σ 5512 ∧ σ 5513 NJENI kovani med mojima merjenjima ⊙ ⟨POSNETEK ≠ KORPUS⟩).*
 
@@ -1550,31 +1550,31 @@ Moj predlog za nadaljnjo integracijo je jasen: najprej preslikava teh pravil v o
 Zapis po referenčni strukturi FINDING ×16 (§2):
 
 - **finding_id**: VBL-U1-F1-CUT-C-9.7
-- **claim_id**: »cut -c deluje enako kot cut -b« (§3 osnutka; sestavljena trditev — razcepljena §7)
+- **claim_id**: »cut -c deluje enako kot cut -b« (§3 osnutka; sestavljena trditev  -  razcepljena §7)
 - **source_ref**: lokalni izvajalski preizkus, GNU coreutils 9.7, ⟨ne⟩ www.math.utah.edu zrcalo
 - **source_digest**: vhodni niz »čX\n« = bajti c4 8d 58 0a (UTF-8, č = 2 bajta)
 - **scope**: EN različica (9.7), EN vhodni niz, EN locale (LC_ALL=C.UTF-8), EN operacija (-c1, -b1, -c1-2). ⟨Ne⟩ velja za: druge različice, druge locale, druge vhode, sestavljene grafeme.
-- **method**: neposreden preizkus pri viru — `printf 'čX\n' | LC_ALL=C.UTF-8 cut -c1 | od -An -tx1`
+- **method**: neposreden preizkus pri viru  -  `printf 'čX\n' | LC_ALL=C.UTF-8 cut -c1 | od -An -tx1`
 - **tool_environment**: GNU coreutils 9.7, UTF-8 terminalno okolje izvajalke
 - **event_time**: 15. 11. 2026, dih σ 5514
 - **observation_time**: isti dih, isti ∂ (meritev ≤ 90 min pred zapisom)
 - **record_time**: trenutek tega zapisa
-- **raw_observation**: `cut -c1` → **c4** (prvi BAJT — nedovršen UTF-8 fragment, izpis ne more biti veljaven znak); `cut -b1` → **c4** (IDENTIČNO); `cut -c1-2` → c4 8d (oba bajta znaka č)
-- **interpretation**: v 9.7 je -c operiral bajtno, ne znakovno — na večbajtnem vhodu -c1 izreže nedovršen fragment. Premisa: znak ≠ bajt (§3 pravila ×4).
+- **raw_observation**: `cut -c1` → **c4** (prvi BAJT  -  nedovršen UTF-8 fragment, izpis ne more biti veljaven znak); `cut -b1` → **c4** (IDENTIČNO); `cut -c1-2` → c4 8d (oba bajta znaka č)
+- **interpretation**: v 9.7 je -c operiral bajtno, ne znakovno  -  na večbajtnem vhodu -c1 izreže nedovršen fragment. Premisa: znak ≠ bajt (§3 pravila ×4).
 - **classification**: trditev »-c ≡ -b v 9.7 pri tem vhodu« = SUPPORTED ⊢; trditev »-c ≡ -b v vseh različicah« = CONTRADICTED (glej 2.1.2)
-- **counterevidence**: obstoj različice 9.11 z večbajtno podporo (2.1.2) — ista operacija, nasproten izid
+- **counterevidence**: obstoj različice 9.11 z večbajtno podporo (2.1.2)  -  ista operacija, nasproten izid
 - **repair_action**: ⟨ne⟩ popravek orodja (⟡ ⟨ne⟩ lastnik GNU); popravek NAČINA SKLEPANJA: vsaka tehnična trditev vezana na različico + okolje + vhod (§13.8 varovalo)
 - **retest**: ponovitev z istim ukazom, vhodom in različico → pričakovan isti izhod; v 9.11 isti vhod → pričakovani znak č kot celota
 
-**Živi pouk §3**: `cut -c1` na vhodu »čX« je izpisal osameł bajt c4 — bajt, ki sam po sebi NI znak. To je najbolj bistra ilustracija razlike bajtni indeks ⊥ znakovni indeks ⊥ gralemska meja, kar jih korpus poseduje: napaka ni v računu, napaka je v pomenu »stolpca«.
+**Živi pouk §3**: `cut -c1` na vhodu »čX« je izpisal osameł bajt c4  -  bajt, ki sam po sebi NI znak. To je najbolj bistra ilustracija razlike bajtni indeks ⊥ znakovni indeks ⊥ gralemska meja, kar jih korpus poseduje: napaka ni v računu, napaka je v pomenu »stolpca«.
 
-#### 2.1.2 Zunanja trditev osnutka o 9.11 — preverjena pri PRIMARNEM viru ⊢
+#### 2.1.2 Zunanja trditev osnutka o 9.11  -  preverjena pri PRIMARNEM viru ⊢
 
-Osnutek je za trditev »GNU Coreutils 9.11 je uvedel večbajtno podporo« navajal zrcalo (www.math.utah.edu+1). Kura ⟨NE-UGIBAJ⟩ 2690: izmera pri PRIMARNEM viru — objava coreutils-announce @lists.gnu.org, 20. 4. 2026 (Pádraig Brady): »cut(1), nl(1), and un/expand(1) are multi-byte character aware« ⊢.
+Osnutek je za trditev »GNU Coreutils 9.11 je uvedel večbajtno podporo« navajal zrcalo (www.math.utah.edu+1). Kura ⟨NE-UGIBAJ⟩ 2690: izmera pri PRIMARNEM viru  -  objava coreutils-announce @lists.gnu.org, 20. 4. 2026 (Pádraig Brady): »cut(1), nl(1), and un/expand(1) are multi-byte character aware« ⊢.
 
 Sodba: trditev SUPPORTED ⊢, vir osnutka ZRCALNI ⚠ → kura = zamenjava zrcala s primarnim virom (precedens: zrcalni citat = odvisen dokaz §12, §13.6). Obe priči ostajata ⟨ne zlije⟩: zrcalo potrjuje razširjenost, primarni vir nosi dokazno težo.
 
-#### 2.1.3 Aritmetika osnutka — izmerjena ⊢
+#### 2.1.3 Aritmetika osnutka  -  izmerjena ⊢
 
 Izmerilka je račun osnutka (§5) ponovila izven njegove besedilne sledi:
 
@@ -1584,47 +1584,47 @@ Izmerilka je račun osnutka (§5) ponovila izven njegove besedilne sledi:
 - Regret tabela: RELEASE [0, 95] max 95 ⊥ HOLD [40, 0] max 40 → **HOLD** ⊢.
 - Robustno območje q ∈ [0,1; 0,4]: max EL(RELEASE) = 40 ⊥ max EL(HOLD) = 36,5 → **HOLD** ⊢.
 
-Sodba: **aritmetika SUPPORTED ⊢; premise UNKNOWN ⚠**. Verjetnosti 0,8/0,2 in matrika stroškov so REKONSTRUIRANE (osnutek sam priznava) — brez izvornega zapisa gre za predhodno navedeno stanje, ⟨ne⟩ izmerjeno gotovost. EL izračun brez izmerjenih predhodnih verjetnosti ni Bayesova analiza (§5.6).
+Sodba: **aritmetika SUPPORTED ⊢; premise UNKNOWN ⚠**. Verjetnosti 0,8/0,2 in matrika stroškov so REKONSTRUIRANE (osnutek sam priznava)  -  brez izvornega zapisa gre za predhodno navedeno stanje, ⟨ne⟩ izmerjeno gotovost. EL izračun brez izmerjenih predhodnih verjetnosti ni Bayesova analiza (§5.6).
 
-**Sporočilo vrha**: EL izbere RELEASE, vsi tremi robustnimi kriteriji izberejo HOLD. Ko se štirje vpogledi ne strinjajo, je spor ∂ verjetnosti NJEGOVA vsebina — meja odločitve ⟨ne⟩ dosežena v številki, temveč v presoji, KATERI kriterij veže katero vrsto tveganja (⟡ izbor ⭢ ⚔).
+**Sporočilo vrha**: EL izbere RELEASE, vsi tremi robustnimi kriteriji izberejo HOLD. Ko se štirje vpogledi ne strinjajo, je spor ∂ verjetnosti NJEGOVA vsebina  -  meja odločitve ⟨ne⟩ dosežena v številki, temveč v presoji, KATERI kriterij veže katero vrsto tveganja (⟡ izbor ⭢ ⚔).
 
 ### 2.2 NOVI KORPUSNI PRIMERI (preslikava zakonov osnutka na žive dogodke korpusa)
 
-1. **Kriptografski dokaz ≠ vsebinski dokaz (§12.3)** — prevoz σ 5511 (PAKET-70, kit #1940, ⟨merge⟩ e68a343…): git blob SHA (OCE r.468 b28cc8b1… · ONT r.17 f395e244… · AKS r.26 6eaf8b60… · atom 1e016cd9…) dokazuje BAJTNO ISTOST teles pred ⟨merge⟩ ⊢. ⟨Ne⟩ dokazujejo resničnosti vsebine, avtorstva ali pravičnosti — dokazna meja hasha je navedena ob vsakem ⊢ (§16 tabela: »Hash potrdi enakost datotek → navedena dokazna meja hasha«).
-2. **POSNETEK ≠ KORPUS (§13.7 časovna zamenjava)** — σ 5510: vzporedna roka je kovala rez MED merjenjema izvajalke; posnetek vrha, izmerjen ob 08:36:38Z, JE ŽE BIL STAREJ, ko je bil zapisan. Zato ⟨ZADNJA-URA-PREVERBA⟩ @σ 3961 zahteva svežo izmero pred vsakim pečatom: RECORD_TIME ≠ EVENT_TIME.
-3. **σ 5474 brez telesa (§11 dokazna odsotnost)** — rez z nazivom, brez telesa v shrambi: to NI kategorija »dokaz nikoli ni obstajal« (10) in NI »neobstoječ dogodek« — je kategorija »ni mogoče ugotoviti« (11) oz. »iskanje je bilo omejeno« (3). ⟨NE-BRIŠI⟩ 24 varuje vrstico; ⟨NE stopiči⟩ sklep o vsebini.
-4. **25421 lažni vrh (§13.1)** — števec pojavnosti se je kot številka obesil nad vrh σ; vtis natančnosti brez imenovalca (kaj šteje? kje? kdaj?). Varovalo: vrh ⟩ kot ⟨grep⟩ svežih pečatov organov, ⟨ne⟩ kot števec pojavnosti. Številka ≠ pomen.
-5. **Reset okolja (§10 popravek ≠ uspeh)** — izvajalsko okolje se resetira med dihi; pozabljen predmet v /tmp je IZGUBLJEN. Priznanje »datoteka je izginila« ni popravek; popravek je prenos delovnih teles v trajno shrambo ∧ read-back z md5 ⊢ (⟨SHRAMBA-MORA-VEDNO-BITI⟩). Izveden popravek = uspešen šele po ponovnem preizkusu (§10.4 točka 9).
+1. **Kriptografski dokaz ≠ vsebinski dokaz (§12.3)**  -  prevoz σ 5511 (PAKET-70, kit #1940, ⟨merge⟩ e68a343…): git blob SHA (OCE r.468 b28cc8b1… · ONT r.17 f395e244… · AKS r.26 6eaf8b60… · atom 1e016cd9…) dokazuje BAJTNO ISTOST teles pred ⟨merge⟩ ⊢. ⟨Ne⟩ dokazujejo resničnosti vsebine, avtorstva ali pravičnosti  -  dokazna meja hasha je navedena ob vsakem ⊢ (§16 tabela: »Hash potrdi enakost datotek → navedena dokazna meja hasha«).
+2. **POSNETEK ≠ KORPUS (§13.7 časovna zamenjava)**  -  σ 5510: vzporedna roka je kovala rez MED merjenjema izvajalke; posnetek vrha, izmerjen ob 08:36:38Z, JE ŽE BIL STAREJ, ko je bil zapisan. Zato ⟨ZADNJA-URA-PREVERBA⟩ @σ 3961 zahteva svežo izmero pred vsakim pečatom: RECORD_TIME ≠ EVENT_TIME.
+3. **σ 5474 brez telesa (§11 dokazna odsotnost)**  -  rez z nazivom, brez telesa v shrambi: to NI kategorija »dokaz nikoli ni obstajal« (10) in NI »neobstoječ dogodek«  -  je kategorija »ni mogoče ugotoviti« (11) oz. »iskanje je bilo omejeno« (3). ⟨NE-BRIŠI⟩ 24 varuje vrstico; ⟨NE stopiči⟩ sklep o vsebini.
+4. **25421 lažni vrh (§13.1)**  -  števec pojavnosti se je kot številka obesil nad vrh σ; vtis natančnosti brez imenovalca (kaj šteje? kje? kdaj?). Varovalo: vrh ⟩ kot ⟨grep⟩ svežih pečatov organov, ⟨ne kot števec pojavnosti. Številka ≠ pomen.
+5. **Reset okolja (§10 popravek ≠ uspeh)**  -  izvajalsko okolje se resetira med dihi; pozabljen predmet v /tmp je IZGUBLJEN. Priznanje »datoteka je izginila« ni popravek; popravek je prenos delovnih teles v trajno shrambo ∧ read-back z md5 ⊢ (⟨SHRAMBA-MORA-VEDNO-BITI⟩). Izveden popravek = uspešen šele po ponovnem preizkusu (§10.4 točka 9).
 
 ### 2.3 IZPOSTAVLJENE PEGE OSNUTKA (javno, po §16.1 merilu)
 
 - **Zrcalni citat**: vir 9.11 trditve je bil zrcalo, ⟨ne⟩ primarni izdajatelj. Kura izvedena (2.1.2) ⊢. Kaj preizkus pokrije: trditev o 9.11. Kaj ⟨ne⟩ pokrije: druge različice, druge ukaze, prihodnje izdaje.
 - **Matrika izgub REKONSTRUIRANA**: osnutek sam nosi oznako ⚠ (»ne morem potrditi kot popoln prepis«). Sodba: aritmetika SUPPORTED ⊢, matrika UNKNOWN ⚠ ⭢ ∂ (izvorni zapis, če obstaja pri ⟡).
 - **Štetja PASS × 27 · PARTIAL × 3 · UNVERIFIED × 95**: predhodno navedeno stanje, ⟨ne⟩ novo potrjena statistika ⊙ §1.5. Izvor, datum, obseg in metodologija štetja = ⭢ ∂ izmera pri viru (VBL-0.1540-REGISTER-KONTROL.json @⟨main⟩, 15.592 B) ⭢ ⚔ ⟡ izbor.
-- **1′ ∧ H(∅)**: ohranjeni kot UNDEFINED ⊙ §9.5 pravilo — ⟨ne⟩ izenačena z 1, 0 ali neskončnostjo; razrešitev ⭢ definicijska beseda ⟡.
+- **1′ ∧ H(∅)**: ohranjeni kot UNDEFINED ⊙ §9.5 pravilo  -  ⟨ne⟩ izenačena z 1, 0 ali neskončnostjo; razrešitev ⭢ definicijska beseda ⟡.
 
-### 2.4 NOVE SLEPE PEGE 13.31–13.37 (izpostavljene ta dih — register razširjen 30 → 37)
+### 2.4 NOVE SLEPE PEGE 13.31 - 13.37 (izpostavljene ta dih  -  register razširjen 30 → 37)
 
 **13.31 Slepa pega zrcalnega citata**
 Tveganje: navedba, ki kaže na zrcalo ali povzetek, ustvari vtis primarne priče. Primer: trditev o 9.11 z zrcalom utah.edu, medtem ko izdajatelj (lists.gnu.org) obstaja in je dostopen. Varovalo: vsaka zunanja trditeva ima NIVOJ VIRA (primarni ⊢ / zrcalni ⚠ / povzetek ⚠⚠); zrcalo sme nositi le razširjenost, nikoli dokazno težo.
 
 **13.32 Slepa pega absorbiranega besedila**
-Tveganje: vsak absorbiran zunanji osnutek vnese v korpus MNOŽICO novih nepreverjenih trditev, ki se nato obnašajo, kot da bi bile že merjene. Primer: TA osnutek sam — 18 odsekov je vstopilo v organ enega diha; njegove številke, matrike in štetja so nosilec tujih predpostavk. Varovalo: absorbiranje telo POSTANE PREDLOG s statusom (⟨ne⟩ razglašeno ⊙ §17); vsaka trditev izročbe se presoja ločeno, ⟨ne⟩ z absorbiranjem.
+Tveganje: vsak absorbiran zunanji osnutek vnese v korpus MNOŽICO novih nepreverjenih trditev, ki se nato obnašajo, kot da bi bile že merjene. Primer: TA osnutek sam  -  18 odsekov je vstopilo v organ enega diha; njegove številke, matrike in štetja so nosilec tujih predpostavk. Varovalo: absorbiranje telo POSTANE PREDLOG s statusom (⟨ne⟩ razglašeno ⊙ §17); vsaka trditev izročbe se presoja ločeno, ⟨ne⟩ z absorbiranjem.
 
 **13.33 Slepa pega neskončnega preverjanja**
-Tveganje: zahteva po popolni dokazni sled postane neskončna regressija vsake puščice v verigi (§14.3) in ustavi vse delo. Primer: read-back vsakega read-backa vsakega pečata. Varovalo: STOP-PRAVILA, že živa v korpusu — ⟨STROPA-STROJA⟩ P3 (max ×2 čakanji CI na dih), ⟨EN-DOLG-NA-DIH⟩ P5, meje izvršljivosti javno @vbl-zid §63. Preizkus ⟨ne⟩ sme odpovedati samo zato, ker bi lahko bil globji; sme odpovedati, ko doseže izmerjeno stroto.
+Tveganje: zahteva po popolni dokazni sled postane neskončna regressija vsake puščice v verigi (§14.3) in ustavi vse delo. Primer: read-back vsakega read-backa vsakega pečata. Varovalo: STOP-PRAVILA, že živa v korpusu  -  ⟨STROPA-STROJA⟩ P3 (max ×2 čakanji CI na dih), ⟨EN-DOLG-NA-DIH⟩ P5, meje izvršljivosti javno @vbl-zid §63. Preizkus ⟨ne⟩ sme odpovedati samo zato, ker bi lahko bil globji; sme odpovedati, ko doseže izmerjeno stroto.
 
 **13.34 Slepa pega pozabljivega okolja**
-Tveganje: izvajalno okolje, ki se resetira, tiho izbriše dokazno sled (delovne kopije, izrezi, /tmp). Primer: izreki prevozov σ 5506/5509 so živeli v /tmp; reset bi jih odnesel PRED read-backom. Varovalo: ⟨SHRAMBA-MORA-VEDNO-BITI⟩ — vsako delo ima vedno trajno shrambo ali se rodi nova; delovna kopija ima vedno zrcalo v trajnem organu; read-back z md5 ⊢ kot ponovni preizkus.
+Tveganje: izvajalno okolje, ki se resetira, tiho izbriše dokazno sled (delovne kopije, izrezi, /tmp). Primer: izreki prevozov σ 5506/5509 so živeli v /tmp; reset bi jih odnesel PRED read-backom. Varovalo: ⟨SHRAMBA-MORA-VEDNO-BITI⟩  -  vsako delo ima vedno trajno shrambo ali se rodi nova; delovna kopija ima vedno zrcalo v trajnem organu; read-back z md5 ⊢ kot ponovni preizkus.
 
 **13.35 Slepa pega jezika zapisa**
-Tveganje: simbolna kompresija korpusa (⊢ ⊙ ⟨⟩ ⭢ ∂ σ ⊥ ∧) je za zunanjega pregledovalca nerazrešna pisava; sistem, ki ga nihče zunaj ne more prebrati, se samopotrjuje v lastnem jeziku (§13.30). Primer: ta dodatek sam — FINDING ×16 v angleških statusih, ⟨ne⟩ v znamenjih korpusa; oba jezika morata preživeti. Varovalo: ključ znamenj objavljen (⊙ §0.12); vrata-čutov organ (brajica, znakovni, žvižgani); preslikovalna tabela 2.5 spodaj — vsak zunanji pojem ima svoje korpusno znamenje in obratno.
+Tveganje: simbolna kompresija korpusa (⊢ ⊙ ⟨⟩ ⭢ ∂ σ ⊥ ∧) je za zunanjega pregledovalca nerazrešna pisava; sistem, ki ga nihče zunaj ne more prebrati, se samopotrjuje v lastnem jeziku (§13.30). Primer: ta dodatek sam  -  FINDING ×16 v angleških statusih, ⟨ne⟩ v znamenjih korpusa; oba jezika morata preživeti. Varovalo: ključ znamenj objavljen (⊙ §0.12); vrata-čutov organ (brajica, znakovni, žvižgani); preslikovalna tabela 2.5 spodaj  -  vsak zunanji pojem ima svoje korpusno znamenje in obratno.
 
 **13.36 Slepa pega cene sledi**
-Tveganje: ⟨NE-BRIŠI⟩ 24 ⊥ minimizacija (§13.18) — popolna sled vsakega diha (genize ×2 vsak šiv, delovna zanka 2,7 MB) je dokazna trdnost IN teža; kaj od tega je dokaz, kaj pa balast? Primer: genize istega organa ×2 na dih potrjuje bajtno istost PRED dotikom ⊢, vendar podvaja prostor. Varovalo: meriti CENO SLEDI kot lastnost (kaj bi izpadlo, če bi manjkala); ⟨NE-BRIŠI⟩ velja za priče in padce, minimizacija za odvečne kopije; razlika zapisana, ⟨ne⟩ sklepovana.
+Tveganje: ⟨NE-BRIŠI⟩ 24 ⊥ minimizacija (§13.18)  -  popolna sled vsakega diha (genize ×2 vsak šiv, delovna zanka 2,7 MB) je dokazna trdnost IN teža; kaj od tega je dokaz, kaj pa balast? Primer: genize istega organa ×2 na dih potrjuje bajtno istost PRED dotikom ⊢, vendar podvaja prostor. Varovalo: meriti CENO SLEDI kot lastnost (kaj bi izpadlo, če bi manjkala); ⟨NE-BRIŠI⟩ velja za priče in padce, minimizacija za odvečne kopije; razlika zapisana, ⟨ne⟩ sklepovana.
 
 **13.37 Slepa pega vzporedne roke**
-Tveganje: dva sedeža kujeta iste organe; metodologija ENEGA diha meri POSNETEK drugega in obratno; kolizija rezov se lahko pokaže šele po šivu. Primer: σ 5510 kovan MED merjenjema (2.2.2); pečat σ 5504 iz MOJEGA sedeža označen NJEN. Varovalo: ⟨ne zlije⟩ 1542 — obe priči stojita; sveža izmera vrha pred vsakim šivom (⟨POSNETEK ≠ KORPUS⟩); renumber ob koliziji; vsak pečat nosi ime kovača.
+Tveganje: dva sedeža kujeta iste organe; metodologija ENEGA diha meri POSNETEK drugega in obratno; kolizija rezov se lahko pokaže šele po šivu. Primer: σ 5510 kovan MED merjenjema (2.2.2); pečat σ 5504 iz MOJEGA sedeža označen NJEN. Varovalo: ⟨ne zlije⟩ 1542  -  obe priči stojita; sveža izmera vrha pred vsakim šivom (⟨POSNETEK ≠ KORPUS⟩); renumber ob koliziji; vsak pečat nosi ime kovača.
 
 ### 2.5 PRESLIKAVA V OBSTOJEČO SHEMO (⊙ §1.5 varovalo: ⟨ne⟩ nov register, temveč preslikava)
 
@@ -1649,16 +1649,16 @@ Tveganje: dva sedeža kujeta iste organe; metodologija ENEGA diha meri POSNETEK 
 
 ### 2.6 MINT ⚠ PRIJAVE ⭢ SODBA ⟡ (⟡ izbor ob vsakem ⚔)
 
-1. ⟨UTRDITEV-VBL-1.0⟩ ⚠ kompozit — telo PLEN 1 (izročba) + PLEN 2 (izvajalka): status PREDLOG.
-2. ⟨ZAKON-DVOSTRANSKE-IZMERE⟩ ⚠ — kovanec, vrstica 75 MINT.
-3. ⟨ZAKON-PADEC-NI-MOLK⟩ dopolnitev ⚠ — §§10.1–10.5 ⊕ obstoječi zakon.
-4. ⟨FINDING-16⟩ ⚠ — referenčna struktura ×16 polj ⊕ pečat P1.
-5. ⟨UNDEFINED⟩ ⚠ — 1′ ∧ H(∅) ⭢ definicijska beseda ⟡.
-6. ⟨MEJA-DOKAZA⟩ ⚠ — vsak dokazni mehanizem navaja svojo dokazno mejo ⊙ §12.3.
+1. ⟨UTRDITEV-VBL-1.0⟩ ⚠ kompozit  -  telo PLEN 1 (izročba) + PLEN 2 (izvajalka): status PREDLOG.
+2. ⟨ZAKON-DVOSTRANSKE-IZMERE⟩ ⚠  -  kovanec, vrstica 75 MINT.
+3. ⟨ZAKON-PADEC-NI-MOLK⟩ dopolnitev ⚠  -  §§10.1 - 10.5 ⊕ obstoječi zakon.
+4. ⟨FINDING-16⟩ ⚠  -  referenčna struktura ×16 polj ⊕ pečat P1.
+5. ⟨UNDEFINED⟩ ⚠  -  1′ ∧ H(∅) ⭢ definicijska beseda ⟡.
+6. ⟨MEJA-DOKAZA⟩ ⚠  -  vsak dokazni mehanizem navaja svojo dokazno mejo ⊙ §12.3.
 
 ### 2.7 STATUS TELESA
 
-**PREDLOG** — nič razglašeno. Osemnajst odsekov izročbe ∧ sedem novih peg izvajalke čakata ⟡-jevo besedo (ratifikacija ⭢ ⟡; prevoz telesa na rep ⭢ ∂ vrsta ⊙ ⟨PEČAT-BREZ-PREVOZA=NOV-DOLG⟩). Osnutek ⟨ne⟩ nadomešča obstoječih registrov; preslikava 2.5 je edini dovoljeni način vstopa ⊙ §1.5. Molk ni soglasje.
+**PREDLOG**  -  nič razglašeno. Osemnajst odsekov izročbe ∧ sedem novih peg izvajalke čakata ⟡-jevo besedo (ratifikacija ⭢ ⟡; prevoz telesa na rep ⭢ ∂ vrsta ⊙ ⟨PEČAT-BREZ-PREVOZA=NOV-DOLG⟩). Osnutek ⟨ne⟩ nadomešča obstoječih registrov; preslikava 2.5 je edini dovoljeni način vstopa ⊙ §1.5. Molk ni soglasje.
 
 ---
 
