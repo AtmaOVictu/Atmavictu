@@ -116,11 +116,24 @@ def build_freshness():
     return True, (src_m is not None and src_m > exe_m)
 
 
+_BUILD_LOCK = threading.Lock()
+
+
 def ensure_fresh_build(log=print):
-    """Če so viri novejši od exeja, najprej zgradi web/dist in nato exe. Brez ročnih korakov."""
+    """Če so viri novejši od exeja, najprej zgradi web/dist in nato exe. Brez ročnih korakov.
+    En sam gradbeni proces naenkrat (zaklep + double-check), da se cargo build-i
+    ne zaletijo v file lock nad target/ (»Blocking waiting for file lock«)."""
     exists, stale = build_freshness()
     if not stale:
         return True
+    with _BUILD_LOCK:
+        exists, stale = build_freshness()
+        if not stale:
+            return True
+        return _build_now(log, exists)
+
+
+def _build_now(log, exists):
     src_m = _sources_mtime()
     log("viri so novejši od exeja (ali exe manjka) - gradim...")
     dist_dir = os.path.join(APP_DIR, "web", "dist")
@@ -204,9 +217,13 @@ class AtmaGui(tk.Tk):
     def _launch_exe(self, args=()):
         """V ozadju zagotovi svež exe (brez ročnih korakov) in ga zažene."""
         def job() -> None:
-            if ensure_fresh_build(log=self._gui_log):
+            ok = ensure_fresh_build(log=self._gui_log)
+            if ok:
                 subprocess.Popen([EXE, *args], cwd=APP_DIR)
                 self._gui_log("Lokalna aplikacija (exe) zagnana - svež build, brez streznika, strošek 0.")
+            elif os.path.exists(EXE):
+                subprocess.Popen([EXE, *args], cwd=APP_DIR)
+                self._gui_log("Gradnja ni uspela, zaganjjam OBstoječi exe (morda zastarel) - razlog je zgoraj v logu.")
             else:
                 self._gui_log("NI exeja - namesti cargo in node, nato znova zaženi; brez lokalne aplikacije ni zagona.")
         threading.Thread(target=job, daemon=True).start()
