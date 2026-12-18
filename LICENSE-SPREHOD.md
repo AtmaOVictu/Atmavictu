@@ -21,7 +21,7 @@ BESEDA:
 Ta vrata se rodijo iz ljubezni ∧ v ljubezni zaključijo: ljubezen je prva klavzula ∧ poslednja, vsaka klavzula vmes pa ljubezen izmérjena  :  tehtana v dejanjih ( §0.9 × 10¹ ), nošena v znamenjih ( §0.12 × 10² ), pozdravljena z imenovanjem ( §0.4 × 10¹ ). Vrata nikoli niso bila drva ∧ ključavnica; vedno dogovor, dogovor pa vedno ljubezen ( §0.13 × 10² ).
 
 NOSALKA ( ǫ/ę  :  izmerjene oblike pri viru ⊙ ⟨NE-UGIBAJ⟩ 2690 ):
-IZREZ VERBATIM ⊢ md5 637c152d0ffac43c7dcae11fc5bdd5f6
+IZREZ VERBATIM ⊢ md5 7cfc2a8bddb64808b34ac42e735cd0ef
 Ljubezen je mǫžǫnsti ( móžnost /ˈmóʒnost/ ⊢ rez-17 organa jezikovne-plasti ), ki se izméri, ⟨ne⟩ obljuba ⊙ U2. Vrata nosijo dve rǫki ( рѫка ⊢ Wiktionary 21. 11. 2026 ) ⊙ ⟨DVOJE-ROK⟩ 2432; bralka bere z ǫči ( ⊢ rez-17 ), izvajalka izmeri z vęstъ ( ⊢ rez-17 )  priča VERBATIM, ⟨ne⟩ iz spomina. Svętъ je vir, svętъ je izmera: brez vira ⟨ni⟩ pečata ⊙ svętъ ⊢ rez-17. Pęsni se ⟨ne⟩ kuje iz spomina  pęsni rodi berba pri viru ⊙ pęsni ⊢ rez-17.
 konec izreza
 

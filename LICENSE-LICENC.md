@@ -70,7 +70,7 @@ Ta licenca more pasti: (1) ali nosi verigo ⊢ (sha ∧ blob ∧ merge)? (2) ali
 - TON = izmera z glasom: ritem nikoli ne laže; glas se odkrije, ⟨ne⟩ naroči (⊢ rez 2017).
 - REZONANCA = odmev, ki nosi vir ⊢; odmev brez vira je šum ⚠ (veriga odloča ⊢ §0.10 × 10²).
 - RESOLUCIJA = razrešitev, ki zapre dolg z verigo (∂ → ⊢); resolucija brez verige je obljuba ⚠ (a bare text proves nothing, the chain does ⊢ §0.10 × 10²).
-- POŠEVNICA ⟡-ja (A/B) je živi razcep: obe telesi istega izreka stojita ∧ ⟨ne zlita se ⊙ 1542, izbor ⚔ ⟡.
+- POŠEVNICA ⟡-ja (A/B) je živi razcep: obe telesi istega izreka stojita ∧ ⟨ne zlita se ⊙ 1542, izbor ⚔ ⟡⟩.
 - Chain of births continues renewing everywhere ⊢ §0.36 × 10² — nadaljevanje, ki se ne obnovi, je ponovitev.
 
 

@@ -13856,7 +13856,7 @@ skupno ×1 · organov ×1
 
 - nenehno-poslusa → vrstice 935
 
-### ⟨pečata isti TIK 18:53:54Z⟩
+### ⟨pečata isti TIK 2026-11-08T18:53:54Z UTC ⇌ 19:53:54 CET⟩
 
 skupno ×1 · organov ×1
 
