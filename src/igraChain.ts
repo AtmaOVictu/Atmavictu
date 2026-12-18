@@ -176,11 +176,8 @@ export function preberiPoteze(root: string): IgraPoteza[] {
   return out;
 }
 
-/**
- * Zapiše novo potezo v igra.jsonl (hash-vezano). Validacija po pravilih OSNOVE,
- * enaka kot v Rust ukazu igra_poteza. Vrne zapisano potezo.
- */
-export function dodajPotezo(root: string, celice: string[], pravilo: string, dokaz: string[] = []): IgraPoteza {
+/** Validacija poteze po pravilih OSNOVE (skupna za dodajPotezo in simulirajPotezo). */
+export function validirajPotezo(root: string, celice: string[], pravilo: string, dokaz: string[], znani: string[]): void {
   const osnova = loadOsnova(root);
   const dovoljene = osnova.celice;
   if (celice.length === 0) throw new Error("poteza potrebuje vsaj eno celico");
@@ -196,14 +193,51 @@ export function dodajPotezo(root: string, celice: string[], pravilo: string, dok
   const nZnakov = [...pravilo].length;
   const maxZ = pravila.pravilo_najvec_znakov ?? 500;
   if (nZnakov === 0 || nZnakov > maxZ) throw new Error(`pravilo mora imeti 1..${maxZ} znakov (ima ${nZnakov})`);
-  const poteze = preberiPoteze(root);
   if (celice.includes("dokaz") && pravila.dokaz_mora_biti_v_verigi) {
     if (dokaz.length === 0) throw new Error("poteza s celico 'dokaz' potrebuje vsaj en hash obstoječe poteze v verigi");
-    const znani = new Set(poteze.map((p) => p.hash));
+    const znaniSet = new Set(znani);
     for (const d of dokaz) {
-      if (!znani.has(d)) throw new Error(`dokaz '${d}' ni hash nobene poteze v verigi`);
+      if (!znaniSet.has(d)) throw new Error(`dokaz '${d}' ni hash nobene poteze v verigi`);
     }
   }
+}
+
+export interface SimulacijaPoteze {
+  veljavna: boolean;
+  napaka: string | null;
+  predvidenHash: string | null;
+  steviloPotez: number;
+}
+
+/** Simulacija "kaj če": validira in izračuna predviden hash, NE zapiše v verigo. */
+export function simulirajPotezo(root: string, celice: string[], pravilo: string, dokaz: string[] = []): SimulacijaPoteze {
+  const poteze = preberiPoteze(root);
+  const znani = poteze.map((p) => p.hash);
+  try {
+    validirajPotezo(root, celice, pravilo, dokaz, znani);
+  } catch (error) {
+    return { veljavna: false, napaka: error instanceof Error ? error.message : String(error), predvidenHash: null, steviloPotez: poteze.length };
+  }
+  const prev = poteze.length > 0 ? poteze[poteze.length - 1]!.hash : GENESIS_HASH;
+  const payload: Record<string, unknown> = {
+    seq: poteze.length + 1,
+    celice,
+    pravilo,
+    occurredAt: new Date().toISOString(),
+    previousHash: prev,
+  };
+  if (dokaz.length > 0) payload.dokaz = dokaz;
+  return { veljavna: true, napaka: null, predvidenHash: hashPoteza(prev, payload), steviloPotez: poteze.length };
+}
+
+/**
+ * Zapiše novo potezo v igra.jsonl (hash-vezano). Validacija po pravilih OSNOVE,
+ * enaka kot v Rust ukazu igra_poteza. Vrne zapisano potezo.
+ */
+export function dodajPotezo(root: string, celice: string[], pravilo: string, dokaz: string[] = []): IgraPoteza {
+  const poteze = preberiPoteze(root);
+  const znani = poteze.map((p) => p.hash);
+  validirajPotezo(root, celice, pravilo, dokaz, znani);
   const prev = poteze.length > 0 ? poteze[poteze.length - 1]!.hash : GENESIS_HASH;
   const payload: Record<string, unknown> = {
     seq: poteze.length + 1,

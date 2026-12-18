@@ -24,6 +24,8 @@ export function IgraView() {
   const [pravilo, setPravilo] = useState("");
   const [sporocilo, setSporocilo] = useState<string | null>(null);
   const [preveri, setPreveri] = useState<IgraPreveri | null>(null);
+  const [simulacija, setSimulacija] = useState<{ veljavna: boolean; napaka: string | null; predvidenHash: string | null } | null>(null);
+  const [izbranaPoteza, setIzbranaPoteza] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
 
   const osvezi = useCallback(async () => {
@@ -54,6 +56,19 @@ export function IgraView() {
       await osvezi();
     } catch (e) {
       setSporocilo(`Poteza zavrnjena: ${e instanceof Error ? e.message : String(e)}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const simuliraj = async () => {
+    if (!root || busy) return;
+    setBusy(true);
+    setSimulacija(null);
+    try {
+      setSimulacija(await tauriApi.igraSimuliraj(root, izbrane, pravilo.trim(), izbrane.includes("dokaz") ? dokazi : undefined));
+    } catch (e) {
+      setSimulacija({ veljavna: false, napaka: e instanceof Error ? e.message : String(e), predvidenHash: null });
     } finally {
       setBusy(false);
     }
@@ -149,6 +164,9 @@ export function IgraView() {
           <button type="button" disabled={!lahkoZapisem || busy} onClick={() => void zazisiPotezo()}>
             Zapiši potezo v verigo
           </button>
+          <button type="button" disabled={izbrane.length === 0 || pravilo.trim().length === 0 || busy} onClick={() => void simuliraj()}>
+            Simuliraj (brez zapisa)
+          </button>
           <button type="button" disabled={busy} onClick={() => void preveriVerigo()}>
             Preveri verigo
           </button>
@@ -159,6 +177,18 @@ export function IgraView() {
             </span>
           )}
         </div>
+        {simulacija && (
+          <div style={{ marginTop: 6 }}>
+            Simulacija:{" "}
+            <strong style={{ color: simulacija.veljavna ? "green" : "red" }}>
+              {simulacija.veljavna ? "poteza bi bila VELJAVNA" : "poteza bi bila zavrnjena"}
+            </strong>
+            {simulacija.napaka && <div>razlog: {simulacija.napaka}</div>}
+            {simulacija.predvidenHash && (
+              <div style={{ fontFamily: "monospace", fontSize: 12 }}>predviden hash: {simulacija.predvidenHash.slice(0, 24)}… (veriga se ne spremeni)</div>
+            )}
+          </div>
+        )}
         {sporocilo && <div style={{ marginTop: 6 }}>{sporocilo}</div>}
         {preveri && (
           <div style={{ marginTop: 6 }}>
@@ -172,6 +202,67 @@ export function IgraView() {
                   <li key={n}>{n}</li>
                 ))}
               </ul>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div style={box}>
+        <h2 style={h}>Graf verige potez (klik na vozlišče za podrobnosti; puščice = dokaz)</h2>
+        {(stanje?.poteze ?? []).length === 0 ? (
+          <div style={{ color: "#555" }}>graf je prazen — še ni potez.</div>
+        ) : (
+          <div>
+            <svg
+              width={Math.max(640, (stanje?.poteze.length ?? 0) * 110 + 60)}
+              height={120}
+              style={{ border: "1px solid #ddd", background: "#fff", maxWidth: "100%" }}
+            >
+              {(stanje?.poteze ?? []).map((p, i) => {
+                const x = 60 + i * 110;
+                const y = 60;
+                const izbrana = izbranaPoteza === p.seq;
+                return (
+                  <g key={p.seq}>
+                    {(p.dokaz ?? []).map((d) => {
+                      const j = (stanje?.poteze ?? []).findIndex((q) => q.hash === d);
+                      if (j < 0) return null;
+                      return <line key={d} x1={60 + j * 110} y1={60} x2={x} y2={60} stroke="#0645ad" strokeWidth={1.5} markerEnd="url(#arrow)" />;
+                    })}
+                    <defs>
+                      <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                        <path d="M0,0 L8,4 L0,8 z" fill="#0645ad" />
+                      </marker>
+                    </defs>
+                    <circle
+                      cx={x}
+                      cy={y}
+                      r={izbrana ? 16 : 12}
+                      fill={izbrana ? "#ffd24d" : stanje?.veriga === "PASS" ? "#c8e6c9" : "#f8cbcb"}
+                      stroke="#333"
+                      style={{ cursor: "pointer" }}
+                      onClick={() => setIzbranaPoteza(izbrana ? null : p.seq)}
+                    />
+                    <text x={x} y={y + 4} textAnchor="middle" fontSize={11}>#{p.seq}</text>
+                    <text x={x} y={y + 32} textAnchor="middle" fontSize={10} fill="#555">{p.hash.slice(0, 6)}…</text>
+                  </g>
+                );
+              })}
+            </svg>
+            {izbranaPoteza !== null && stanje && (
+              <div style={{ marginTop: 6, fontSize: 13 }}>
+                {(() => {
+                  const p = stanje.poteze.find((q) => q.seq === izbranaPoteza);
+                  if (!p) return null;
+                  return (
+                    <div>
+                      <strong>#{p.seq}</strong> · {p.occurredAt} · celice: {p.celice.join(", ")} · pravilo: {p.pravilo} ·
+                      hash: <code>{p.hash}</code> · previousHash: <code>{p.previousHash.slice(0, 16)}…</code> · dokaz:{" "}
+                      {(p.dokaz ?? []).map((d) => d.slice(0, 8) + "…").join(", ") || "ni"}
+                    </div>
+                  );
+                })()}
+              </div>
             )}
           </div>
         )}
