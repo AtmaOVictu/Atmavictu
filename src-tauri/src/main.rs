@@ -331,7 +331,7 @@ fn open_igra_window(app: tauri::AppHandle) -> Result<(), String> {
     return Ok(());
   }
   WebviewWindowBuilder::new(&app, "igra", WebviewUrl::App("index.html#/igra".into()))
-    .title("Atmavictu · igra (ward: ai stem cells)")
+    .title("Atmavictu · igra (gojišče: ward, ai stem cells)")
     .inner_size(1000.0, 780.0)
     .build()
     .map_err(|e| e.to_string())?;
