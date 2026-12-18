@@ -1,6 +1,7 @@
 import { createServer, type Server } from "node:http";
+import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
-import { isAbsolute, join, relative, resolve } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 
@@ -128,6 +129,16 @@ export function fragmentPointId(fragmentId: string): string {
     digest.slice(16, 20),
     digest.slice(20, 32),
   ].join("-");
+}
+
+/**
+ * Pot do zgrajenega uporabniškega vmesnika (web/dist), relativno na ta modul
+ * (build/src/ -> repo root). Vrne null, če UI še ni zgrajen (npr. svež clone
+ * brez `cd web && npm run build`) — takrat strežnik ostane samo API na /api/*.
+ */
+export function webUiDistDir(): string | null {
+  const dir = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "web", "dist");
+  return existsSync(join(dir, "index.html")) ? dir : null;
 }
 
 export function createWorkbenchApiApp(projectRoot: string, options: WorkbenchApiOptions = {}): Express {
@@ -598,6 +609,21 @@ export function createWorkbenchApiApp(projectRoot: string, options: WorkbenchApi
     res.json(updated);
   }));
 
+  // Statični UI (web/dist), če je zgrajen: aplikacija in API tečeta na istem
+  // naslovu (npr. http://127.0.0.1:4173/), ne samo API na /api/*. Brez zgrajenega
+  // UI ta sloj ostane odsoten in strežnik odgovarja samo na /api/* (kot prej).
+  const webDist = webUiDistDir();
+  if (webDist !== null) {
+    app.use(express.static(webDist));
+    app.use((req, res, next) => {
+      if (req.method === "GET" && !req.path.startsWith("/api/")) {
+        res.sendFile(join(webDist, "index.html"));
+        return;
+      }
+      next();
+    });
+  }
+
   app.use(errorHandler);
 
   return app;
@@ -932,6 +958,12 @@ if (isDirectExecution()) {
       extraLibraryRoot !== undefined ? { extraLibraryRoot } : {},
     );
     process.stdout.write(`Atmavictu workbench API listening on http://localhost:${port}\n`);
+    const webDist = webUiDistDir();
+    if (webDist !== null) {
+      process.stdout.write(`Atmavictu aplikacija (UI) tece na http://localhost:${port}/\n`);
+    } else {
+      process.stdout.write(`UI ni zgrajen (manjka web/dist) - na voljo samo API na /api/*\n`);
+    }
     if (extraLibraryRoot !== undefined) {
       process.stdout.write(`Extra library root: ${extraLibraryRoot}\n`);
     }
