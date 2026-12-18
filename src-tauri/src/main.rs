@@ -350,9 +350,28 @@ fn celice_pregled(project_root:String)->Result<Value,String>{
     }
     let mut opis=opis_vrstice.join(" ");
     if opis.chars().count()>280{opis=opis.chars().take(280).collect::<String>()+"…"}
-    celice.push(json!({"datoteka":f,"naslov":naslov,"opis":opis,"formula":formula,"vrstic":vrstic}));
+    let mut stevila:std::collections::HashMap<String,u64>=std::collections::HashMap::new();
+    for line in content.lines(){for w in tokeniziraj_vrstico(line){if w.chars().count()>=3{*stevila.entry(w).or_insert(0)+=1}}}
+    let mut kljucne:Vec<(String,u64)>=stevila.into_iter().collect();
+    kljucne.sort_by(|a,b|b.1.cmp(&a.1).then_with(||a.0.cmp(&b.0)));
+    kljucne.truncate(10);
+    celice.push(json!({"datoteka":f,"naslov":naslov,"opis":opis,"formula":formula,"vrstic":vrstic,"kljucneBesede":kljucne}));
   }
   Ok(json!({"celice":celice,"stevilo":celice.len()}))
+}
+
+/// Razbije vrstico na besede: zaporedja Unicode črk (dolžina >= 2), male črke.
+fn tokeniziraj_vrstico(vrstica:&str)->Vec<String>{
+  let mut out:Vec<String>=Vec::new();
+  let mut word=String::new();
+  for ch in vrstica.chars().chain(std::iter::once(' ')){
+    if ch.is_alphabetic(){word.extend(ch.to_lowercase())}
+    else{
+      if word.chars().count()>=2{out.push(std::mem::take(&mut word))}
+      word.clear();
+    }
+  }
+  out
 }
 
 /// Zbiranje in luščenje besed iz canon datotek: skupno število, unikatne, top besede,
@@ -370,21 +389,14 @@ fn besede_pregled(project_root:String,query:Option<String>)->Result<Value,String
     let Ok(content)=read_canon_file(project_root.clone(),f.clone()) else {continue};
     if content.len()>200_000{continue}
     for (i,line) in content.lines().enumerate(){
-      let mut word=String::new();
-      for ch in line.chars().chain(std::iter::once(' ')){
-        if ch.is_alphabetic(){word.extend(ch.to_lowercase())}
-        else{
-          if word.chars().count()>=2{
-            skupaj+=1;
-            *counts.entry(word.clone()).or_insert(0)+=1;
-            if !q.is_empty()&&word.contains(&q){
-              *zadetki.entry(word.clone()).or_insert(0)+=1;
-              if vrstice.len()<100{
-                vrstice.push(json!({"datoteka":format!("canon/{f}"),"vrstica":i+1,"predogled":line.trim().chars().take(120).collect::<String>()}));
-              }
-            }
+      for word in tokeniziraj_vrstico(line){
+        skupaj+=1;
+        *counts.entry(word.clone()).or_insert(0)+=1;
+        if !q.is_empty()&&word.contains(&q){
+          *zadetki.entry(word.clone()).or_insert(0)+=1;
+          if vrstice.len()<100{
+            vrstice.push(json!({"datoteka":format!("canon/{f}"),"vrstica":i+1,"predogled":line.trim().chars().take(120).collect::<String>()}));
           }
-          word.clear();
         }
       }
     }
@@ -606,6 +618,7 @@ fn open_igra_window(app: tauri::AppHandle) -> Result<(), String> {
     assert_eq!(a["naslov"],"Energija");
     assert!(a["opis"].as_str().unwrap().contains("sposobnost"));
     assert!(a["formula"].as_str().unwrap().contains("E = m c^2"));
+    assert!(a["kljucneBesede"].as_array().unwrap().iter().any(|k|k[0]=="energija"));
     let b=&res["celice"].as_array().unwrap()[1];
     assert_eq!(b["naslov"],"Entropija");
     assert_eq!(b["formula"],"");
