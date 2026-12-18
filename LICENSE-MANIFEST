@@ -259,9 +259,9 @@
     },
     {
       "path": "LICENSE-OSNOVA.md",
-      "size_bytes": 1308,
-      "sha256": "5b9e0503f5276a8f09e85c49be186be9e5e503b3a582800cbfde5f04b06befe6",
-      "note": "osnova igre gojisce (ward: ai stem cells), zapecatena lokalno na rez veji"
+      "size_bytes": 1481,
+      "sha256": "415a5b848cfa954b39b0ac7c024669a97bbbc4f5a80cad47c25e7dc091f7cbf6",
+      "note": "osnova igre gojisce v2 (dokazi potez), zapecatena lokalno na rez veji"
     }
   ],
   "not_physically_restored_yet": {

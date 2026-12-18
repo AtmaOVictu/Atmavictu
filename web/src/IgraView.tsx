@@ -20,6 +20,7 @@ export function IgraView() {
   const [root, setRoot] = useState<string | null>(null);
   const [stanje, setStanje] = useState<IgraStanje | null>(null);
   const [izbrane, setIzbrane] = useState<string[]>([]);
+  const [dokazi, setDokazi] = useState<string[]>([]);
   const [pravilo, setPravilo] = useState("");
   const [sporocilo, setSporocilo] = useState<string | null>(null);
   const [preveri, setPreveri] = useState<IgraPreveri | null>(null);
@@ -45,9 +46,10 @@ export function IgraView() {
     setBusy(true);
     setSporocilo(null);
     try {
-      const res = await tauriApi.igraPoteza(root, izbrane, pravilo.trim());
+      const res = await tauriApi.igraPoteza(root, izbrane, pravilo.trim(), izbrane.includes("dokaz") ? dokazi : undefined);
       setSporocilo(`Poteza #${res.poteza.seq} zapisana v verigo: ${res.veriga}. hash: ${res.poteza.hash.slice(0, 16)}…`);
       setIzbrane([]);
+      setDokazi([]);
       setPravilo("");
       await osvezi();
     } catch (e) {
@@ -69,7 +71,12 @@ export function IgraView() {
 
   const celice = stanje?.celice ?? [];
   const rabiti = ["pogoj", "posledica"];
-  const lahkoZapisem = izbrane.length > 0 && rabiti.every((r) => izbrane.includes(r)) && pravilo.trim().length > 0;
+  const hoceDokaz = izbrane.includes("dokaz");
+  const lahkoZapisem =
+    izbrane.length > 0 &&
+    rabiti.every((r) => izbrane.includes(r)) &&
+    pravilo.trim().length > 0 &&
+    (!hoceDokaz || dokazi.length > 0);
 
   return (
     <div style={{ padding: 16, fontFamily: "sans-serif", maxWidth: 960 }}>
@@ -105,6 +112,28 @@ export function IgraView() {
           poteza mora vsebovati vsaj celici <code>pogoj</code> in <code>posledica</code> (pravilo OSNOVE)
         </div>
       </div>
+
+      {hoceDokaz && (
+        <div style={box}>
+          <h2 style={h}>Dokaz — izberi hash prejšnjih potez</h2>
+          {(stanje?.poteze ?? []).length === 0 ? (
+            <div style={{ color: "#555" }}>ni še potez za dokaz — najprej zapiši potezo brez celice "dokaz".</div>
+          ) : (
+            (stanje?.poteze ?? []).map((p) => (
+              <label key={p.seq} style={{ display: "block", fontFamily: "monospace", fontSize: 13 }}>
+                <input
+                  type="checkbox"
+                  checked={dokazi.includes(p.hash)}
+                  onChange={(e) =>
+                    setDokazi((prev) => (e.target.checked ? [...prev, p.hash] : prev.filter((h) => h !== p.hash)))
+                  }
+                />{" "}
+                #{p.seq} {p.hash.slice(0, 16)}… ({p.pravilo.slice(0, 40)})
+              </label>
+            ))
+          )}
+        </div>
+      )}
 
       <div style={box}>
         <h2 style={h}>Sestavi potezo (pravilo)</h2>
@@ -160,6 +189,7 @@ export function IgraView() {
                 <th style={{ textAlign: "left", padding: "2px 12px 2px 0" }}>celice</th>
                 <th style={{ textAlign: "left", padding: "2px 12px 2px 0" }}>pravilo</th>
                 <th style={{ textAlign: "left", padding: "2px 12px 2px 0" }}>hash</th>
+                <th style={{ textAlign: "left", padding: "2px 12px 2px 0" }}>dokaz</th>
               </tr>
             </thead>
             <tbody>
@@ -169,6 +199,9 @@ export function IgraView() {
                   <td style={{ padding: "2px 12px 2px 0" }}>{p.celice.join(", ")}</td>
                   <td style={{ padding: "2px 12px 2px 0" }}>{p.pravilo}</td>
                   <td style={{ padding: "2px 12px 2px 0", fontFamily: "monospace", fontSize: 12 }}>{p.hash.slice(0, 16)}…</td>
+                  <td style={{ padding: "2px 12px 2px 0", fontFamily: "monospace", fontSize: 12 }}>
+                    {(p.dokaz ?? []).map((d) => d.slice(0, 8) + "…").join(", ")}
+                  </td>
                 </tr>
               ))}
             </tbody>
