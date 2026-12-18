@@ -275,11 +275,11 @@ fn igra_stanje(project_root:String)->Result<Value,String>{
 }
 
 #[command]
-fn igra_poteza(project_root:String,celice:Vec<String>,pravilo:String,dokaz:Option<Vec<String>>)->Result<Value,String>{
-  let root=Path::new(&project_root);
+/// Validacija poteze po pravilih OSNOVE (skupna za igra_poteza in igra_simuliraj).
+fn validiraj_potezo(root:&Path,celice:&[String],pravilo:&str,dokaz:&[String],znani:&[String])->Result<(),String>{
   let dovoljene=osnova_celice(root)?;
   if celice.is_empty(){return Err("poteza potrebuje vsaj eno celico".into())}
-  for c in &celice{if !dovoljene.iter().any(|d|d==c){return Err(format!("neznana celica '{c}' - ni zapecatena v LICENSE-OSNOVA.md"))}}
+  for c in celice{if !dovoljene.iter().any(|d|d==c){return Err(format!("neznana celica '{c}' - ni zapecatena v LICENSE-OSNOVA.md"))}}
   let pravila=osnova_json(root)?["pravila"].clone();
   if let Some(rabiti)=pravila["poteza_rabiti_celice"].as_array(){
     for r in rabiti{if let Some(rs)=r.as_str(){if !celice.iter().any(|c|c==rs){return Err(format!("poteza mora vsebovati celico '{rs}' (pravilo OSNOVE)"))}}}
@@ -289,13 +289,20 @@ fn igra_poteza(project_root:String,celice:Vec<String>,pravilo:String,dokaz:Optio
   let n_znakov=pravilo.chars().count();
   let max_z=pravila["pravilo_najvec_znakov"].as_u64().unwrap_or(500) as usize;
   if n_znakov==0||n_znakov>max_z{return Err(format!("pravilo mora imeti 1..{max_z} znakov (ima {n_znakov})"))}
+  if celice.iter().any(|c|c=="dokaz") && pravila["dokaz_mora_biti_v_verigi"].as_bool().unwrap_or(false){
+    if dokaz.is_empty(){return Err("poteza s celico 'dokaz' potrebuje vsaj en hash obstoječe poteze v verigi".into())}
+    for d in dokaz{if !znani.iter().any(|z|z==d){return Err(format!("dokaz '{d}' ni hash nobene poteze v verigi"))}}
+  }
+  Ok(())
+}
+
+#[command]
+fn igra_poteza(project_root:String,celice:Vec<String>,pravilo:String,dokaz:Option<Vec<String>>)->Result<Value,String>{
+  let root=Path::new(&project_root);
+  let dokaz_vec=dokaz.clone().unwrap_or_default();
   let (poteze,_,prev)=igra_preberi_verigo(root)?;
   let znani:Vec<String>=poteze.iter().filter_map(|p|p["hash"].as_str().map(String::from)).collect();
-  let dokaz_vec=dokaz.clone().unwrap_or_default();
-  if celice.iter().any(|c|c=="dokaz") && pravila["dokaz_mora_biti_v_verigi"].as_bool().unwrap_or(false){
-    if dokaz_vec.is_empty(){return Err("poteza s celico 'dokaz' potrebuje vsaj en hash obstoječe poteze v verigi".into())}
-    for d in &dokaz_vec{if !znani.contains(d){return Err(format!("dokaz '{d}' ni hash nobene poteze v verigi"))}}
-  }
+  validiraj_potezo(root,&celice,&pravilo,&dokaz_vec,&znani)?;
   let seq=poteze.len() as u64+1;
   let mut entry=json!({"seq":seq,"celice":celice,"pravilo":pravilo,"occurredAt":Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis,true),"previousHash":prev});
   if !dokaz_vec.is_empty(){entry.as_object_mut().unwrap().insert("dokaz".into(),json!(dokaz_vec));}
@@ -305,6 +312,24 @@ fn igra_poteza(project_root:String,celice:Vec<String>,pravilo:String,dokaz:Optio
   writeln!(f,"{}",serde_json::to_string(&full).unwrap()).map_err(|e|e.to_string())?;
   let (_,veriga_ok,zadnji)=igra_preberi_verigo(root)?;
   Ok(json!({"poteza":full,"veriga":if veriga_ok{"PASS"}else{"FAIL"},"zadnjiHash":zadnji}))
+}
+
+/// Simulacija "kaj če": validira potezo in vrne predviden hash, NE zapiše v verigo.
+#[command]
+fn igra_simuliraj(project_root:String,celice:Vec<String>,pravilo:String,dokaz:Option<Vec<String>>)->Result<Value,String>{
+  let root=Path::new(&project_root);
+  let dokaz_vec=dokaz.clone().unwrap_or_default();
+  let (poteze,veriga_ok,prev)=igra_preberi_verigo(root)?;
+  let znani:Vec<String>=poteze.iter().filter_map(|p|p["hash"].as_str().map(String::from)).collect();
+  match validiraj_potezo(root,&celice,&pravilo,&dokaz_vec,&znani){
+    Ok(())=>{
+      let mut entry=json!({"seq":poteze.len() as u64+1,"celice":celice,"pravilo":pravilo,"occurredAt":Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis,true),"previousHash":prev});
+      if !dokaz_vec.is_empty(){entry.as_object_mut().unwrap().insert("dokaz".into(),json!(dokaz_vec));}
+      let hash=format!("{:x}",Sha256::digest(format!("{}{}",prev,serde_json::to_string(&canonical(&entry)).unwrap()).as_bytes()));
+      Ok(json!({"veljavna":true,"napaka":null,"predvidenHash":hash,"steviloPotez":poteze.len(),"verigaTrenutna":if veriga_ok{"PASS"}else{"FAIL"}}))
+    }
+    Err(e)=>Ok(json!({"veljavna":false,"napaka":e,"predvidenHash":null,"steviloPotez":poteze.len(),"verigaTrenutna":if veriga_ok{"PASS"}else{"FAIL"}})),
+  }
 }
 
 #[command]
@@ -403,6 +428,35 @@ fn open_igra_window(app: tauri::AppHandle) -> Result<(), String> {
     assert_eq!(p2["veriga"],"PASS");
     let _=fs::remove_dir_all(&root);
   }
+  #[test]
+  fn igra_simuliraj_ne_zapisuje_v_verigo(){
+    let root=std::env::temp_dir().join(format!("igra-sim-{}",uuid::Uuid::new_v4()));
+    fs::create_dir_all(&root).unwrap();
+    fs::write(root.join("LICENSE-OSNOVA.md"), osnova_md()).unwrap();
+    let r=root.to_string_lossy().to_string();
+    // simulacija veljavne poteze: veljavna=true, predviden hash, veriga ostane prazna
+    let s1=igra_simuliraj(r.clone(),vec!["pogoj".into(),"posledica".into()],"ce A potem B".into(),None).unwrap();
+    assert_eq!(s1["veljavna"],true);
+    assert!(s1["predvidenHash"].as_str().unwrap().len()==64);
+    assert_eq!(s1["steviloPotez"],0);
+    assert!(!root.join("igra.jsonl").exists());
+    // simulacija neveljavne poteze: veljavna=false z razlogom, brez zapisa
+    let s2=igra_simuliraj(r.clone(),vec!["trditev".into()],"x".into(),None).unwrap();
+    assert_eq!(s2["veljavna"],false);
+    assert!(s2["napaka"].as_str().unwrap().contains("pogoj"));
+    assert!(!root.join("igra.jsonl").exists());
+    // po pravi potezi simulacija napoveduje verižno hash
+    igra_poteza(r.clone(),vec!["pogoj".into(),"posledica".into()],"ce A potem B".into(),None).unwrap();
+    let s3=igra_simuliraj(r.clone(),vec!["pogoj".into(),"posledica".into(),"dokaz".into()],"sledi".into(),Some(vec!["0".repeat(64)])).unwrap();
+    assert_eq!(s3["veljavna"],false);
+    let p1=preberi_poteze_test(&root);
+    let s4=igra_simuliraj(r.clone(),vec!["pogoj".into(),"posledica".into(),"dokaz".into()],"sledi".into(),Some(vec![p1[0]["hash"].as_str().unwrap().to_string()])).unwrap();
+    assert_eq!(s4["veljavna"],true);
+    assert_eq!(s4["steviloPotez"],1);
+    assert_eq!(igra_preberi_verigo(&root).unwrap().0.len(),1);
+    let _=fs::remove_dir_all(&root);
+  }
+  fn preberi_poteze_test(root:&Path)->Vec<Value>{igra_preberi_verigo(root).unwrap().0}
 }
 
 #[cfg(test)]mod canon_tests{
@@ -467,4 +521,4 @@ fn read_canon_file(project_root:String,rel:String)->Result<String,String>{
   fs::read_to_string(canon).map_err(|e|e.to_string())
 }
 
-fn main(){tauri::Builder::default().plugin(tauri_plugin_log::Builder::default().build()).plugin(tauri_plugin_dialog::init()).plugin(tauri_plugin_fs::init()).setup(|app|{let args:Vec<String>=std::env::args().collect();if args.iter().any(|a| a=="--struktura"){open_structure_window(app.handle().clone())?; }if args.iter().any(|a| a=="--vnos"){open_vnos_window(app.handle().clone(), None)?; }if args.iter().any(|a| a=="--mapa"){open_mapa_window(app.handle().clone())?; }if args.iter().any(|a| a=="--igra"){open_igra_window(app.handle().clone())?; }Ok(())}).invoke_handler(tauri::generate_handler![read_manifest,verify_manifest,read_seal,verify_wreath,detect_drift,cli_script_path,default_project_root,register_summary,open_structure_window,open_vnos_window,open_mapa_window,open_igra_window,igra_stanje,igra_poteza,igra_preveri,focus_main_window,run_snippet,run_cli,list_cases,create_case,add_case_evidence,record_case_review,add_case_action,update_case_action,export_project_backup,preview_backup,restore_backup,export_case_bundle,preview_case_import,import_case_bundle,list_canon,read_canon_file]).run(tauri::generate_context!()).expect("error building desktop app")}
+fn main(){tauri::Builder::default().plugin(tauri_plugin_log::Builder::default().build()).plugin(tauri_plugin_dialog::init()).plugin(tauri_plugin_fs::init()).setup(|app|{let args:Vec<String>=std::env::args().collect();if args.iter().any(|a| a=="--struktura"){open_structure_window(app.handle().clone())?; }if args.iter().any(|a| a=="--vnos"){open_vnos_window(app.handle().clone(), None)?; }if args.iter().any(|a| a=="--mapa"){open_mapa_window(app.handle().clone())?; }if args.iter().any(|a| a=="--igra"){open_igra_window(app.handle().clone())?; }Ok(())}).invoke_handler(tauri::generate_handler![read_manifest,verify_manifest,read_seal,verify_wreath,detect_drift,cli_script_path,default_project_root,register_summary,open_structure_window,open_vnos_window,open_mapa_window,open_igra_window,igra_stanje,igra_poteza,igra_simuliraj,igra_preveri,focus_main_window,run_snippet,run_cli,list_cases,create_case,add_case_evidence,record_case_review,add_case_action,update_case_action,export_project_backup,preview_backup,restore_backup,export_case_bundle,preview_case_import,import_case_bundle,list_canon,read_canon_file]).run(tauri::generate_context!()).expect("error building desktop app")}

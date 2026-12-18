@@ -193,6 +193,7 @@ export const tauriApi = {
   openIgraWindow: () => invoke<void>("open_igra_window"),
   igraStanje: (projectRoot: string) => invoke<IgraStanje>("igra_stanje", { projectRoot }),
   igraPoteza: (projectRoot: string, celice: string[], pravilo: string, dokaz?: string[]) => invoke<{ poteza: IgraPoteza; veriga: "PASS" | "FAIL"; zadnjiHash: string }>("igra_poteza", { projectRoot, celice, pravilo, dokaz: dokaz ?? null }),
+  igraSimuliraj: (projectRoot: string, celice: string[], pravilo: string, dokaz?: string[]) => invoke<{ veljavna: boolean; napaka: string | null; predvidenHash: string | null; steviloPotez: number }>("igra_simuliraj", { projectRoot, celice, pravilo, dokaz: dokaz ?? null }),
   igraPreveri: (projectRoot: string) => invoke<IgraPreveri>("igra_preveri", { projectRoot }),
   focusMainWindow: () => invoke<void>("focus_main_window"),
   registerSummary: (projectRoot: string) => invoke<RegisterSummary>("register_summary", { projectRoot }),

@@ -7,6 +7,7 @@ import test from "node:test";
 import {
   GENESIS_HASH,
   dodajPotezo,
+  simulirajPotezo,
   canonicalJson,
   hashPoteza,
   loadOsnova,
@@ -191,6 +192,23 @@ test("dodajPoteza: zapis, validacija celic in dokazov", async () => {
     const chain = verifyIgraChain(root);
     assert.equal(chain.status, "PASS");
     assert.equal(chain.steviloPotez, 2);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("simulirajPotezo: veljavna/neveljavna brez zapisa v verigo", async () => {
+  const root = await makeRoot();
+  try {
+    const s1 = simulirajPotezo(root, ["pogoj", "posledica"], "ce A potem B");
+    assert.equal(s1.veljavna, true);
+    assert.ok(s1.predvidenHash && s1.predvidenHash.length === 64);
+    assert.equal(s1.steviloPotez, 0);
+    assert.equal(verifyIgraChain(root).steviloPotez, 0);
+    const s2 = simulirajPotezo(root, ["trditev"], "x");
+    assert.equal(s2.veljavna, false);
+    assert.match(s2.napaka ?? "", /pogoj/);
+    assert.equal(verifyIgraChain(root).steviloPotez, 0);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

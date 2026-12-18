@@ -9,7 +9,7 @@ import { getManifestPath, readManifestFromFile } from "./workbenchManifestReposi
 import { LEKSIKON_VERSION, buildLeksikon, buildLookupMap, coinKey, type LeksikonMeta } from "./leksikonZakonov.js";
 import { readOrgans, readLeksikonJsonl, writeLeksikon } from "./leksikonZakonovRepository.js";
 import { detectWreathDrift, readDeedWitnesses, readLivingDoor, verifyWreath } from "./wreath/index.js";
-import { dodajPotezo, loadOsnova, verifyIgra, verifyIgraChain } from "./igraChain.js";
+import { dodajPotezo, loadOsnova, simulirajPotezo, verifyIgra, verifyIgraChain } from "./igraChain.js";
 
 export type AtmaCliCommand =
   | {
@@ -51,7 +51,7 @@ export type AtmaCliCommand =
     }
   | {
       name: "igra";
-      subcommand: "stanje" | "poteza" | "preveri";
+      subcommand: "stanje" | "poteza" | "simuliraj" | "preveri";
       projectRoot: string;
       pravilo: string;
       celice: string[];
@@ -137,8 +137,8 @@ const SVC_METHODS = new Set(["GET", "POST", "PATCH", "PUT", "DELETE"]);
 function parseIgraCommand(argv: readonly string[]): AtmaCliCommand {
   const [subcommand, projectRoot, pravilo, celiceRaw, dokazRaw] = argv;
   const sub = requireCliValue("igra requires <stanje|poteza|preveri> <projectRoot>.", subcommand);
-  if (sub !== "stanje" && sub !== "poteza" && sub !== "preveri") {
-    throw new Error(`Unknown igra subcommand: ${sub}. Expected one of: stanje, poteza, preveri.`);
+  if (sub !== "stanje" && sub !== "poteza" && sub !== "simuliraj" && sub !== "preveri") {
+    throw new Error(`Unknown igra subcommand: ${sub}. Expected one of: stanje, poteza, simuliraj, preveri.`);
   }
   const root = requireCliValue("igra requires <stanje|poteza|preveri> <projectRoot>.", projectRoot);
   const splitList = (s: string | undefined): string[] =>
@@ -162,6 +162,15 @@ function runIgraCommand(command: Extract<AtmaCliCommand, { name: "igra" }>): str
       `IGRA CELICE: ${osnova.celice.join(", ")}`,
       `IGRA VERIGA: ${chain.status} (potez: ${chain.steviloPotez})`,
       `ZADNJI HASH: ${chain.zadnjiHash ?? "ni potez"}`,
+    ].join("\n");
+  }
+  if (command.subcommand === "simuliraj") {
+    const s = simulirajPotezo(root, command.celice, command.pravilo, command.dokaz);
+    return [
+      `SIMULACIJA: ${s.veljavna ? "VELJAVNA" : "NEVELJAVNA"}`,
+      ...(s.napaka ? [`RAZLOG: ${s.napaka}`] : []),
+      ...(s.predvidenHash ? [`PREVIDEN HASH: ${s.predvidenHash}`] : []),
+      `VERIGA SE NE SPREMENI (potez: ${s.steviloPotez})`,
     ].join("\n");
   }
   if (command.subcommand === "poteza") {
