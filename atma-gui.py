@@ -3,6 +3,7 @@
 # Vse logika ostane v TypeScript jedru (node build/src); to okno preverja, zaganja, prikazuje bistvo.
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -75,6 +76,172 @@ def register_stats(project_root: str) -> dict:
                 kind = "?"
             counts[kind] = counts.get(kind, 0) + 1
     return {"vrstic": n, "poVrsti": counts}
+
+
+# --- Igra "gojišče" (ward: ai stem cells) prek TS jedra (brez exe, brez HTML) ---
+
+def igra_cli(project_root: str, sub: str, pravilo: str = "", celice: str = "", dokaz: str = "") -> tuple[bool, str]:
+    """Pokliče TS jedro: node atmaCli.js igra <stanje|poteza|simuliraj|preveri> <root> [...]. Vrne (ok, izpis)."""
+    if not os.path.exists(CLI):
+        return False, "manjka build - najprej: npm install && npm test"
+    args = ["node", CLI, "igra", sub, project_root]
+    if pravilo:
+        args.append(pravilo)
+    if celice:
+        args.append(celice)
+    if dokaz:
+        args.append(dokaz)
+    proc = subprocess.run(args, capture_output=True, text=True, cwd=APP_DIR)
+    out = (proc.stdout + proc.stderr).strip()
+    return proc.returncode == 0, out
+
+
+def parse_igra_stanje(text: str) -> dict:
+    """Iz izpisa 'igra stanje' izlušči celice, stanje verige, število potez in zadnji hash."""
+    celice: list[str] = []
+    veriga = "?"
+    poteze = 0
+    zadnji = None
+    for line in text.splitlines():
+        if line.startswith("IGRA CELICE:"):
+            celice = [c.strip() for c in line.split(":", 1)[1].split(",") if c.strip()]
+        elif line.startswith("IGRA VERIGA:"):
+            veriga = line.split(":", 1)[1].strip()
+            m = re.search(r"potez:\s*(\d+)", veriga)
+            if m:
+                poteze = int(m.group(1))
+        elif line.startswith("ZADNJI HASH:"):
+            z = line.split(":", 1)[1].strip()
+            zadnji = None if z == "ni potez" else z
+    return {"celice": celice, "veriga": veriga, "potez": poteze, "zadnjiHash": zadnji}
+
+
+def osnova_celice(project_root: str) -> list[str]:
+    """Celice iz zapečatene osnove LICENSE-OSNOVA.md (json blok), samo branje."""
+    path = os.path.join(project_root, "LICENSE-OSNOVA.md")
+    try:
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+    except Exception:
+        return []
+    m = re.search(r"```json\s*(\{.*?\})\s*```", text, re.S)
+    if not m:
+        return []
+    try:
+        return list(json.loads(m.group(1)).get("celice", []))
+    except Exception:
+        return []
+
+
+def igra_poteze_seznam(project_root: str) -> list[dict]:
+    """Seznam potez iz igra.jsonl (samo branje, vsaka vrstica je hash-vezana)."""
+    path = os.path.join(project_root, "igra.jsonl")
+    out: list[dict] = []
+    try:
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    out.append(json.loads(line))
+                except Exception:
+                    pass
+    except FileNotFoundError:
+        pass
+    return out
+
+
+class IgraOkno(tk.Toplevel):
+    """Igra 'gojišče' kot python (tkinter) okno: celice iz osnove, pravilo, dokaz;
+    poteze se zapisujejo prek TS jedra v igra.jsonl (hash-vezano). Brez exe, brez HTML."""
+
+    def __init__(self, master: tk.Tk, project_root: str) -> None:
+        super().__init__(master)
+        self.project_root = project_root
+        self.title("Atmavictu · igra (gojišče: ward) - python okno")
+        self.geometry("780x600")
+        self._celice_var: dict[str, tk.BooleanVar] = {}
+
+        top = ttk.Frame(self)
+        top.pack(fill="x", padx=8, pady=6)
+        self.stanje_lbl = ttk.Label(top, text="veriga: nalagam…")
+        self.stanje_lbl.pack(side="left")
+        ttk.Button(top, text="Osveži", command=self.osvezi).pack(side="right", padx=4)
+        ttk.Button(top, text="Preveri verigo", command=self.preveri).pack(side="right", padx=4)
+
+        sredina = ttk.Frame(self)
+        sredina.pack(fill="both", expand=True, padx=8)
+        levo = ttk.LabelFrame(sredina, text="Celice (zapečatene v LICENSE-OSNOVA.md)")
+        levo.pack(side="left", fill="y", padx=4, pady=4)
+        self.celice_box = ttk.Frame(levo)
+        self.celice_box.pack(fill="both", expand=True)
+        desno = ttk.LabelFrame(sredina, text="Poteze (igra.jsonl, hash-vezane)")
+        desno.pack(side="left", fill="both", expand=True, padx=4, pady=4)
+        self.poteze_lst = tk.Listbox(desno, width=52, font=("Consolas", 9))
+        self.poteze_lst.pack(fill="both", expand=True, padx=4, pady=4)
+
+        vnos = ttk.LabelFrame(self, text="Nova poteza")
+        vnos.pack(fill="x", padx=8, pady=4)
+        ttk.Label(vnos, text="Pravilo:").grid(row=0, column=0, sticky="w", padx=4, pady=4)
+        self.pravilo_var = tk.StringVar()
+        ttk.Entry(vnos, textvariable=self.pravilo_var, width=70).grid(row=0, column=1, padx=4, pady=4)
+        ttk.Label(vnos, text="Dokaz (hash-i, vejica):").grid(row=1, column=0, sticky="w", padx=4, pady=4)
+        self.dokaz_var = tk.StringVar()
+        ttk.Entry(vnos, textvariable=self.dokaz_var, width=70).grid(row=1, column=1, padx=4, pady=4)
+        gumbi = ttk.Frame(vnos)
+        gumbi.grid(row=2, column=0, columnspan=2, sticky="w", padx=4, pady=4)
+        ttk.Button(gumbi, text="Simuliraj (brez zapisa)", command=self.simuliraj).pack(side="left", padx=4)
+        ttk.Button(gumbi, text="Zapiši potezo v verigo", command=self.zapisi).pack(side="left", padx=4)
+
+        self.log_txt = tk.Text(self, height=9, font=("Consolas", 9), state="disabled")
+        self.log_txt.pack(fill="x", padx=8, pady=6)
+        self.osvezi()
+
+    def log(self, msg: str) -> None:
+        self.log_txt.configure(state="normal")
+        self.log_txt.insert("end", msg.rstrip() + "\n")
+        self.log_txt.see("end")
+        self.log_txt.configure(state="disabled")
+
+    def osvezi(self) -> None:
+        ok, out = igra_cli(self.project_root, "stanje")
+        st = parse_igra_stanje(out) if ok else {"celice": osnova_celice(self.project_root), "veriga": "NAPAKA", "potez": 0, "zadnjiHash": None}
+        zadnji = st["zadnjiHash"]
+        self.stanje_lbl.configure(
+            text=f"veriga: {st['veriga']}   potez: {st['potez']}   zadnji hash: {zadnji[:16] + '…' if zadnji else 'ni potez'}"
+        )
+        for w in list(self.celice_box.winfo_children()):
+            w.destroy()
+        self._celice_var = {}
+        for c in st["celice"]:
+            var = tk.BooleanVar(value=False)
+            self._celice_var[c] = var
+            ttk.Checkbutton(self.celice_box, text=c, variable=var).pack(anchor="w")
+        self.poteze_lst.delete(0, "end")
+        for p in igra_poteze_seznam(self.project_root):
+            h = str(p.get("hash", ""))[:12]
+            self.poteze_lst.insert("end", f"#{p.get('seq')} [{h}] {', '.join(p.get('celice', []))}: {str(p.get('pravilo', ''))[:60]}")
+
+    def _izbrane_celice(self) -> str:
+        return ",".join(c for c, v in self._celice_var.items() if v.get())
+
+    def zapisi(self) -> None:
+        pravilo = self.pravilo_var.get().strip()
+        celice = self._izbrane_celice()
+        dokaz = self.dokaz_var.get().strip()
+        ok, out = igra_cli(self.project_root, "poteza", pravilo, celice, dokaz)
+        self.log(("OK\n" if ok else " zavrnjeno:\n") + out)
+        self.osvezi()
+
+    def simuliraj(self) -> None:
+        ok, out = igra_cli(self.project_root, "simuliraj", self.pravilo_var.get().strip(), self._izbrane_celice(), self.dokaz_var.get().strip())
+        self.log(("SIMULACIJA:\n" if ok else "simulacija zavrnjena:\n") + out)
+
+    def preveri(self) -> None:
+        ok, out = igra_cli(self.project_root, "preveri")
+        self.log(("PREVERI:\n" if ok else "PREVERI FAIL:\n") + out)
+        self.osvezi()
 
 
 
@@ -193,7 +360,7 @@ class AtmaGui(tk.Tk):
         ttk.Button(bar, text="Izberi projekt…", command=self.on_pick).grid(row=0, column=6, padx=4)
         ttk.Button(bar, text="Odpri mapo", command=self.on_open_dir).grid(row=0, column=7, padx=4)
         ttk.Button(bar, text="Odpri register", command=self.on_open_register).grid(row=0, column=8, padx=4)
-        ttk.Button(bar, text="Igra - gojišče (okno)", command=self.on_igra).grid(row=0, column=9, padx=4)
+        ttk.Button(bar, text="Igra - gojišče (python okno)", command=self.on_igra).grid(row=0, column=9, padx=4)
         ttk.Button(bar, text="Drevo (okno)", command=self.on_drevo).grid(row=0, column=10, padx=4)
         ttk.Button(bar, text="Oblak (okno)", command=self.on_oblak).grid(row=0, column=11, padx=4)
 
@@ -304,8 +471,8 @@ class AtmaGui(tk.Tk):
         self.log("Zaganjam okno VNOS KODE - prilepiš kodo ali tekst, aplikacija jo izvede lokalno, knjiži in sortira. Brez strežnika, strošek 0.")
 
     def on_igra(self) -> None:
-        self._launch_exe(("--igra",))
-        self.log("Zaganjam okno IGRA (gojišče: ward, ai stem cells) - celice logike iz LICENSE-OSNOVA.md sestavljaš v poteze, vsaka poteza je hash-vezana v igra.jsonl. Brez AI, brez strežnika, strošek 0.")
+        IgraOkno(self, self.project_root)
+        self.log("Odprto PYTHON okno IGRA (gojišče: ward, ai stem cells) - tkinter, brez exe, brez HTML, brez strežnika. Celice logike iz LICENSE-OSNOVA.md sestavljaš v poteze; vsaka poteza gre prek TS jedra hash-vezano v igra.jsonl. Strošek 0.")
 
     def on_structure(self) -> None:
         self._launch_exe(("--struktura",))
