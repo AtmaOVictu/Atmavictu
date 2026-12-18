@@ -9,7 +9,7 @@ import { getManifestPath, readManifestFromFile } from "./workbenchManifestReposi
 import { LEKSIKON_VERSION, buildLeksikon, buildLookupMap, coinKey, type LeksikonMeta } from "./leksikonZakonov.js";
 import { readOrgans, readLeksikonJsonl, writeLeksikon } from "./leksikonZakonovRepository.js";
 import { detectWreathDrift, readDeedWitnesses, readLivingDoor, verifyWreath } from "./wreath/index.js";
-import { verifyIgra } from "./igraChain.js";
+import { dodajPotezo, loadOsnova, verifyIgra, verifyIgraChain } from "./igraChain.js";
 
 export type AtmaCliCommand =
   | {
@@ -48,6 +48,14 @@ export type AtmaCliCommand =
       path: string;
       body: string | undefined;
       extraLibraryRoot: string | undefined;
+    }
+  | {
+      name: "igra";
+      subcommand: "stanje" | "poteza" | "preveri";
+      projectRoot: string;
+      pravilo: string;
+      celice: string[];
+      dokaz: string[];
     };
 
 export function parseAtmaCliArgs(argv: readonly string[]): AtmaCliCommand {
@@ -55,7 +63,7 @@ export function parseAtmaCliArgs(argv: readonly string[]): AtmaCliCommand {
 
   if (commandName === undefined || commandName.trim().length === 0) {
     throw new Error(
-      "Usage: node build/src/atmaCli.js <capture|show|verify|leksikon|najdi|wreath|svc> <projectRoot> [title] [body]\n       svc <projectRoot> <GET|POST|PATCH|PUT|DELETE> </api/...> [jsonBody] [extraLibraryRoot]",
+      "Usage: node build/src/atmaCli.js <capture|show|verify|leksikon|najdi|wreath|svc|igra> <projectRoot> [title] [body]\n       svc <projectRoot> <GET|POST|PATCH|PUT|DELETE> </api/...> [jsonBody] [extraLibraryRoot]\n       igra <stanje|poteza|preveri> <projectRoot> [pravilo] [celica1,celica2,...] [dokazHash1,...]",
     );
   }
 
@@ -86,6 +94,8 @@ export function parseAtmaCliArgs(argv: readonly string[]): AtmaCliCommand {
       };
     case "wreath":
       return parseWreathCommand(rest);
+    case "igra":
+      return parseIgraCommand(rest);
     case "svc":
       return parseSvcCommand(rest);
     default:
@@ -115,12 +125,61 @@ export async function runAtmaCliCommand(command: AtmaCliCommand): Promise<string
       return runNajdiCommand(command.leksikonPot, command.ime);
     case "wreath":
       return runWreathCommand(command.subcommand, command.projectRoot);
+    case "igra":
+      return runIgraCommand(command);
     case "svc":
       return runSvcCommand(command);
   }
 }
 
 const SVC_METHODS = new Set(["GET", "POST", "PATCH", "PUT", "DELETE"]);
+
+function parseIgraCommand(argv: readonly string[]): AtmaCliCommand {
+  const [subcommand, projectRoot, pravilo, celiceRaw, dokazRaw] = argv;
+  const sub = requireCliValue("igra requires <stanje|poteza|preveri> <projectRoot>.", subcommand);
+  if (sub !== "stanje" && sub !== "poteza" && sub !== "preveri") {
+    throw new Error(`Unknown igra subcommand: ${sub}. Expected one of: stanje, poteza, preveri.`);
+  }
+  const root = requireCliValue("igra requires <stanje|poteza|preveri> <projectRoot>.", projectRoot);
+  const splitList = (s: string | undefined): string[] =>
+    (s ?? "").split(",").map((x) => x.trim()).filter((x) => x.length > 0);
+  return {
+    name: "igra",
+    subcommand: sub,
+    projectRoot: root,
+    pravilo: pravilo ?? "",
+    celice: splitList(celiceRaw),
+    dokaz: splitList(dokazRaw),
+  };
+}
+
+function runIgraCommand(command: Extract<AtmaCliCommand, { name: "igra" }>): string {
+  const root = command.projectRoot;
+  if (command.subcommand === "stanje") {
+    const osnova = loadOsnova(root);
+    const chain = verifyIgraChain(root);
+    return [
+      `IGRA CELICE: ${osnova.celice.join(", ")}`,
+      `IGRA VERIGA: ${chain.status} (potez: ${chain.steviloPotez})`,
+      `ZADNJI HASH: ${chain.zadnjiHash ?? "ni potez"}`,
+    ].join("\n");
+  }
+  if (command.subcommand === "poteza") {
+    const entry = dodajPotezo(root, command.celice, command.pravilo, command.dokaz);
+    const chain = verifyIgraChain(root);
+    return [
+      `POTEZA ZAPISANA: seq=${entry.seq} hash=${entry.hash}`,
+      `IGRA VERIGA: ${chain.status} (potez: ${chain.steviloPotez})`,
+    ].join("\n");
+  }
+  const igra = verifyIgra(root);
+  return [
+    ...igra.lines,
+    ...igra.chain.napake,
+    ...(igra.seal.status !== "PASS" && igra.seal.status !== "NI_V_UPORABI" ? [`OSNOVA PECAT: ${igra.seal.status}`] : []),
+    `IGRA VERIFY: ${igra.ok ? "PASS" : "FAIL"}`,
+  ].join("\n");
+}
 
 function parseSvcCommand(argv: readonly string[]): AtmaCliCommand {
   const [projectRoot, method, path, body, extraLibraryRoot] = argv;
