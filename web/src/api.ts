@@ -16,6 +16,8 @@ import type {
   WreathReport,
   WreathVerification,
   WreathDriftResult,
+  RegisterSummary,
+  SnippetResult,
   WorkbenchManifest,
   VblCase,
 } from "./types";
@@ -31,13 +33,41 @@ export interface ManifestSeal {
 
 export class WorkbenchApiError extends Error {}
 
-// V produkcijskem Tauri exeju fetch na istoizvorni naslov ne deluje (tauri://localhost);
-// delovni tok zato vedno cilja na stranski API proces na 127.0.0.1:4173 (glej atma-app.cmd).
-const API_BASE = (typeof window !== "undefined" && (window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__)
-  ? "http://127.0.0.1:4173"
-  : "";
+export function isTauri(): boolean {
+  return Boolean((window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__);
+}
+
+// V namiznem (Tauri) načinu delovni tok teče prek kratkoživečega klica TS jedra
+// (node build/src/atmaCli.js svc ...) znotraj istega procesa — brez stalnega strežnika.
+// V brskalniku pa prek lokalnega API strežnika (API_BASE spodaj).
+const API_BASE = isTauri() ? "" : "";
+
+let tauriProjectRoot: string | null = null;
+export function setTauriProjectRoot(root: string | null): void {
+  tauriProjectRoot = root;
+}
+
+async function requestViaCli<T>(path: string, init?: RequestInit): Promise<T> {
+  if (!tauriProjectRoot) {
+    throw new WorkbenchApiError("Izberi projektno mapo (projektRoot ni nastavljen).");
+  }
+  const method = (init?.method ?? "GET").toUpperCase();
+  const body = typeof init?.body === "string" ? init.body : "";
+  const raw = await invoke<string>("run_cli", {
+    args: ["svc", tauriProjectRoot, method, path, body],
+  });
+  const envelope = JSON.parse(raw) as { status: number; body: unknown };
+  if (envelope.status >= 400) {
+    const message = isErrorPayload(envelope.body) ? envelope.body.error : `Request failed: ${path}`;
+    throw new WorkbenchApiError(message);
+  }
+  return envelope.body as T;
+}
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  if (isTauri()) {
+    return requestViaCli<T>(path, init);
+  }
   const response = await fetch(API_BASE + path, {
     ...init,
     headers: { "content-type": "application/json", ...init?.headers },
@@ -75,16 +105,13 @@ export const workbenchApi = {
   getWreathVerify: () => request<WreathVerification>("/api/wreath/verify"),
   getWreathReport: () => request<WreathReport>("/api/wreath/report"),
 
-  /** Returns null (not an error) when the server has no extraLibraryRoot configured. */
+  /** Returns null (not an error) when the server has no extraLibraryRoot configured (404). */
   getExtraLibrary: async (): Promise<ExtraLibraryEntry[] | null> => {
-    const response = await fetch(API_BASE + "/api/library/extra");
-    if (response.status === 404) {
+    try {
+      return await request<ExtraLibraryEntry[]>("/api/library/extra");
+    } catch {
       return null;
     }
-    if (!response.ok) {
-      throw new WorkbenchApiError("Failed to load the extra library source.");
-    }
-    return (await response.json()) as ExtraLibraryEntry[];
   },
 
   getExtraLibraryContent: (path: string) =>
@@ -156,6 +183,11 @@ export const workbenchApi = {
 
 /** Tauri-based API (standalone desktop app, no separate Node server needed). */
 export const tauriApi = {
+  defaultProjectRoot: () => invoke<string>("default_project_root"),
+  openStructureWindow: () => invoke<void>("open_structure_window"),
+  openVnosWindow: () => invoke<void>("open_vnos_window"),
+  registerSummary: (projectRoot: string) => invoke<RegisterSummary>("register_summary", { projectRoot }),
+  runSnippet: (projectRoot: string, language: string, code: string) => invoke<SnippetResult>("run_snippet", { projectRoot, language, code }),
   openFolderPath: async (): Promise<string | null> => {
     const result = await open({ directory: true, multiple: false });
     if (Array.isArray(result)) return result[0] ?? null;

@@ -1,0 +1,146 @@
+import { useEffect, useState } from "react";
+
+import { setTauriProjectRoot, tauriApi } from "./api";
+import type { ManifestValidationResult, RegisterSummary, WreathDriftResult, WreathVerification, WorkbenchManifest } from "./types";
+
+const box: React.CSSProperties = {
+  border: "1px solid #ccc",
+  borderRadius: 6,
+  padding: "10px 12px",
+  margin: "8px 0",
+  background: "#fafafa",
+};
+
+const h: React.CSSProperties = { margin: "4px 0 8px 0", fontSize: 15 };
+
+/**
+ * Lastno okno aplikacije: struktura (mreža), s katero operiramo.
+ * Vse podatke prebere lokalno (native ukazi / kratkoživi CLI klic), brez zunanjega omrežja.
+ */
+export function StrukturaView() {
+  const [root, setRoot] = useState<string | null>(null);
+  const [wreath, setWreath] = useState<WreathVerification | null>(null);
+  const [drift, setDrift] = useState<WreathDriftResult | null>(null);
+  const [reg, setReg] = useState<RegisterSummary | null>(null);
+  const [manifest, setManifest] = useState<WorkbenchManifest | null>(null);
+  const [verify, setVerify] = useState<ManifestValidationResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const r = await tauriApi.defaultProjectRoot();
+        setRoot(r);
+        setTauriProjectRoot(r);
+        const [wv, dr, rg, mf, vr] = await Promise.all([
+          tauriApi.verifyWreath(r),
+          tauriApi.detectDrift(r),
+          tauriApi.registerSummary(r),
+          tauriApi.readManifest(r),
+          tauriApi.verifyManifest(r),
+        ]);
+        setWreath(wv);
+        setDrift(dr);
+        setReg(rg);
+        setManifest(mf);
+        setVerify(vr);
+      } catch (e) {
+        setError(e instanceof Error ? e.message : String(e));
+      }
+    })();
+  }, []);
+
+  const insertions = manifest?.insertions ?? [];
+  const fragmentsById = new Map((manifest?.fragments ?? []).map((f) => [f.id, f]));
+  const incomingById = new Map((manifest?.incomingTexts ?? []).map((i) => [i.id, i]));
+
+  return (
+    <div style={{ padding: 16, fontFamily: "sans-serif", maxWidth: 960 }}>
+      <h1 style={{ fontSize: 19, margin: "0 0 4px 0" }}>Struktura — mreža, s katero operira aplikacija</h1>
+      <div style={{ color: "#555", marginBottom: 8 }}>projekt: {root ?? "…"}</div>
+      {error && <div style={{ ...box, borderColor: "#c00", color: "#c00" }}>napaka: {error}</div>}
+
+      <div style={box}>
+        <h2 style={h}>Venec pečatov (wreath — LICENSE-MANIFEST)</h2>
+        {wreath ? (
+          <div>
+            status: <strong>{wreath.status}</strong> · zadetkov {wreath.matched}/{wreath.total} ·
+            drift: <strong>{drift?.drift ? "DA" : "NE"}</strong> · veriga manifestov:{" "}
+            <strong>{verify?.isValid ? "VELJAVNA" : "NEVELJAVNA"}</strong>
+          </div>
+        ) : (
+          "nalagam…"
+        )}
+      </div>
+
+      <div style={box}>
+        <h2 style={h}>Veriga dogodkov (REGISTER-PREVERJANJ.jsonl, hash-vezana)</h2>
+        {reg ? (
+          <div>
+            dogodkov: <strong>{reg.vrstic}</strong> · zadnji hash:{" "}
+            <code>{reg.zadnjiHash ? reg.zadnjiHash.slice(0, 16) + "…" : "ni dogodka"}</code>
+            <div style={{ marginTop: 4 }}>
+              {reg.poVrsti.map(([k, v]) => (
+                <span key={k} style={{ marginRight: 12 }}>
+                  {k} ×{v}
+                </span>
+              ))}
+            </div>
+          </div>
+        ) : (
+          "nalagam…"
+        )}
+      </div>
+
+      <div style={box}>
+        <h2 style={h}>Mreža projekta (vir → odlomek → vstavitev → poglavje)</h2>
+        {manifest ? (
+          <div>
+            vhodni teksti: <strong>{manifest.incomingTexts.length}</strong> · odlomki:{" "}
+            <strong>{manifest.fragments.length}</strong> · vstavitve: <strong>{insertions.length}</strong> ·
+            poglavja: <strong>{(manifest.chapters ?? []).length}</strong>
+            {insertions.length > 0 && (
+              <table style={{ marginTop: 6, borderCollapse: "collapse" }}>
+                <thead>
+                  <tr>
+                    <th style={{ textAlign: "left", padding: "2px 10px 2px 0" }}>vstavitev</th>
+                    <th style={{ textAlign: "left", padding: "2px 10px 2px 0" }}>odlomek</th>
+                    <th style={{ textAlign: "left", padding: "2px 10px 2px 0" }}>vir</th>
+                    <th style={{ textAlign: "left", padding: "2px 10px 2px 0" }}>ciljno poglavje</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {insertions.map((ins) => {
+                    const frag = fragmentsById.get(ins.fragmentId);
+                    const inc = frag ? incomingById.get(frag.incomingTextId) : undefined;
+                    return (
+                      <tr key={ins.id}>
+                        <td style={{ padding: "2px 10px 2px 0" }}>{ins.id}</td>
+                        <td style={{ padding: "2px 10px 2px 0" }}>{ins.fragmentId}</td>
+                        <td style={{ padding: "2px 10px 2px 0" }}>{inc?.id ?? "?"}</td>
+                        <td style={{ padding: "2px 10px 2px 0" }}>{ins.targetChapterPath}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            )}
+          </div>
+        ) : (
+          "nalagam…"
+        )}
+      </div>
+
+      <div style={box}>
+        <h2 style={h}>Omrežje in strošek</h2>
+        <div>
+          promet aplikacije: <strong>samo 127.0.0.1</strong> (kratkoživa povratna zanka znotraj istega procesa pri
+          vsakem klicu delovnega toka) · zunanje povezave: <strong>0</strong> (izmerjeno: grep čez web/src,
+          src-tauri/src, atma-gui.py, atma-app.cmd — noben zunanji URL) · neobvezne lokalne storitve (Ollama
+          localhost:11434, Qdrant localhost:6333) so privzeto lokalne in če niso dosegljive, funkcije mirno
+          preskočijo · <strong>strošek: 0 — aplikacija ne kliče nobenega zunanjega ali plačljivega API-ja</strong>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -11,8 +11,18 @@ import { VblCasesPanel } from "./components/VblCasesPanel";
 import { LocalTerminalPanel } from "./components/LocalTerminalPanel";
 import { tauriApi, workbenchApi } from "./api";
 import { useWorkbench } from "./useWorkbench";
+import { StrukturaView } from "./StrukturaView";
+import { VnosKodeView } from "./VnosKodeView";
 
 export function App() {
+  // Ločena okna tečejo v svojih oknih prek hash usmeritve
+  if (typeof window !== "undefined" && window.location.hash.includes("struktura")) {
+    return <StrukturaView />;
+  }
+  if (typeof window !== "undefined" && window.location.hash.includes("vnos")) {
+    return <VnosKodeView />;
+  }
+
   const { manifest, verify, library, tree, extraLibrary, concepts, analysis, overview, error, isLoading, runAction, projectRoot, selectProject } = useWorkbench();
 
   const openProject = useCallback(async () => {
@@ -44,6 +54,24 @@ export function App() {
             Izberi projektno mapo
           </button>
         )}
+        <button
+          type="button"
+          className="link-button"
+          style={{ marginLeft: 12 }}
+          onClick={() => void tauriApi.openStructureWindow()}
+          title="Svoje okno: struktura (mreža) projekta"
+        >
+          Struktura (svoje okno)
+        </button>
+        <button
+          type="button"
+          className="link-button"
+          style={{ marginLeft: 12 }}
+          onClick={() => void tauriApi.openVnosWindow()}
+          title="Svoje okno: prilepi kodo/tekst, aplikacija izvede, knjiži in sortira"
+        >
+          Vnos kode (svoje okno)
+        </button>
       </header>
       <ManifestStatusBar manifest={manifest} verify={verify} error={error} />
       <PregledPanel overview={overview} extraLibrary={extraLibrary} onChanged={() => void runAction(async () => undefined)} />

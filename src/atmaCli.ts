@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import type { Server } from "node:http";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -38,6 +39,14 @@ export type AtmaCliCommand =
       name: "wreath";
       subcommand: "verify" | "drift" | "report";
       projectRoot: string;
+    }
+  | {
+      name: "svc";
+      projectRoot: string;
+      method: string;
+      path: string;
+      body: string | undefined;
+      extraLibraryRoot: string | undefined;
     };
 
 export function parseAtmaCliArgs(argv: readonly string[]): AtmaCliCommand {
@@ -45,7 +54,7 @@ export function parseAtmaCliArgs(argv: readonly string[]): AtmaCliCommand {
 
   if (commandName === undefined || commandName.trim().length === 0) {
     throw new Error(
-      "Usage: node build/src/atmaCli.js <capture|show|verify|leksikon|najdi> <projectRoot> [title] [body]",
+      "Usage: node build/src/atmaCli.js <capture|show|verify|leksikon|najdi|wreath|svc> <projectRoot> [title] [body]\n       svc <projectRoot> <GET|POST|PATCH|PUT|DELETE> </api/...> [jsonBody] [extraLibraryRoot]",
     );
   }
 
@@ -76,6 +85,8 @@ export function parseAtmaCliArgs(argv: readonly string[]): AtmaCliCommand {
       };
     case "wreath":
       return parseWreathCommand(rest);
+    case "svc":
+      return parseSvcCommand(rest);
     default:
       throw new Error(
         "Unknown command: " +
@@ -103,6 +114,70 @@ export async function runAtmaCliCommand(command: AtmaCliCommand): Promise<string
       return runNajdiCommand(command.leksikonPot, command.ime);
     case "wreath":
       return runWreathCommand(command.subcommand, command.projectRoot);
+    case "svc":
+      return runSvcCommand(command);
+  }
+}
+
+const SVC_METHODS = new Set(["GET", "POST", "PATCH", "PUT", "DELETE"]);
+
+function parseSvcCommand(argv: readonly string[]): AtmaCliCommand {
+  const [projectRoot, method, path, body, extraLibraryRoot] = argv;
+  const upper = requireCliValue("svc requires <projectRoot> <METHOD> </api/path> [jsonBody] [extraLibraryRoot].", method).toUpperCase();
+  if (!SVC_METHODS.has(upper)) {
+    throw new Error(`svc requires method one of: ${[...SVC_METHODS].join("|")}.`);
+  }
+  const apiPath = requireCliValue("svc requires <projectRoot> <METHOD> </api/path> [jsonBody] [extraLibraryRoot].", path);
+  if (!apiPath.startsWith("/api/")) {
+    throw new Error("svc path must start with /api/.");
+  }
+  return {
+    name: "svc",
+    projectRoot: requireCliValue("svc requires <projectRoot> <METHOD> </api/path> [jsonBody] [extraLibraryRoot].", projectRoot),
+    method: upper,
+    path: apiPath,
+    body,
+    extraLibraryRoot,
+  };
+}
+
+/**
+ * Enkratni klic delovnega toka prek kratkoživečega povratne zanke (127.0.0.1, vrata 0)
+ * znotraj tega istega procesa — strežnik NE teče naprej, po odgovoru se zapre.
+ * Rezultat se izpiše kot JSON: {"status":<http status>,"body":<odgovor>}.
+ */
+async function runSvcCommand(command: Extract<AtmaCliCommand, { name: "svc" }>): Promise<string> {
+  const { createWorkbenchApiApp } = await import("./workbenchApiServer.js");
+  const options =
+    command.extraLibraryRoot !== undefined && command.extraLibraryRoot.trim().length > 0
+      ? { extraLibraryRoot: resolve(command.extraLibraryRoot) }
+      : {};
+  const app = createWorkbenchApiApp(resolve(command.projectRoot), options);
+  const server = await new Promise<Server>((resolveServer, rejectServer) => {
+    const s = app.listen(0, "127.0.0.1", () => resolveServer(s));
+    s.on("error", rejectServer);
+  });
+  try {
+    const address = server.address();
+    const port = typeof address === "object" && address !== null ? address.port : 0;
+    if (port === 0) {
+      throw new Error("svc: ephemeral port is 0");
+    }
+    const fetchInit: RequestInit = { method: command.method, headers: { "content-type": "application/json" } };
+    if (command.method !== "GET" && command.method !== "HEAD") {
+      fetchInit.body = command.body ?? "";
+    }
+    const response = await fetch(`http://127.0.0.1:${port}${command.path}`, fetchInit);
+    const text = await response.text();
+    let parsedBody: unknown = text;
+    try {
+      parsedBody = JSON.parse(text);
+    } catch {
+      // ostanek je čisti tekst
+    }
+    return JSON.stringify({ status: response.status, body: parsedBody });
+  } finally {
+    await new Promise<void>((resolveClose) => server.close(() => resolveClose()));
   }
 }
 

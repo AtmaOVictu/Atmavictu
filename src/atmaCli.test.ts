@@ -168,3 +168,27 @@ test("atma CLI wreath verify runs against the repo root", async () => {
   ]);
   assert.match(stdout, /WREATH VERIFY:/);
 });
+
+test("parseAtmaCliArgs accepts svc command and rejects bad method/path", () => {
+  const ok = parseAtmaCliArgs(["svc", "C:/temp/project", "post", "/api/incoming", '{"body":"x"}']);
+  assert.deepEqual(ok, { name: "svc", projectRoot: "C:/temp/project", method: "POST", path: "/api/incoming", body: '{"body":"x"}', extraLibraryRoot: undefined });
+  assert.throws(() => parseAtmaCliArgs(["svc", "C:/temp/project", "BREW", "/api/incoming"]), /svc requires method/);
+  assert.throws(() => parseAtmaCliArgs(["svc", "C:/temp/project", "GET", "/etc/passwd"]), /must start with \/api\//);
+});
+
+test("svc runs the workbench flow end to end in one short-lived process (no standing server)", async () => {
+  const root = await mkdtemp(join(tmpdir(), "atma-svc-"));
+  try {
+    const { runAtmaCliCommand } = await import("./atmaCli.js");
+    const captureOut = JSON.parse(await runAtmaCliCommand({ name: "svc", projectRoot: root, method: "POST", path: "/api/incoming", body: JSON.stringify({ title: "svc test", body: "vsebina" }), extraLibraryRoot: undefined }));
+    assert.equal(captureOut.status, 201);
+    const manifestOut = JSON.parse(await runAtmaCliCommand({ name: "svc", projectRoot: root, method: "GET", path: "/api/manifest", body: undefined, extraLibraryRoot: undefined }));
+    assert.equal(manifestOut.status, 200);
+    assert.equal(manifestOut.body.incomingTexts.length, 1);
+    const verifyOut = JSON.parse(await runAtmaCliCommand({ name: "svc", projectRoot: root, method: "GET", path: "/api/verify", body: undefined, extraLibraryRoot: undefined }));
+    assert.equal(verifyOut.status, 200);
+    assert.equal(verifyOut.body.isValid, true);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
