@@ -16,6 +16,9 @@ import { StrukturaView } from "./StrukturaView";
 import { VnosKodeView } from "./VnosKodeView";
 import { MapaView } from "./MapaView";
 import { IgraView } from "./IgraView";
+import { DrevoView } from "./DrevoView";
+import { OblakView } from "./OblakView";
+import { CelicaView } from "./CelicaView";
 
 export function App() {
   // Ločena okna tečejo v svojih oknih prek hash usmeritve
@@ -30,6 +33,15 @@ export function App() {
   }
   if (typeof window !== "undefined" && window.location.hash.includes("igra")) {
     return <IgraView />;
+  }
+  if (typeof window !== "undefined" && window.location.hash.includes("drevo")) {
+    return <DrevoView />;
+  }
+  if (typeof window !== "undefined" && window.location.hash.includes("oblak")) {
+    return <OblakView />;
+  }
+  if (typeof window !== "undefined" && window.location.hash.includes("celica")) {
+    return <CelicaView />;
   }
 
   const { manifest, verify, library, tree, extraLibrary, concepts, analysis, overview, error, isLoading, runAction, projectRoot, selectProject } = useWorkbench();

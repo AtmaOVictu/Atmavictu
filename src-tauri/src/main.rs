@@ -694,6 +694,39 @@ fn open_igra_window(app: tauri::AppHandle) -> Result<(), String> {
     assert!(run_cli(vec!["verify".into(),"x".into()]).is_err());
     assert!(default_project_root().is_ok());
     assert!(cli_script_path().is_ok());
+    assert!(drevo_projekta(r.clone(),None).is_ok());
+    assert!(beri_datoteko(r.clone(),"canon/a.md".into()).is_ok());
+    let _=fs::remove_dir_all(&root);
+  }
+  #[test]
+  fn drevo_in_branje_datotek(){
+    let root=std::env::temp_dir().join(format!("drevo-{}",uuid::Uuid::new_v4()));
+    fs::create_dir_all(root.join("src")).unwrap();
+    fs::create_dir_all(root.join(".git")).unwrap();
+    fs::create_dir_all(root.join("node_modules")).unwrap();
+    fs::create_dir_all(root.join("canon")).unwrap();
+    fs::write(root.join("src/main.ts"),"kod").unwrap();
+    fs::write(root.join(".git/config"),"skrivaj").unwrap();
+    fs::write(root.join("node_modules/x.js"),"odvisnik").unwrap();
+    fs::write(root.join("canon/a.md"),"# A\nvsebina").unwrap();
+    fs::write(root.join("slika.bin"),vec![0u8,1,2,0,3]).unwrap();
+    let r=root.to_string_lossy().to_string();
+    let d=drevo_projekta(r.clone(),Some(5)).unwrap();
+    assert_eq!(d["presekano"],false);
+    let vsebina=serde_json::to_string(&d["drevo"]).unwrap();
+    assert!(vsebina.contains("src"));
+    assert!(vsebina.contains("canon"));
+    assert!(!vsebina.contains(".git"));
+    assert!(!vsebina.contains("node_modules"));
+    assert!(!vsebina.contains("skrivaj"));
+    let a=beri_datoteko(r.clone(),"canon/a.md".into()).unwrap();
+    assert_eq!(a["vsebina"],"# A\nvsebina");
+    assert_eq!(a["binarna"],false);
+    let bin=beri_datoteko(r.clone(),"slika.bin".into()).unwrap();
+    assert_eq!(bin["binarna"],true);
+    assert_eq!(bin["vsebina"],"");
+    assert!(beri_datoteko(r.clone(),"../ven.txt".into()).is_err());
+    assert!(beri_datoteko(r.clone(),"canon".into()).is_err());
     let _=fs::remove_dir_all(&root);
   }
   #[test]
@@ -810,6 +843,119 @@ fn list_canon(project_root:String)->Result<Vec<String>,String>{
   out.sort();Ok(out)
 }
 
+/// Drevo projekta (kot na GitHubu): rekurzivno, ignorira .git/node_modules/target/__pycache__/.wt-*,
+/// max vozlišč in max globina sta varnostni meji (če presežena, je presekano=true v odgovoru).
+const MAX_DREVO_VOZLISCEV:usize=5000;
+fn drevo_vozlisce(root:&Path,rel:&Path,globina:u32,max_globina:u32,stevilo:&mut usize,presekano:&mut bool)->Value{
+  let abs=root.join(rel);
+  let ime=rel.file_name().map(|s|s.to_string_lossy().to_string()).unwrap_or_else(||rel.to_string_lossy().to_string());
+  if abs.is_dir(){
+    if globina>=max_globina{*presekano=true;return json!({"ime":ime,"pot":rel.to_string_lossy(),"vrsta":"mapa","otroci":[],"globinaPresecena":true})}
+    let mut otroci:Vec<Value>=Vec::new();
+    if let Ok(rd)=fs::read_dir(&abs){
+      let mut v:Vec<std::path::PathBuf>=rd.flatten().map(|e|e.path()).collect();
+      v.sort();
+      for p in v{
+        let fi=p.file_name().map(|s|s.to_string_lossy().to_string()).unwrap_or_default();
+        if p.is_dir()&&(fi==".git"||fi=="node_modules"||fi=="target"||fi=="__pycache__"||fi.starts_with(".wt")){continue}
+        if *stevilo>=MAX_DREVO_VOZLISCEV{*presekano=true;break}
+        *stevilo+=1;
+        otroci.push(drevo_vozlisce(root,&rel.join(&fi),globina+1,max_globina,stevilo,presekano));
+      }
+    }
+    json!({"ime":ime,"pot":rel.to_string_lossy(),"vrsta":"mapa","otroci":otroci})
+  }else{
+    let velikost=fs::metadata(&abs).map(|m|m.len()).unwrap_or(0);
+    json!({"ime":ime,"pot":rel.to_string_lossy(),"vrsta":"datoteka","velikost":velikost})
+  }
+}
+
+/// Drevo celotnega projekta za okno Drevo: struktura map in datotek z velikostmi.
+#[command]
+fn drevo_projekta(project_root:String,max_globina:Option<u32>)->Result<Value,String>{
+  let root=Path::new(&project_root);
+  if !root.is_dir(){return Err("projektna mapa ne obstaja".into())}
+  let mg=std::cmp::min(max_globina.unwrap_or(12),20);
+  let mut stevilo=0usize;
+  let mut presekano=false;
+  let drevo=drevo_vozlisce(root,Path::new(""),0,mg,&mut stevilo,&mut presekano);
+  Ok(json!({"drevo":drevo,"presekano":presekano,"steviloVozlisc":stevilo}))
+}
+
+/// Varno branje katerekoli datoteke v projektu (za okna za branje dokumentov).
+/// Zavrnemo absolutne poti in izhod iz projekta; binarne in >1 MB datoteke samo označimo.
+#[command]
+fn beri_datoteko(project_root:String,rel:String)->Result<Value,String>{
+  let root=Path::new(&project_root);
+  let rel_p=Path::new(&rel);
+  if rel_p.is_absolute()||rel_p.components().any(|c|!matches!(c,std::path::Component::Normal(_))){return Err("pot izven projekta ni dovoljena".into())}
+  let abs=root.join(rel_p);
+  if !abs.starts_with(root){return Err("pot izven projekta ni dovoljena".into())}
+  let meta=fs::metadata(&abs).map_err(|e|e.to_string())?;
+  if meta.is_dir(){return Err("podana pot je mapa, ne datoteka".into())}
+  let velikost=meta.len();
+  let bytes=fs::read(&abs).map_err(|e|e.to_string())?;
+  let binarna=bytes.iter().take(8192).any(|b|*b==0);
+  if velikost>1_000_000{
+    return Ok(json!({"pot":rel,"velikost":velikost,"vsebina":"","binarna":false,"presekano":true,"sporocilo":"datoteka vecja od 1 MB - vsebina ni prebrana"}))
+  }
+  let vsebina=if binarna{String::new()}else{String::from_utf8_lossy(&bytes).into_owned()};
+  Ok(json!({"pot":rel,"velikost":velikost,"vsebina":vsebina,"binarna":binarna,"presekano":false,"sporocilo":null}))
+}
+
+/// Odpre svoje okno "Drevo" (projekt kot drevo, kot na GitHubu) z branjem datotek.
+#[command]
+fn open_drevo_window(app: tauri::AppHandle) -> Result<(), String> {
+  use tauri::{WebviewWindowBuilder, WebviewUrl};
+  if let Some(w) = app.get_webview_window("drevo") {
+    w.set_focus().map_err(|e| e.to_string())?;
+    return Ok(());
+  }
+  WebviewWindowBuilder::new(&app, "drevo", WebviewUrl::App("index.html#/drevo".into()))
+    .title("Atmavictu · drevo projekta (branje dokumentov)")
+    .inner_size(1100.0, 800.0)
+    .build()
+    .map_err(|e| e.to_string())?;
+  Ok(())
+}
+
+/// Odpre svoje okno "Oblak" (oblak ključnih besed celic znanja, klik filtrira celice).
+#[command]
+fn open_oblak_window(app: tauri::AppHandle) -> Result<(), String> {
+  use tauri::{WebviewWindowBuilder, WebviewUrl};
+  if let Some(w) = app.get_webview_window("oblak") {
+    w.set_focus().map_err(|e| e.to_string())?;
+    return Ok(());
+  }
+  WebviewWindowBuilder::new(&app, "oblak", WebviewUrl::App("index.html#/oblak".into()))
+    .title("Atmavictu · oblak besed (celice znanja)")
+    .inner_size(1000.0, 780.0)
+    .build()
+    .map_err(|e| e.to_string())?;
+  Ok(())
+}
+
+/// Odpre svoje okno za eno celico znanja (branje celotne datoteke celice).
+#[command]
+fn open_celica_window(app: tauri::AppHandle, datoteka: Option<String>) -> Result<(), String> {
+  use tauri::{WebviewWindowBuilder, WebviewUrl};
+  let hash = match &datoteka {
+    Some(d) if !d.is_empty() => format!("#/celica?datoteka={}", urlencoding_escape(d)),
+    _ => "#/celica".to_string(),
+  };
+  if let Some(w) = app.get_webview_window("celica") {
+    let _ = w.eval(format!("window.location.hash = {:?};", hash));
+    w.set_focus().map_err(|e| e.to_string())?;
+    return Ok(());
+  }
+  WebviewWindowBuilder::new(&app, "celica", WebviewUrl::App(format!("index.html{hash}").into()))
+    .title("Atmavictu · celica znanja")
+    .inner_size(900.0, 760.0)
+    .build()
+    .map_err(|e| e.to_string())?;
+  Ok(())
+}
+
 #[command]
 fn read_canon_file(project_root:String,rel:String)->Result<String,String>{
   let root=find_canon(Path::new(&project_root))?;
@@ -822,4 +968,4 @@ fn read_canon_file(project_root:String,rel:String)->Result<String,String>{
   fs::read_to_string(canon).map_err(|e|e.to_string())
 }
 
-fn main(){tauri::Builder::default().plugin(tauri_plugin_log::Builder::default().build()).plugin(tauri_plugin_dialog::init()).plugin(tauri_plugin_fs::init()).setup(|app|{let args:Vec<String>=std::env::args().collect();if args.iter().any(|a| a=="--struktura"){open_structure_window(app.handle().clone())?; }if args.iter().any(|a| a=="--vnos"){open_vnos_window(app.handle().clone(), None)?; }if args.iter().any(|a| a=="--mapa"){open_mapa_window(app.handle().clone())?; }if args.iter().any(|a| a=="--igra"){open_igra_window(app.handle().clone())?; }Ok(())}).invoke_handler(tauri::generate_handler![read_manifest,verify_manifest,read_seal,verify_wreath,detect_drift,cli_script_path,default_project_root,register_summary,open_structure_window,open_vnos_window,open_mapa_window,open_igra_window,igra_stanje,igra_poteza,igra_simuliraj,igra_preveri,poisci_vse,celice_pregled,besede_pregled,focus_main_window,run_snippet,run_cli,list_cases,create_case,add_case_evidence,record_case_review,add_case_action,update_case_action,export_project_backup,preview_backup,restore_backup,export_case_bundle,preview_case_import,import_case_bundle,list_canon,read_canon_file]).run(tauri::generate_context!()).expect("error building desktop app")}
+fn main(){tauri::Builder::default().plugin(tauri_plugin_log::Builder::default().build()).plugin(tauri_plugin_dialog::init()).plugin(tauri_plugin_fs::init()).setup(|app|{let args:Vec<String>=std::env::args().collect();if args.iter().any(|a| a=="--struktura"){open_structure_window(app.handle().clone())?; }if args.iter().any(|a| a=="--vnos"){open_vnos_window(app.handle().clone(), None)?; }if args.iter().any(|a| a=="--mapa"){open_mapa_window(app.handle().clone())?; }if args.iter().any(|a| a=="--igra"){open_igra_window(app.handle().clone())?; }if args.iter().any(|a| a=="--drevo"){open_drevo_window(app.handle().clone())?; }if args.iter().any(|a| a=="--oblak"){open_oblak_window(app.handle().clone())?; }if args.iter().any(|a| a=="--celica"){open_celica_window(app.handle().clone(),None)?; }Ok(())}).invoke_handler(tauri::generate_handler![read_manifest,verify_manifest,read_seal,verify_wreath,detect_drift,cli_script_path,default_project_root,register_summary,open_structure_window,open_vnos_window,open_mapa_window,open_igra_window,open_drevo_window,open_oblak_window,open_celica_window,igra_stanje,igra_poteza,igra_simuliraj,igra_preveri,poisci_vse,celice_pregled,besede_pregled,drevo_projekta,beri_datoteko,focus_main_window,run_snippet,run_cli,list_cases,create_case,add_case_evidence,record_case_review,add_case_action,update_case_action,export_project_backup,preview_backup,restore_backup,export_case_bundle,preview_case_import,import_case_bundle,list_canon,read_canon_file]).run(tauri::generate_context!()).expect("error building desktop app")}
