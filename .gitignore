@@ -29,6 +29,10 @@ pecati/
 !PREMIK-2026-10-28.md
 !Projects/WorkShade/CHANGELOG_ingest_delo_proposals.md
 
+# Arhiv zastarelih različic (ATOM, stare licence, premiki) — ostane sledljiv
+!arhiv/
+!arhiv/**
+
 # Atmavictu / Book Workbench product source
 !docs/
 !docs/**
