@@ -12,6 +12,8 @@ const box: React.CSSProperties = {
 };
 const h: React.CSSProperties = { margin: "2px 0 8px 0", fontSize: 15 };
 const cell: React.CSSProperties = { textAlign: "left", padding: "3px 14px 3px 0", verticalAlign: "top" };
+const linkCell: React.CSSProperties = { ...cell, cursor: "pointer", color: "#0645ad" };
+const onClick = (fn: () => void) => ({ onClick: () => void fn(), onKeyDown: (e: React.KeyboardEvent) => { if (e.key === "Enter") fn(); }, role: "button", tabIndex: 0 });
 
 /**
  * Mapa aplikacije: vse, kar Atmavictu počne, očitno mapirano in razloženo na enem mestu.
@@ -59,10 +61,10 @@ export function MapaView() {
         <h2 style={h}>Okna aplikacije</h2>
         <table>
           <tbody>
-            <tr><td style={cell}>Glavno okno (delovna miza)</td><td style={cell}>knjižnica (viri), aktivna knjiga (drevo poglavij), vhodni teksti (zajem, odlomki, vstavitve), VBL primeri, lokalni terminal</td></tr>
-            <tr><td style={cell}>Struktura</td><td style={cell}>mreža, s katero operiramo: venec pečatov, veriga dogodkov, mreža projekta, omrežje/strošek</td></tr>
-            <tr><td style={cell}>Vnos kode</td><td style={cell}>prilepiš kodo/tekst → aplikacija izvede lokalno → knjiži v manifest → sortira v poglavje</td></tr>
-            <tr><td style={cell}>Mapa (to okno)</td><td style={cell}>ta razlaga: kaj je kaj, kam gre kaj, katera pravila veljajo</td></tr>
+            <tr><td style={linkCell} {...onClick(() => void tauriApi.focusMainWindow())}>Glavno okno (delovna miza) — klik za ospredje</td><td style={cell}>knjižnica (viri), aktivna knjiga (drevo poglavij), vhodni teksti (zajem, odlomki, vstavitve), VBL primeri, lokalni terminal</td></tr>
+            <tr><td style={linkCell} {...onClick(() => void tauriApi.openStructureWindow())}>Struktura — klik za okno</td><td style={cell}>mreža, s katero operiramo: venec pečatov, veriga dogodkov, mreža projekta, omrežje/strošek</td></tr>
+            <tr><td style={linkCell} {...onClick(() => void tauriApi.openVnosWindow())}>Vnos kode — klik za okno</td><td style={cell}>prilepiš kodo/tekst → aplikacija izvede lokalno → knjiži v manifest → sortira v poglavje</td></tr>
+            <tr><td style={linkCell} {...onClick(() => void tauriApi.openMapaWindow())}>Mapa (to okno)</td><td style={cell}>ta razlaga: kaj je kaj, kam gre kaj, katera pravila veljajo</td></tr>
           </tbody>
         </table>
       </div>
@@ -70,8 +72,8 @@ export function MapaView() {
       <div style={box}>
         <h2 style={h}>Tok podatkov (vsak korak je zapisan in preverljiv)</h2>
         <div>
-          <code>vir (incoming/*.txt)</code> → <code>vhodni tekst (book.workbench.json)</code> →{" "}
-          <code>odlomek</code> → <code>vstavitev</code> → <code>poglavje (targetChapterPath)</code>
+          <code style={{ cursor: "pointer", color: "#0645ad" }} {...onClick(() => void tauriApi.openVnosWindow())} title="Odpre okno Vnos kode">vir (incoming/*.txt)</code> → <code>vhodni tekst (book.workbench.json)</code> →{" "}
+          <code>odlomek</code> → <code style={{ cursor: "pointer", color: "#0645ad" }} {...onClick(() => void tauriApi.openStructureWindow())} title="Odpre okno Struktura">vstavitev</code> → <code style={{ cursor: "pointer", color: "#0645ad" }} {...onClick(() => void tauriApi.openStructureWindow())} title="Odpre okno Struktura">poglavje (targetChapterPath)</code>
           <div style={{ marginTop: 4 }}>
             trenutno: vhodni teksti <strong>{manifest?.incomingTexts.length ?? "…"}</strong> · odlomki{" "}
             <strong>{manifest?.fragments.length ?? "…"}</strong> · vstavitve{" "}
@@ -79,8 +81,8 @@ export function MapaView() {
             <strong>{manifest?.chapters?.length ?? "…"}</strong>
           </div>
           <div style={{ marginTop: 4 }}>
-            veriga dogodkov (hash-vezana): <strong>{reg?.vrstic ?? "…"} dogodkov</strong>, zadnji hash{" "}
-            <code>{reg?.zadnjiHash ? reg.zadnjiHash.slice(0, 16) + "…" : "—"}</code> · venec pečatov:{" "}
+            <span style={{ cursor: "pointer", color: "#0645ad" }} {...onClick(() => void tauriApi.openStructureWindow())} title="Odpre okno Struktura">veriga dogodkov (hash-vezana):</span> <strong>{reg?.vrstic ?? "…"} dogodkov</strong>, zadnji hash{" "}
+            <code>{reg?.zadnjiHash ? reg.zadnjiHash.slice(0, 16) + "…" : "—"}</code> · <span style={{ cursor: "pointer", color: "#0645ad" }} {...onClick(() => void tauriApi.openStructureWindow())} title="Odpre okno Struktura">venec pečatov:</span>{" "}
             <strong>{wreath ? `${wreath.status} ${wreath.matched}/${wreath.total}` : "…"}</strong>
           </div>
         </div>

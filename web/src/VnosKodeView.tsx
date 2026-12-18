@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { setTauriProjectRoot, tauriApi, workbenchApi, WorkbenchApiError } from "./api";
-import type { SnippetResult } from "./types";
+import type { IncomingText, SnippetResult } from "./types";
 
 const box: React.CSSProperties = {
   border: "1px solid #ccc",
@@ -21,6 +21,9 @@ export function VnosKodeView() {
   const [language, setLanguage] = useState<string>("python");
   const [chapter, setChapter] = useState<string>("koda/python");
   const [chapters, setChapters] = useState<string[]>([]);
+  const [incomingList, setIncomingList] = useState<IncomingText[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [archiveOld, setArchiveOld] = useState(false);
   const [title, setTitle] = useState<string>("");
   const [code, setCode] = useState<string>("");
   const [busy, setBusy] = useState(false);
@@ -44,18 +47,47 @@ export function VnosKodeView() {
     setChapter(ruleFor(lang));
   };
 
+  const onPickIncoming = async (id: string) => {
+    setSelectedId(id || null);
+    if (!id) return;
+    const item = incomingList.find((i) => i.id === id);
+    if (!item) return;
+    setTitle(item.title ?? "");
+    try {
+      const content = await workbenchApi.getLibraryContent(item.sourcePath);
+      setCode(content.content);
+      say(`naložen vnos ${id} (${item.status}) — uredi in izvedi; rezultat gre kot nov odlomek iz tega vira`);
+    } catch (e) {
+      say(`NAPAKA pri branju vira: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  };
+
   const onRun = async () => {
     if (!root || code.trim().length === 0) return;
     setBusy(true);
     setResult(null);
     try {
-      // 1) KNJIŽI vhod (vir) v manifest
-      const incoming = await workbenchApi.captureIncoming({
-        title: title.trim() || `vnos ${new Date().toISOString()}`,
-        body: code,
-        note: `jezik: ${language}`,
-      });
-      say(`knjiženo: ${incoming.id} (${incoming.sourcePath})`);
+      // 1) VIR: nov vnos se zajame (knjiži), obstoječi (revizija) se ponovno uporabi
+      let sourceId: string;
+      let sourcePath: string;
+      if (selectedId) {
+        const old = incomingList.find((i) => i.id === selectedId);
+        if (old && old.status === "new") {
+          await workbenchApi.startProcessingIncoming(old.id);
+        }
+        sourceId = selectedId;
+        sourcePath = old?.sourcePath ?? "?";
+        say(`revizija vira: ${sourceId} (${sourcePath})`);
+      } else {
+        const incoming = await workbenchApi.captureIncoming({
+          title: title.trim() || `vnos ${new Date().toISOString()}`,
+          body: code,
+          note: `jezik: ${language}`,
+        });
+        sourceId = incoming.id;
+        sourcePath = incoming.sourcePath;
+        say(`knjiženo: ${incoming.id} (${incoming.sourcePath})`);
+      }
 
       // 2) IZVEDE lokalno (če je koda; txt samo knjiži)
       let snippet: SnippetResult | null = null;
@@ -74,11 +106,11 @@ export function VnosKodeView() {
       // 3) SORTIRA: odlomek iz rezultata + vstavitev po pravilu
       const chapter = language === "txt" ? "besedilo/vhod" : `koda/${language}`;
       const fragBody = snippet
-        ? `# izvor: ${incoming.id}\n# jezik: ${snippet.language}\n# exit: ${snippet.exitCode ?? "?"} (${snippet.durationMs} ms)${snippet.timedOut ? " · ČASOVNA OMEJITEV" : ""}\n\n## stdout\n${snippet.stdout}\n\n## stderr\n${snippet.stderr}\n`
+        ? `# izvor: ${sourceId}\n# jezik: ${snippet.language}\n# exit: ${snippet.exitCode ?? "?"} (${snippet.durationMs} ms)${snippet.timedOut ? " · ČASOVNA OMEJITEV" : ""}\n\n## stdout\n${snippet.stdout}\n\n## stderr\n${snippet.stderr}\n`
         : code;
       const fragment = await workbenchApi.createFragment({
-        incomingTextId: incoming.id,
-        title: title.trim() || incoming.id,
+        incomingTextId: sourceId,
+        title: title.trim() || sourceId,
         body: fragBody,
       });
       const insertion = await workbenchApi.insertFragment({ fragmentId: fragment.id, targetChapterPath: chapter });
@@ -101,6 +133,23 @@ export function VnosKodeView() {
       <div style={box}>
         <div style={{ marginBottom: 6 }}>
           <label>
+            obstoječi vnos (revizija):{" "}
+            <select value={selectedId ?? ""} onChange={(e) => void onPickIncoming(e.target.value)}>
+              <option value="">— nov vnos —</option>
+              {incomingList.map((i) => (
+                <option key={i.id} value={i.id}>
+                  {i.id} · {i.title ?? "?"} · {i.status}
+                </option>
+              ))}
+            </select>
+          </label>
+          {selectedId && (
+            <label style={{ marginLeft: 12 }}>
+              <input type="checkbox" checked={archiveOld} onChange={(e) => setArchiveOld(e.target.checked)} />{" "}
+              arhiviraj prejšnji vnos po uspešni vstavitvi
+            </label>
+          )}
+          <label style={{ marginLeft: 12 }}>
             jezik:{" "}
             <select value={language} onChange={(e) => onLanguage(e.target.value)}>
               <option value="python">python</option>
