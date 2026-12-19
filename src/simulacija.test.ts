@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-import { korakSimulacije, nahrani, pozri, simuliraj, stanjeIzVerige, preveriCheckpointe, iniciativa, ustvariCelice, ustvariAvto, karakterji, vzdevekCelice, hMax, PRAG_ZNANJA, H_MAX, CHECKPOINT_K, SIMBOLI } from "./simulacija.js";
+import { korakSimulacije, nahrani, pozri, simuliraj, stanjeIzVerige, preveriCheckpointe, iniciativa, ustvariCelice, ustvariAvto, karakterji, vzdevekCelice, interakcija, hMax, decayH, pragZnanja, checkpointInterval, PRAG_ZNANJA, H_MAX, CHECKPOINT_K, SIMBOLI } from "./simulacija.js";
 import { slovarShrani } from "./slovar.js";
 import { verifyIgraChain } from "./igraChain.js";
 
@@ -439,6 +439,78 @@ test("zmaga: ko celica zbere vse simbole, se zapiše poteza zmaga", async () => 
     assert.match(String(zmaga[0]!.pravilo), /vsi simboli/);
     const st = stanjeIzVerige(root);
     assert.ok(st.celice["energija"]!.s >= SIMBOLI.length);
+    assert.equal(verifyIgraChain(root).status, "PASS");
+  } finally {
+    await rm(root, { force: true, recursive: true });
+  }
+});
+
+test("interakcija: OBE celici dobijta nagrado (poteza v verigi, obe +z/+h)", async () => {
+  const root = await pripraviProjekt();
+  try {
+    await ustvariCelice(root, ["energija", "delo"], "");
+    await simuliraj(root, "init", 1); // celici se materializirata v verigi (h=9, z=1)
+    const p = interakcija(root, "energija", "delo", "z+1 h+1");
+    assert.match(p.pravilo, /^interakcija: energija delo z\+1 h\+1$/);
+    const st = stanjeIzVerige(root);
+    assert.equal(st.celice["energija"]!.z, 2);
+    assert.equal(st.celice["delo"]!.z, 2);
+    assert.equal(st.celice["energija"]!.h, H_MAX); // h+1 omejen na hMax
+    assert.equal(st.celice["delo"]!.h, H_MAX);
+    // pogoji: ista celica in manjkajoča celica zavrnjeni BREZ poteze
+    const pred = verifyIgraChain(root).status;
+    assert.throws(() => interakcija(root, "energija", "energija", "z+1"), /sama s sabo/);
+    assert.throws(() => interakcija(root, "energija", "duh", "z+1"), /ne obstaja/);
+    assert.throws(() => interakcija(root, "energija", "delo", "abc"), /neveljaven/);
+    assert.equal(verifyIgraChain(root).status, pred);
+    assert.equal(verifyIgraChain(root).status, "PASS");
+  } finally {
+    await rm(root, { force: true, recursive: true });
+  }
+});
+
+test("vsak atribut vpliva na pravila: inteligenca (prag), modrost/spretnost/steklo (decay), spomin (checkpoint)", async () => {
+  const root = await pripraviProjekt();
+  try {
+    await ustvariCelice(root, ["energija"], "");
+    await simuliraj(root, "init", 1); // materializira celico v verigo
+    const { ustvariUganko, odgovoriNaUganko } = await import("./uganke.js");
+    const nagradi = async (id: string, nagrada: string) => {
+      ustvariUganko(root, id, "v?", "da", nagrada);
+      await odgovoriNaUganko(root, id, "da", "energija");
+    };
+    await nagradi("q-int", "inteligenca+4");
+    await nagradi("q-mod", "modrost+5");
+    await nagradi("q-spr", "spretnost+3");
+    await nagradi("q-ste", "steklo+3");
+    const st0 = stanjeIzVerige(root);
+    const c0 = st0.celice["energija"]!;
+    assert.equal(pragZnanja(c0), PRAG_ZNANJA - 2); // inteligenca zniža prag
+    assert.equal(decayH({ ...c0, z: 10 }), 1 + 1 - 1 - 1 + 1); // prekletstvo - modrost - spretnost + steklo = 1
+    assert.equal(decayH({ ...c0, z: 0 }), 0); // brez znanja: spretnost izniči decay
+    assert.equal(checkpointInterval(4), Math.floor(CHECKPOINT_K / 3)); // spomin skrajša interval
+    // spomin v praksi: po 9 korakih (interval 8) že obstaja checkpoint
+    await nagradi("q-spom", "spomin+4");
+    await simuliraj(root, "spom", 9);
+    const { preberiPoteze } = await import("./igraChain.js");
+    assert.ok(preberiPoteze(root).some((p) => String(p.pravilo ?? "").startsWith("checkpoint:")));
+    assert.equal(verifyIgraChain(root).status, "PASS");
+  } finally {
+    await rm(root, { force: true, recursive: true });
+  }
+});
+
+test("vera: pri požiranju zmanjša izgubo z (2 -> 1)", async () => {
+  const root = await pripraviProjekt();
+  try {
+    await ustvariCelice(root, ["delo", "sila"], "");
+    await simuliraj(root, "init", 3); // h=7, z=3 (pogoji požiranja: h<=7, z>=z, B.h>=4)
+    const ug = await import("./uganke.js");
+    ug.ustvariUganko(root, "q-vera", "v?", "da", "vera+3");
+    await ug.odgovoriNaUganko(root, "q-vera", "da", "delo"); // vera ščiti žrtev (delo)
+    pozri(root, "sila", "delo");
+    const st = stanjeIzVerige(root);
+    assert.equal(st.celice["delo"]!.z, 2); // izguba z = 1 (vera) namesto 2
     assert.equal(verifyIgraChain(root).status, "PASS");
   } finally {
     await rm(root, { force: true, recursive: true });

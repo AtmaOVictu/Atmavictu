@@ -71,6 +71,44 @@ export function hMax(c: CelicaStanje): number {
   return H_MAX + (c.atributi["konstitucija"] ?? 0);
 }
 
+/* Modifikatorji atributov: vsak atribut vpliva na potek igre (pravila prehodov), ne samo na točke.
+ * prag znanja: inteligenca ga znižuje (pametnejša celica prej zbere simbol): max(1, PRAG - int/2)
+ * decay h: prekletstvo znanja (1 + floor(z/10)), modrost ga mehča (-modrost/5),
+ *          spretnost pospeši (-1 pri spretnost>=3), steklo ga ostrini (+1 pri steklo>=3)
+ * nagrada: karizma daje bonus +floor(karizma/3) na nagrade ugank
+ * kocke: sreča >= 3 podvoji met
+ * vera: pri požiranju zmanjša izgubo z (2 -> 1)
+ * spomin: pogostejši checkpointi (interval = CHECKPOINT_K / (1 + floor(spomin/2)))
+ * kaplja: ob simbolu še h + 2 (ustvarjalnost hrani) */
+export function pragZnanja(c: CelicaStanje): number {
+  return Math.max(1, PRAG_ZNANJA - Math.floor((c.atributi["inteligenca"] ?? 0) / 2));
+}
+
+export function decayH(c: CelicaStanje): number {
+  const z = Math.max(0, c.z);
+  const prekletstvo = 1 + Math.floor(z / 10);
+  const modrost = Math.floor((c.atributi["modrost"] ?? 0) / 5);
+  const spretnost = (c.atributi["spretnost"] ?? 0) >= 3 ? 1 : 0;
+  const steklo = (c.atributi["steklo"] ?? 0) >= 3 ? 1 : 0;
+  return Math.max(0, prekletstvo - modrost - spretnost + steklo);
+}
+
+export function nagradaBonus(c: CelicaStanje): number {
+  return Math.floor((c.atributi["karizma"] ?? 0) / 3);
+}
+
+export function kockeMnozitelj(c: CelicaStanje): number {
+  return (c.atributi["sreca"] ?? 0) >= 3 ? 2 : 1;
+}
+
+export function izgubaZPriPoziranju(c: CelicaStanje): number {
+  return (c.atributi["vera"] ?? 0) >= 3 ? 1 : 2;
+}
+
+export function checkpointInterval(spomin: number): number {
+  return Math.max(5, Math.floor(CHECKPOINT_K / (1 + Math.floor(spomin / 2))));
+}
+
 /** Uporabi učinek nagrade na celico: h/z/s ali katerikoli atribut (npr. modrost+2). */
 export function uporabiUcinke(c: CelicaStanje, kaj: string, koliko: number): void {
   if (kaj === "h") c.h = Math.min(hMax(c), c.h + koliko);
@@ -122,7 +160,21 @@ export function stanjeIzVerige(root: string): SimulacijaStanje {
       const b = vzami(m[2]!.trim());
       a.h = Math.min(hMax(a), a.h + 3);
       b.h = Math.max(0, b.h - 4);
-      b.z = Math.max(-99, b.z - 2);
+      b.z = Math.max(-99, b.z - izgubaZPriPoziranju(b)); // vera >= 3 zmanjša izgubo z
+      continue;
+    }
+    m = /^interakcija:\s*(.+?)\s+(.+?)\s+(.+?)\s*$/.exec(pr);
+    if (m) {
+      // vsaka interakcija nagradi OBE celici (oboje pridobita učinek)
+      const a = vzami(m[1]!.trim());
+      const b = vzami(m[2]!.trim());
+      for (const u of m[3]!.trim().split(/\s+/)) {
+        const um = /^(\p{L}+)\+(\d+)$/u.exec(u);
+        if (um) {
+          uporabiUcinke(a, um[1]!.toLowerCase(), Number(um[2]));
+          uporabiUcinke(b, um[1]!.toLowerCase(), Number(um[2]));
+        }
+      }
       continue;
     }
     m = /^simbol:\s*(.+?)\s+(.+?)\s*$/.exec(pr);
@@ -291,7 +343,21 @@ export function preveriCheckpointe(root: string): { stevilo: number; napake: str
       const b = vzami(m[2]!.trim());
       a.h = Math.min(hMax(a), a.h + 3);
       b.h = Math.max(0, b.h - 4);
-      b.z = Math.max(-99, b.z - 2);
+      b.z = Math.max(-99, b.z - izgubaZPriPoziranju(b)); // vera >= 3 zmanjša izgubo z
+      continue;
+    }
+    m = /^interakcija:\s*(.+?)\s+(.+?)\s+(.+?)\s*$/.exec(pr);
+    if (m) {
+      // vsaka interakcija nagradi OBE celici (oboje pridobita učinek)
+      const a = vzami(m[1]!.trim());
+      const b = vzami(m[2]!.trim());
+      for (const u of m[3]!.trim().split(/\s+/)) {
+        const um = /^(\p{L}+)\+(\d+)$/u.exec(u);
+        if (um) {
+          uporabiUcinke(a, um[1]!.toLowerCase(), Number(um[2]));
+          uporabiUcinke(b, um[1]!.toLowerCase(), Number(um[2]));
+        }
+      }
       continue;
     }
     m = /^simbol:\s*(.+?)\s+(.+?)\s*$/.exec(pr);
@@ -323,13 +389,14 @@ export async function korakSimulacije(root: string, seed: string): Promise<{ pot
   let poteze = 0;
   for (const ime of urejene) {
     const c = st.celice[ime] ?? novaCelica(ime);
-    const decay = 1 + Math.floor(Math.max(0, c.z) / 10); // prekletstvo znanja: več z -> hitrejši padec h
-    const h = Math.max(0, c.h - decay);
+    const decay = decayH(c); // prekletstvo znanja: več z -> hitrejši padec h (modificirano z atributi)
+    let h = Math.max(0, c.h - decay);
     let z = h > 0 ? c.z + 1 : c.z - 1;
     let s = c.s;
-    if (z >= PRAG_ZNANJA) {
+    if (z >= pragZnanja(c)) {
       s += 1;
-      z -= PRAG_ZNANJA;
+      z -= pragZnanja(c);
+      if ((c.atributi["kaplja"] ?? 0) >= 3) h = Math.min(hMax(c), h + 2); // kaplja: ustvarjalnost hrani ob simbolu
       const simbol = SIMBOLI[Math.floor(rng() * SIMBOLI.length)]!;
       dodajPotezoSim(root, `simbol: ${ime} ${simbol}`);
       poteze += 1;
@@ -366,7 +433,16 @@ export async function korakSimulacije(root: string, seed: string): Promise<{ pot
     poteze += 1;
   }
   const noviKoraki = st.steviloKorakov + 1;
-  if (noviKoraki % CHECKPOINT_K === 0) {
+  const maxSpomin = Math.max(0, ...Object.values(st.celice).map((x) => x.atributi["spomin"] ?? 0));
+  const interval = checkpointInterval(maxSpomin); // spomin: pogostejši checkpointi
+  // checkpoint vežemo na zadnji zapisani tick iz verige (ne na ostanek pri deljenju),
+  // ker lahko en krog zapiše več korak-potez (več celic) in bi sicer preskočili interval
+  let zadnjiTick = 0;
+  for (const p of preberiPoteze(root)) {
+    const mm = /^checkpoint: tick=(\d+)/.exec(String(p.pravilo ?? ""));
+    if (mm) zadnjiTick = Math.max(zadnjiTick, Number(mm[1]));
+  }
+  if (noviKoraki >= zadnjiTick + interval) {
     dodajCheckpoint(root, noviKoraki, stanjeIzVerige(root));
     poteze += 1;
     dogodki.push(`checkpoint @ tick ${noviKoraki}`);
@@ -422,6 +498,24 @@ export function vzdevekCelice(root: string, celica: string, ime: string): IgraPo
   const v = normalizirajBesedo(ime);
   if (!v) throw new Error("vzdevek ne sme biti prazen.");
   return dodajPotezoSim(root, `vzdevek: ${c} ${v}`.slice(0, 500));
+}
+
+/** Interakcija dveh celic: OBE celici dobijta nagrado (učinek se zapiše na obe, npr. "z+1 h+1").
+ *  Pogoji: obe celici obstajata v verigi, različni sta, učinek je seznam atribut+N.
+ *  Če pogoj ni izpolnjen, poteza NE nastane (veriga ostane nespremenjena). */
+export function interakcija(root: string, a: string, b: string, ucinek = "z+1"): IgraPoteza {
+  const wa = normalizirajBesedo(a);
+  const wb = normalizirajBesedo(b);
+  if (wa === wb) throw new Error("celica ne more komunicirati sama s sabo");
+  const st = stanjeIzVerige(root);
+  if (!st.celice[wa]) throw new Error(`celica '${wa}' ne obstaja v verigi`);
+  if (!st.celice[wb]) throw new Error(`celica '${wb}' ne obstaja v verigi`);
+  const deli = ucinek.trim().split(/\s+/).filter(Boolean);
+  if (deli.length === 0) throw new Error("učinek ne sme biti prazen (npr. z+1)");
+  for (const d of deli) {
+    if (!/^(\p{L}+)\+(\d+)$/u.test(d)) throw new Error(`neveljaven učinek '${d}' (pričakovano: atribut+N, npr. z+1 h+1)`);
+  }
+  return dodajPotezoSim(root, `interakcija: ${wa} ${wb} ${deli.join(" ")}`.slice(0, 500));
 }
 
 /** Avtomatska gradnja celic: iz pogostih besed korpusa (>= minZadetkov), največ limit; obstoječe preskoči. */

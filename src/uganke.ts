@@ -18,7 +18,7 @@ import { GENESIS_HASH, hashPoteza, preberiPoteze, type IgraPoteza } from "./igra
 import { celicePregled } from "./canonPregled.js";
 import { evaluirajFormulo } from "./formule.js";
 import { normalizirajBesedo, slovarPregled, znakIzImplikacij } from "./slovar.js";
-import { stanjeIzVerige } from "./simulacija.js";
+import { nagradaBonus, stanjeIzVerige } from "./simulacija.js";
 
 export interface Uganka {
   id: string;
@@ -161,9 +161,11 @@ export async function odgovoriNaUganko(
   let nagrada = u.nagrada;
   if (celica) {
     const stC = st.celice[normalizirajBesedo(celica)];
-    const karizma = stC?.atributi["karizma"] ?? 0;
-    if (karizma >= 3) {
-      nagrada = nagrada.replace(/(\p{L}+)\+(\d+)/gu, (_m, k: string, n: string) => `${k}+${Number(n) + 1}`);
+    if (stC) {
+      const bonus = nagradaBonus(stC); // karizma: +floor(karizma/3) na vsako nagrado
+      if (bonus > 0) {
+        nagrada = nagrada.replace(/(\p{L}+)\+(\d+)/gu, (_m, k: string, n: string) => `${k}+${Number(n) + bonus}`);
+      }
     }
   }
   if (celica && u.cilj) {
