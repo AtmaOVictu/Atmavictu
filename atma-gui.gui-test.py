@@ -49,7 +49,7 @@ def main() -> int:
     gui = m.AtmaGui(tmp)
     gui.withdraw()
     gui.update()
-    assert stevilo_gumbov(gui) >= 15, "manjkajo gumbi"
+    assert stevilo_gumbov(gui) >= 16, "manjkajo gumbi"
     print("glavno okno: gumbov =", stevilo_gumbov(gui), flush=True)
 
     odprti = []
@@ -63,6 +63,7 @@ def main() -> int:
         (gui.on_igra, "IgraOkno"),
         (gui.on_bojisce, "BojisceOkno"),
         (gui.on_kronika, "KronikaOkno"),
+        (gui.on_slovar, "SlovarOkno"),
         (gui.on_nastavitve, "NastavitveOkno"),
     ]:
         before = {str(x) for x in gui.winfo_children()}
@@ -156,6 +157,21 @@ def main() -> int:
     assert "formula" in celica.formula_lbl.cget("text"), celica.formula_lbl.cget("text")
     print("celica: izračun formule OK |", celica.formula_lbl.cget("text"), flush=True)
     celica.destroy()
+
+    # slovar: beseda "energija" mora imeti značajni list; shrani ga kot celico v slovar/
+    slovar = next(w for w in odprti if type(w).__name__ == "SlovarOkno")
+    slovar.beseda_var.set("energija")
+    slovar.isci()
+    gui.update()
+    vsebina_slovar = slovar.txt.get("1.0", "end")
+    assert "# energija" in vsebina_slovar and "Lastnosti" in vsebina_slovar, "slovar nima značajnega lista"
+    slovar.opis_var.set("Sposobnost opravljanja dela.")
+    slovar.shrani()
+    gui.update()
+    assert os.path.exists(os.path.join(tmp, "slovar", "energija.md")), "slovar/energija.md ni bil ustvarjen prek CLI"
+    with open(os.path.join(tmp, "slovar", "energija.md"), encoding="utf-8") as f:
+        assert "Sposobnost opravljanja dela." in f.read()
+    print("slovar: značajni list + shranjeno v slovar/energija.md OK", flush=True)
 
     for w in odprti:
         w.destroy()

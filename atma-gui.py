@@ -1360,6 +1360,100 @@ class KronikaOkno(tk.Toplevel):
             self.txt.insert("end", v + "\n")
 
 
+class SlovarOkno(tk.Toplevel):
+    """Slovar: vsaka beseda ima svojo celico (značajni list). Iščeš besedo -> analiza, kaj implicira
+    (zadetki, sovpadljive besede, povezane canon celice); 'Shrani kot celico' zapiše slovar/<beseda>.md prek CLI."""
+
+    def __init__(self, master: tk.Tk, project_root: str) -> None:
+        super().__init__(master)
+        self.configure(bg=barve_od_mastera(master)["bg"])
+        self.project_root = project_root
+        self.title("Atmavictu · slovar (beseda = celica z značajnim listom)")
+        self.geometry("1100x680")
+        top = ttk.Frame(self)
+        top.pack(fill="x", padx=8, pady=4)
+        ttk.Label(top, text="Beseda:").pack(side="left")
+        self.beseda_var = tk.StringVar()
+        e = ttk.Entry(top, textvariable=self.beseda_var, width=24)
+        e.pack(side="left", padx=4)
+        e.bind("<Return>", lambda _ev: self.isci())
+        ttk.Button(top, text="Išči", command=self.isci).pack(side="left", padx=4)
+        ttk.Label(top, text="Opis za značajni list:").pack(side="left", padx=(12, 4))
+        self.opis_var = tk.StringVar()
+        ttk.Entry(top, textvariable=self.opis_var, width=36).pack(side="left", padx=4)
+        ttk.Button(top, text="Shrani kot celico (slovar/<beseda>.md)", command=self.shrani).pack(side="left", padx=6)
+        ttk.Label(top, text="Shranjene besede:").pack(side="left", padx=(12, 4))
+        self.seznam_var = tk.StringVar()
+        self.seznam_cb = ttk.Combobox(top, textvariable=self.seznam_var, width=24, state="readonly")
+        self.seznam_cb.pack(side="left", padx=4)
+        self.seznam_cb.bind("<<ComboboxSelected>>", lambda _ev: (self.beseda_var.set(self.seznam_var.get().removesuffix(".md")), self.isci()))
+        ttk.Button(top, text="Osveži seznam", command=self.osvezi_seznam).pack(side="left", padx=4)
+        glavni = ttk.Frame(self)
+        glavni.pack(fill="both", expand=True, padx=8, pady=4)
+        self.seznam_lst = tk.Listbox(glavni, width=28, font=("Consolas", 9))
+        self.seznam_lst.pack(side="left", fill="y")
+        self.seznam_lst.bind("<Double-Button-1>", self._dbl_beseda)
+        ttk.Label(glavni, text=" pogoste besede korpusa (dvojni klik = išči):").pack(side="left", anchor="n")
+        self.txt = tk.Text(glavni, wrap="word", font=("Consolas", 9))
+        self.txt.pack(side="left", fill="both", expand=True, padx=(4, 0))
+        self.osvezi_seznam()
+        self.osvezi_top()
+        self.isci()
+
+    def osvezi_seznam(self) -> None:
+        try:
+            s = cli_json("slovar-seznam", self.project_root)
+            self.seznam_cb["values"] = s["datoteke"]
+        except Exception as e:
+            self.seznam_cb["values"] = []
+            self.txt.insert("end", f"slovar-seznam napaka: {e}\n")
+
+    def osvezi_top(self) -> None:
+        self.seznam_lst.delete(0, "end")
+        try:
+            b = cli_json("besede", self.project_root, "", "60")
+            for w, n in b["top"][:60]:
+                self.seznam_lst.insert("end", f"{w} ×{n}")
+        except Exception:
+            pass
+
+    def _dbl_beseda(self, _ev) -> None:
+        sel = self.seznam_lst.curselection()
+        if sel:
+            self.beseda_var.set(self.seznam_lst.get(sel[0]).split(" ×")[0])
+            self.isci()
+
+    def isci(self) -> None:
+        w = self.beseda_var.get().strip()
+        self.txt.delete("1.0", "end")
+        if not w:
+            return
+        try:
+            r = cli_json("slovar", self.project_root, w)
+        except Exception as e:
+            self.txt.insert("end", f"napaka: {e}")
+            return
+        t = self.txt
+        t.insert("end", f"# {r['beseda']}  (zadetkov: {r['steviloZadetrov']}, shranjeno: {'DA - ' + r['shranjenaPot'] if r['shranjeno'] else 'ne'})\n\n")
+        t.insert("end", "## Lastnosti (kaj beseda implicira - sovpadajoče besede)\n")
+        for wb, n in r["sovpadljive"]:
+            t.insert("end", f"- {wb} ×{n}\n")
+        t.insert("end", "\n## Povezane celice znanja (canon)\n")
+        for c in r["celice"]:
+            t.insert("end", f"- canon/{c['datoteka']} - {c['naslov'] or '(brez naslova)'}{' | formula: ' + c['formula'] if c['formula'] else ''}\n")
+        t.insert("end", "\n## Zadetki v virih\n")
+        for z in r["zadetki"]:
+            t.insert("end", f"- [{z['vir']}] {z['pot']}: {z['predogled']}\n")
+
+    def shrani(self) -> None:
+        w = self.beseda_var.get().strip()
+        if not w:
+            return
+        ok, out = cli_raw("slovar-shrani", self.project_root, w, self.opis_var.get().strip())
+        self.txt.insert("end", ("\n[shranjeno] " if ok else "\n[NAPAKA] ") + out + "\n")
+        self.osvezi_seznam()
+
+
 MAPA_BESEDILO = """Mapa aplikacije - kaj počne Atmavictu in kako (vse lokalno, brez strežnika, strošek 0)
 
 ZAGON (edina datoteka za dvoklik)
@@ -1376,6 +1470,9 @@ GUMBI KONTROLNEGA OKNA (kaj kateri zares naredi)
   Drevo (python okno)     -> projekt kot drevo; klik na datoteko prebere vsebino (varno, znotraj projekta)
   Oblak (python okno)     -> oblak ključnih besed iz canon; klik na besedo filtrira celice,
                              dvojni klik na celico odpre okno celice
+  Slovar (python okno)    -> vsaka beseda = svoja celica z značajnim listom (kaj beseda implicira:
+                             zadetki, sovpadljive besede, povezane canon celice); "Shrani kot celico"
+                             zapiše slovar/<beseda>.md prek CLI (zavarovana pot)
   Bojišče (python okno)   -> 2D mreža na Canvasu (brez GPU): žetoni so celice (osnova + meta-celice);
                              klik žeton = izberi, klik prazno polje = premik, premik se zapiše kot
                              hash-vezana poteza "premik: X na (v,s)" v igra.jsonl; razdalja Chebyshev
@@ -1430,7 +1527,9 @@ KAKO UPORABLJATI (korak za korakom)
      v igri je tudi met kocke (npr. 4d6 s semenom) - determinističen in zapisan v verigo.
   9. "Bojišče" -> klikni žeton (celico), nato prazno polje: premik se zapiše kot poteza v verigo.
   10. "Kronika" -> berljiv dnevnik dogodkov (register + igra), s filtrom.
-  11. "Nastavitve" -> tema, pisava, globina drevesa, samodejna preverba, privzeti projekt.
+  11. "Slovar" -> vpišeš besedo -> značajni list (implikacije, lastnosti, povezane celice);
+     "Shrani kot celico" ustvari slovar/<beseda>.md.
+  12. "Nastavitve" -> tema, pisava, globina drevesa, samodejna preverba, privzeti projekt.
 
 ZAKAJ TA APLIKACIJA
   - VSE LOKALNO: brez strežnika, brez brskalnika, brez omrežja, strošek 0.
@@ -1488,6 +1587,7 @@ class AtmaGui(tk.Tk):
         gumb(bar, "Kronika (python okno)", self.on_kronika, "veriga").pack(fill="x", pady=2)
         gumb(bar, "Drevo (python okno)", self.on_drevo, "drevo").pack(fill="x", pady=2)
         gumb(bar, "Oblak (python okno)", self.on_oblak, "oblak").pack(fill="x", pady=2)
+        gumb(bar, "Slovar - beseda kot celica (python okno)", self.on_slovar, "oblak").pack(fill="x", pady=2)
         gumb(bar, "Nastavitve", self.on_nastavitve, "nastavitve").pack(fill="x", pady=2)
 
         desno = ttk.Frame(glavni)
@@ -1603,6 +1703,10 @@ class AtmaGui(tk.Tk):
     def on_igra(self) -> None:
         IgraOkno(self, self.project_root)
         self.log("Odprto PYTHON okno IGRA (gojišče: ward, ai stem cells) - tkinter, brez exe, brez HTML, brez strežnika. Celice logike iz LICENSE-OSNOVA.md sestavljaš v poteze; vsaka poteza gre prek TS jedra hash-vezano v igra.jsonl. Strošek 0.")
+
+    def on_slovar(self) -> None:
+        SlovarOkno(self, self.project_root)
+        self.log("Odprto PYTHON okno SLOVAR - vsaka beseda ima svojo celico (značajni list: kaj implicira, sovpadljive besede, povezane celice); shranjeno prek CLI v slovar/<beseda>.md. Brez strežnika, strošek 0.")
 
     def on_bojisce(self) -> None:
         BojisceOkno(self, self.project_root)

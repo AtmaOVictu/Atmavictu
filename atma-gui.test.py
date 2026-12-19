@@ -167,5 +167,25 @@ class TestKronikaInFormula(unittest.TestCase):
             shutil.rmtree(tmp)
 
 
+class TestSlovar(unittest.TestCase):
+    def test_slovar_prek_cli(self):
+        tmp = tempfile.mkdtemp(prefix="slovar-gui-test-")
+        try:
+            os.makedirs(os.path.join(tmp, "canon"))
+            with open(os.path.join(tmp, "canon", "energija.md"), "w", encoding="utf-8") as f:
+                f.write("# Energija\n\nEnergija je sposobnost opravljanja dela. Delo prenaša energijo.\n")
+            r = m.cli_json("slovar", tmp, "energija")
+            self.assertEqual(r["beseda"], "energija")
+            self.assertGreaterEqual(r["steviloZadetrov"], 1)
+            self.assertFalse(r["shranjeno"])
+            ok, out = m.cli_raw("slovar-shrani", tmp, "energija", "opis test")
+            self.assertTrue(ok, out)
+            self.assertTrue(os.path.exists(os.path.join(tmp, "slovar", "energija.md")))
+            s = m.cli_json("slovar-seznam", tmp)
+            self.assertEqual(s["datoteke"], ["energija.md"])
+        finally:
+            shutil.rmtree(tmp)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
