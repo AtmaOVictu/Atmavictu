@@ -54,8 +54,12 @@ iniciativa: z + h + razbitje iz semena; celice korakajo po tem vrstnem redu
 
 1. A in B obstajata v verigi
 2. A ima prostor: `A.h <= H_MAX - 3` (polna celica ne more požreti)
-3. A je močnejša: `A.z >= B.z` (šibkejši ne požre močnejšega)
+3. A je močnejša: `A.z >= B.z` **ali** `A.moč >= B.moč + 3` (atribut moč omogoči požiranja močnejšega)
 4. B ima kaj izgubiti: `B.h >= 4`
+
+**Atributi vplivajo na pravila:**
+- `sreča >= 3` pri metih kocke (`igra met <root> <NdK> <seed> [celica]`) **podvoji sumo**, sicer sešteje (`suma + sreča`) - zapisano v potezi
+- `moč` odklene požiranja močnejšega (pogoj 3 zgoraj)
 
 Učinek: `A.h += 3`, `B.h -= 4`, `B.z -= 2`. Skupaj `-1`: požiranje izgublja energijo
 (arbitrarna izbira konstant, ne fizikalni zakon; za ohranjanje bi bilo `+4 / -4`).
