@@ -120,6 +120,9 @@ zato determinističen za isti seed). Vsak dogodek je poteza v verigi:
 
 **Scenarij** = pot skozi svet: `simulacija scenarij <root> <seed> <n>` požene n korakov in vrne
 `{koraki, poteze, dogodki, ugankeNaPolju, zgodba}` - berljivo kroniko poti, preverljivo v verigi.
+V GUI (Simulacija): gumb **Scenarij (pot skozi svet, 12 korakov)** + desno **karakter list** (ime/vzdevek,
+titula, rod, poklic, starost, lvl, simboli, atributi); klik na vrstici karakterja izbere celico A
+za interakcijo/vzdevek.
 | Ustvari celice | shrambe za besede | beseda veljavna | `simulacija ustvari <root> b1,b2` / `ustvari-avto <root> [limit] [min]` | Simulacija: vnos + Ustvari / Avto |
 | Vnos vsebine | manifest + incoming/ | - | `capture <root> <naslov> <besedilo>` | Vnos kode: prilepi + Knjiži |
 | Izvedi lokalno | zažene kodo (30 s, brez omrežja) | python: AST-vrata | (brez CLI - varno izvajanje) | Vnos kode: Izvedi lokalno |

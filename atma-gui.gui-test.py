@@ -312,6 +312,21 @@ def main() -> int:
     assert st2["celice"]["energija"]["z"] >= 2, "nagrada z+2 ni bila pripisana celici"
     print("uganke: napačen odgovor brez poteze, pravilen -> nagrada z+2 v verigi OK", flush=True)
 
+    # karakter list + scenarij (po ugankah, da ne spremenimo z pred assertom)
+    vrstice = sim.kar_tree.get_children()
+    assert len(vrstice) >= 2, f"karakter list ima premalo vrstic: {len(vrstice)}"
+    sim.kar_tree.selection_set(vrstice[0])
+    sim._kar_klik()
+    gui.update()
+    assert sim.inter_a_var.get() == vrstice[0], "klik na karakterju ni izbral celice A"
+    sim.scenarij()
+    gui.update()
+    assert "scenarij" in sim.opis_lbl.cget("text"), sim.opis_lbl.cget("text")
+    sim.preveri()
+    gui.update()
+    assert "SPREJETO" in sim.sprejem_lbl.cget("text")
+    print("karakter list (klik izbere celico A) + scenarij (pot skozi svet) OK", flush=True)
+
     for w in odprti:
         w.destroy()
     gui.update()
