@@ -153,6 +153,36 @@ def igra_poteze_seznam(project_root: str) -> list[dict]:
     return out
 
 
+def uroki_iz_potez(poteze: list[dict]) -> dict:
+    """Uroki iz verige: poteze 'urok: ime | učinek' -> dict ime -> učinek (zadnji zmaga)."""
+    out: dict = {}
+    for p in poteze:
+        pr = str(p.get("pravilo", ""))
+        if pr.startswith("urok:"):
+            telo = pr[len("urok:"):].strip()
+            if "|" in telo:
+                ime, ucinek = telo.split("|", 1)
+                ime = ime.strip()
+                if ime:
+                    out[ime] = ucinek.strip()
+    return out
+
+
+def resursi_iz_potez(poteze: list[dict]) -> dict:
+    """Stanje virov po ponovnem predvajanju verige: klici 'klic uroka: ime' seštejejo učinek 'resurs +N'."""
+    uroki = uroki_iz_potez(poteze)
+    res: dict = {}
+    for p in poteze:
+        pr = str(p.get("pravilo", ""))
+        if pr.startswith("klic uroka:"):
+            ime = pr[len("klic uroka:"):].strip()
+            m = re.match(r"^(\w+)\s*([+-]\d+)$", uroki.get(ime, ""))
+            if m:
+                k, d = m.group(1), int(m.group(2))
+                res[k] = res.get(k, 0) + d
+    return res
+
+
 class IgraOkno(tk.Toplevel):
     """Igra 'gojišče' kot python (tkinter) okno: celice iz osnove, pravilo, dokaz;
     poteze se zapisujejo prek TS jedra v igra.jsonl (hash-vezano). Brez exe, brez HTML."""
@@ -171,8 +201,24 @@ class IgraOkno(tk.Toplevel):
         self.stanje_lbl.pack(side="left")
         self.sprejem_lbl = ttk.Label(top, text="sprejem: -")
         self.sprejem_lbl.pack(side="left", padx=10)
+        self.resursi_lbl = ttk.Label(top, text="resursi: -")
+        self.resursi_lbl.pack(side="left", padx=10)
         ttk.Button(top, text="Osveži", command=self.osvezi).pack(side="right", padx=4)
         ttk.Button(top, text="Preveri verigo (sprejmi)", command=self.preveri).pack(side="right", padx=4)
+
+        # Uroki: vsak urok iz verige dobi svoj gumb (funkcijo); klik gumba = klic uroka
+        uroki = ttk.LabelFrame(self, text="Uroki - vsak urok je svoj gumb s funkcijo (klik = klic, učinek se sešteje v resurse)")
+        uroki.pack(fill="x", padx=8, pady=4)
+        self.uroki_frame = ttk.Frame(uroki)
+        self.uroki_frame.pack(fill="x", padx=4, pady=2)
+        obraz = ttk.Frame(uroki)
+        obraz.pack(fill="x", padx=4, pady=2)
+        ttk.Label(obraz, text="Nov urok (ime | učinek, npr. energija +2):").pack(side="left")
+        self.urok_ime_var = tk.StringVar()
+        ttk.Entry(obraz, textvariable=self.urok_ime_var, width=14).pack(side="left", padx=4)
+        self.urok_ucinek_var = tk.StringVar(value="energija +2")
+        ttk.Entry(obraz, textvariable=self.urok_ucinek_var, width=14).pack(side="left", padx=4)
+        ttk.Button(obraz, text="Ustvari urok (naredi gumb)", command=self.ustvari_urok).pack(side="left", padx=4)
 
         sredina = ttk.Frame(self)
         sredina.pack(fill="both", expand=True, padx=8)
@@ -245,6 +291,16 @@ class IgraOkno(tk.Toplevel):
         for p in poteze:
             h = str(p.get("hash", ""))[:12]
             self.poteze_lst.insert("end", f"#{p.get('seq')} [{h}] {', '.join(p.get('celice', []))}: {str(p.get('pravilo', ''))[:60]}")
+        # uroki -> gumbi (vsak urok ima svojo funkcijo)
+        for w in self.uroki_frame.winfo_children():
+            w.destroy()
+        uroki = uroki_iz_potez(poteze)
+        for ime, ucinek in uroki.items():
+            ttk.Button(self.uroki_frame, text=f"urok: {ime} ({ucinek})", command=lambda i=ime: self.klic_uroka(i)).pack(side="left", padx=4, pady=2)
+        if not uroki:
+            ttk.Label(self.uroki_frame, text="(še ni urokov - ustvari ga z obrazcem spodaj)").pack(side="left")
+        res = resursi_iz_potez(poteze)
+        self.resursi_lbl.configure(text="resursi: " + (", ".join(f"{k}={v}" for k, v in res.items()) or "prazno"))
 
     def _izbrane_celice(self) -> str:
         return ",".join(c for c, v in self._celice_var.items() if v.get())
@@ -272,6 +328,28 @@ class IgraOkno(tk.Toplevel):
         ok, out = igra_cli(self.project_root, "poteza", pravilo, self._izbrane_celice(), self.dokaz_var.get().strip())
         self.log(("OK\n" if ok else " zavrnjeno:\n") + out)
         self.osvezi()
+
+    def _poteza_zapis(self, pravilo: str, uspesno_sporocilo: str) -> None:
+        if "pogoj" in self._celice_var:
+            self._celice_var["pogoj"].set(True)
+        if "posledica" in self._celice_var:
+            self._celice_var["posledica"].set(True)
+        ok, out = igra_cli(self.project_root, "poteza", pravilo, self._izbrane_celice(), self.dokaz_var.get().strip())
+        self.log((uspesno_sporocilo if ok else " zavrnjeno:\n") + out)
+        self.osvezi()
+
+    def ustvari_urok(self) -> None:
+        """Ustvari urok: poteza 'urok: ime | učinek' -> v oknu se naredi gumb s to funkcijo."""
+        ime = self.urok_ime_var.get().strip()
+        ucinek = self.urok_ucinek_var.get().strip()
+        if not ime or not ucinek:
+            self.log("Nov urok: vpiši ime in učinek (npr. energija +2).")
+            return
+        self._poteza_zapis(f"urok: {ime} | {ucinek}", "Urok ustvarjen (gumb narejen).\n")
+
+    def klic_uroka(self, ime: str) -> None:
+        """Klic uroka prek gumba: poteza 'klic uroka: ime' (hash-vezano), učinek se sešteje."""
+        self._poteza_zapis(f"klic uroka: {ime}", f"Urok '{ime}' poklican.\n")
 
     def simuliraj(self) -> None:
         ok, out = igra_cli(self.project_root, "simuliraj", self.pravilo_var.get().strip(), self._izbrane_celice(), self.dokaz_var.get().strip())
@@ -888,8 +966,9 @@ GUMBI KONTROLNEGA OKNA (kaj kateri zares naredi)
                              dvojni klik na celico odpre okno celice
   Igra (python okno)      -> gojišče (ward), ki se gradi od znotraj: poteza "nova celica: X"
                              igro razširi (nova celica se pojavi med celicami, zapisano v verigi);
-                             zapis/simuliraj/preveri; PREVERI = sprejem (PASS = sprejeto);
-                             vsaka poteza hash-vezana v igra.jsonl
+                             poteza "urok: ime | učinek" naredi GUMB s funkcijo (klik = klic uroka,
+                             učinek npr. "energija +2" se sešteje v resurse); zapis/simuliraj/preveri;
+                             PREVERI = sprejem (PASS = sprejeto); vsaka poteza hash-vezana v igra.jsonl
   Preveri verigo          -> node atmaCli.js verify (veriga + pečat OSNOVE); brez manifesta = projekt še ni začet
   Osveži podatke         -> bistvo projekta (manifest, register, canon) v vrstici stanja
   Izberi projekt…        -> izbereš projektno mapo; veriga se preveri takoj
