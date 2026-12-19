@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""GUI smoke test za atma-gui.py: odpre VSA okna na začasnem projektu in preveri, da se ne sesujejo.
+Zagon lokalno: python3 atma-gui.gui-test.py   |   v CI prek xvfb: xvfb-run -a python3 atma-gui.gui-test.py"""
+import hashlib
+import importlib.util
+import json
+import os
+import shutil
+import sys
+import tempfile
+import tkinter as tk
+import tkinter.ttk as ttk
+
+SPEC = importlib.util.spec_from_file_location(
+    "atma_gui", os.path.join(os.path.dirname(os.path.abspath(__file__)), "atma-gui.py")
+)
+m = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(m)
+
+
+def pripravi_projekt() -> str:
+    tmp = tempfile.mkdtemp(prefix="gui-test-")
+    os.makedirs(os.path.join(tmp, "canon"))
+    shutil.copy(os.path.join(m.APP_DIR, "LICENSE-OSNOVA.md"), tmp)
+    with open(os.path.join(tmp, "canon", "a.md"), "w", encoding="utf-8") as f:
+        f.write("# Energija\n\nEnergija je sposobnost opravljanja dela.\n\n```math\nE = m c^2\n```\n")
+    b = open(os.path.join(tmp, "LICENSE-OSNOVA.md"), "rb").read()
+    with open(os.path.join(tmp, "LICENSE-MANIFEST"), "w", encoding="utf-8") as f:
+        json.dump({"items": [{"path": "LICENSE-OSNOVA.md", "size_bytes": len(b), "sha256": hashlib.sha256(b).hexdigest()}]}, f)
+    return tmp
+
+
+def stevilo_gumbov(gui) -> int:
+    n = 0
+    def walk(w):
+        nonlocal n
+        for ch in w.winfo_children():
+            if isinstance(ch, ttk.Button):
+                n += 1
+            walk(ch)
+    walk(gui)
+    return n
+
+
+def main() -> int:
+    tmp = pripravi_projekt()
+    root = tk.Tk()
+    root.withdraw()
+    gui = m.AtmaGui(tmp)
+    gui.withdraw()
+    gui.update()
+    assert stevilo_gumbov(gui) >= 13, "manjkajo gumbi"
+    print("glavno okno: gumbov =", stevilo_gumbov(gui), flush=True)
+
+    odprti = []
+    for handler, ime in [
+        (gui.on_structure, "StrukturaOkno"),
+        (gui.on_vnos, "VnosKodeOkno"),
+        (gui.on_mapa, "MapaOkno"),
+        (gui.on_drevo, "DrevoOkno"),
+        (gui.on_oblak, "OblakOkno"),
+        (gui.on_igra, "IgraOkno"),
+        (gui.on_nastavitve, "NastavitveOkno"),
+    ]:
+        before = {str(x) for x in gui.winfo_children()}
+        handler()
+        gui.update()
+        novo = [x for x in gui.winfo_children() if str(x) not in before]
+        assert novo and type(novo[0]).__name__ == ime, f"{ime} se ni odprl"
+        odprti.append(novo[0])
+        print(f"odprto: {ime}", flush=True)
+
+    # igra: ustvari urok in ga pokliči (celoten krog v verigi)
+    igra = next(w for w in odprti if type(w).__name__ == "IgraOkno")
+    igra.urok_ime_var.set("testni")
+    igra.urok_ucinek_var.set("energija +1")
+    igra.ustvari_urok()
+    gui.update()
+    gumbi_urokov = [c for c in igra.uroki_frame.winfo_children() if isinstance(c, ttk.Button)]
+    assert len(gumbi_urokov) == 1, "gumb za urok se ni naredil"
+    igra.klic_uroka("testni")
+    gui.update()
+    assert "energija=1" in igra.resursi_lbl.cget("text"), igra.resursi_lbl.cget("text")
+    igra.preveri()
+    gui.update()
+    assert "SPREJETO" in igra.sprejem_lbl.cget("text"), igra.sprejem_lbl.cget("text")
+    print("igra: urok+gumb+klic+sprejem OK |", igra.sprejem_lbl.cget("text"), flush=True)
+
+    # drevo: klik na datoteko
+    drevo = next(w for w in odprti if type(w).__name__ == "DrevoOkno")
+    drevo.tree.selection_set("canon/a.md")
+    drevo._on_select()
+    gui.update()
+    assert "E = m c^2" in drevo.vsebina.get("1.0", "end")
+    print("drevo: branje datoteke OK", flush=True)
+
+    for w in odprti:
+        w.destroy()
+    gui.update()
+    gui.destroy()
+    root.destroy()
+    shutil.rmtree(tmp)
+    print("GUI SMOKE TEST OK", flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
