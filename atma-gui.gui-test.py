@@ -240,13 +240,35 @@ def main() -> int:
     sim.preveri()
     gui.update()
     assert "SPREJETO" in sim.sprejem_lbl.cget("text")
+    # interakcija: obe izbrani celici dobijta z+1 (poteza v verigi)
+    za = sim.stanje["celice"][a]["z"]
+    zb = sim.stanje["celice"][b]["z"]
+    sim.inter_a_var.set(a)
+    sim.inter_b_var.set(b)
+    sim.ucinek_var.set("z+1")
+    sim.interakcija_izbiro()
+    gui.update()
+    assert sim.stanje["celice"][a]["z"] == za + 1, f"A ni dobila nagrade (z={sim.stanje['celice'][a]['z']}, prej {za})"
+    assert sim.stanje["celice"][b]["z"] == zb + 1, f"B ni dobila nagrade (z={sim.stanje['celice'][b]['z']}, prej {zb})"
+    sim.preveri()
+    gui.update()
+    assert "SPREJETO" in sim.sprejem_lbl.cget("text")
+    # vzdevek: celici A ime iz zgodovine -> karakter list
+    sim.vzdevek_var.set("iskra")
+    sim.vzdevek_izbiro()
+    gui.update()
+    kar = sim.stanje.get("karakterji") or []
+    assert any(k.get("ime") == "iskra" for k in kar), f"vzdevek ni na karakter listu: {[k.get('ime') for k in kar]}"
+    sim.preveri()
+    gui.update()
+    assert "SPREJETO" in sim.sprejem_lbl.cget("text")
     # stanja igre: korak -> teče, konec seje -> končana (poteza v verigi)
     assert "teče" in sim.stanje_lbl.cget("text"), sim.stanje_lbl.cget("text")
     sim.konec_seje()
     gui.update()
     assert "končana" in sim.stanje_lbl.cget("text"), sim.stanje_lbl.cget("text")
     assert "konec seje" in sim.opis_lbl.cget("text") or "celic=" in sim.opis_lbl.cget("text")
-    print("simulacija: 5 korakov -> simbol + nadgradnja + pozri + stanja (teče/končana) + SPREJETO OK", flush=True)
+    print("simulacija: 5 korakov -> simbol + nadgradnja + pozri + interakcija(oboje) + vzdevek + stanja + SPREJETO OK", flush=True)
 
     # uganke: ustvari, napačen odgovor (brez poteze), praviln odgovor -> nagrada v verigi
     ug = next(w for w in odprti if type(w).__name__ == "UgankeOkno")
