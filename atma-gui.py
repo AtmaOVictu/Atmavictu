@@ -51,6 +51,37 @@ def manifest_overview(project_root: str) -> dict:
     }
 
 
+def kronika_vrstice(project_root: str, limit: int = 500) -> list[str]:
+    """Kronika: register + igra.jsonl združena v človeško berljive vrstice, urejene po času.
+
+    Samo branje; vsaka vrstica nosi svoj hash (veriga ostane vir resnice).
+    """
+    dogodki: list[tuple[str, str, str]] = []  # (čas, vir, opis)
+    reg = os.path.join(project_root, REGISTER)
+    if os.path.exists(reg):
+        with open(reg, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    row = json.loads(line)
+                except Exception:
+                    continue
+                cas = str(row.get("occurredAt") or row.get("timestamp") or "")
+                vrsta = row.get("method") or row.get("case_event", {}).get("event_type", "?")
+                h = str(row.get("hash") or row.get("entryHash") or "")[:12]
+                dogodki.append((cas, "REGISTER", f"{vrsta}  [{h}]"))
+    for p in igra_poteze_seznam(project_root):
+        cas = str(p.get("occurredAt", ""))
+        seq = p.get("seq", "?")
+        pravilo = str(p.get("pravilo", ""))
+        h = str(p.get("hash", ""))[:12]
+        dogodki.append((cas, "IGRA", f"#{seq} {pravilo}  [{h}]"))
+    dogodki.sort(key=lambda x: x[0])
+    return [f"[{cas or '-'}] {vir}: {opis}" for cas, vir, opis in dogodki[-limit:]]
+
+
 def canon_count() -> int:
     """Število datotek v lokalni knjižnici znanja (canon), samo branje."""
     root = os.path.join(APP_DIR, "canon")
@@ -670,9 +701,27 @@ class CelicaOkno(tk.Toplevel):
         self.pot = pot
         self.title(f"Atmavictu · celica: {pot}")
         self.geometry("820x640")
+        vrh = ttk.Frame(self)
+        vrh.pack(fill="x", padx=8, pady=(8, 0))
+        ttk.Button(vrh, text="Izračunaj formulo (varni eval)", command=self.izracunaj_formulo).pack(side="left")
+        self.formula_lbl = ttk.Label(vrh, text="")
+        self.formula_lbl.pack(side="left", padx=10)
         self.txt = tk.Text(self, wrap="word", font=("Consolas", 10))
         self.txt.pack(fill="both", expand=True, padx=8, pady=8)
         self.osvezi()
+
+    def izracunaj_formulo(self) -> None:
+        try:
+            r = cli_json("formula", self.project_root, self.pot)
+        except Exception as e:
+            self.formula_lbl.configure(text=f"napaka: {e}")
+            return
+        if r.get("napaka"):
+            self.formula_lbl.configure(text=f"formula: NAPAKA: {r['napaka']}")
+        elif r.get("rezultat") is not None:
+            self.formula_lbl.configure(text=f"{r['formula']} = {r['rezultat']}")
+        else:
+            self.formula_lbl.configure(text="celica nima math formule")
 
     def osvezi(self) -> None:
         self.txt.delete("1.0", "end")
@@ -1159,6 +1208,158 @@ class PovezaveOkno(tk.Toplevel):
         self._izpisi(f"register: {reg['vrstic']} dogodkov")
 
 
+class BojisceOkno(tk.Toplevel):
+    """Bojišče: 2D mreža na tk.Canvas. Žetoni so celice (osnova + meta-celice iz verige).
+    Klik na žeton = izberi; klik na prazno polje = premik (poteza 'premik: X na (v,s)' v igra.jsonl).
+    Razdalja do izbranega žetona (Chebyshev) se kaže ob premiku miške. Vse hash-vezano."""
+
+    VRSTIC = 8
+    STOLPCEV = 12
+    CELICA = 46
+
+    def __init__(self, master: tk.Tk, project_root: str) -> None:
+        super().__init__(master)
+        self.configure(bg=barve_od_mastera(master)["bg"])
+        self.project_root = project_root
+        self.title("Atmavictu · bojišče (mreža 2D, žetoni = celice)")
+        self.geometry(f"{self.STOLPCEV * self.CELICA + 20}x{self.VRSTIC * self.CELICA + 150}")
+        self.izbran: str | None = None
+        self.pozicije: dict[str, tuple[int, int]] = {}
+        top = ttk.Frame(self)
+        top.pack(fill="x", padx=8, pady=4)
+        ttk.Button(top, text="Osveži", command=self.osvezi).pack(side="left")
+        ttk.Button(top, text="Preveri verigo (sprejmi)", command=self.preveri).pack(side="left", padx=6)
+        self.veriga_lbl = ttk.Label(top, text="veriga: ?")
+        self.veriga_lbl.pack(side="left", padx=8)
+        self.sprejem_lbl = ttk.Label(top, text="")
+        self.sprejem_lbl.pack(side="left", padx=8)
+        self.razdalja_lbl = ttk.Label(top, text="")
+        self.razdalja_lbl.pack(side="left", padx=8)
+        self.canvas = tk.Canvas(self, width=self.STOLPCEV * self.CELICA, height=self.VRSTIC * self.CELICA,
+                                bg="#101418", highlightthickness=0)
+        self.canvas.pack(padx=8, pady=4)
+        self.canvas.bind("<Button-1>", self._klik)
+        self.canvas.bind("<Motion>", self._miska)
+        self.osvezi()
+
+    def _celice_igre(self) -> list[str]:
+        try:
+            _ok, out = igra_cli(self.project_root, "stanje")
+            st = parse_igra_stanje(out)
+            celice = list(st["celice"])
+        except Exception:
+            celice = []
+        for p in igra_poteze_seznam(self.project_root):
+            pr = str(p.get("pravilo", ""))
+            if pr.startswith("nova celica:"):
+                ime = pr[len("nova celica:"):].strip()
+                if ime and ime not in celice:
+                    celice.append(ime)
+        return celice
+
+    def osvezi(self) -> None:
+        celice = self._celice_igre()
+        poz: dict[str, tuple[int, int]] = {}
+        for i, ime in enumerate(celice):
+            poz[ime] = (0, min(i, self.STOLPCEV - 1))
+        for p in igra_poteze_seznam(self.project_root):
+            pr = str(p.get("pravilo", ""))
+            m = re.match(r"^premik:\s*(.+?)\s+na\s*\((\d+)\s*,\s*(\d+)\)\s*$", pr)
+            if m and m.group(1) in poz:
+                poz[m.group(1)] = (int(m.group(2)), int(m.group(3)))
+        self.pozicije = poz
+        try:
+            _ok, out = igra_cli(self.project_root, "stanje")
+            st = parse_igra_stanje(out)
+            self.veriga_lbl.configure(text=f"veriga: {st['veriga']}")
+        except Exception as e:
+            self.veriga_lbl.configure(text=f"veriga: napaka ({e})")
+        self._naris()
+
+    def _naris(self) -> None:
+        c = self.canvas
+        c.delete("all")
+        for v in range(self.VRSTIC + 1):
+            c.create_line(0, v * self.CELICA, self.STOLPCEV * self.CELICA, v * self.CELICA, fill="#2a2f3a")
+        for s in range(self.STOLPCEV + 1):
+            c.create_line(s * self.CELICA, 0, s * self.CELICA, self.VRSTIC * self.CELICA, fill="#2a2f3a")
+        for ime, (v, s) in self.pozicije.items():
+            x0, y0 = s * self.CELICA + 4, v * self.CELICA + 4
+            x1, y1 = (s + 1) * self.CELICA - 4, (v + 1) * self.CELICA - 4
+            barva = "#4f9cf9" if ime == self.izbran else "#8a6d00"
+            c.create_oval(x0, y0, x1, y1, fill=barva, outline="#ffffff" if ime == self.izbran else "")
+            c.create_text((x0 + x1) // 2, (y0 + y1) // 2, text=ime[:8], fill="#ffffff", font=("Consolas", 8, "bold"))
+
+    def _klik(self, ev) -> None:
+        self._klik_na(ev.y // self.CELICA, ev.x // self.CELICA)
+
+    def _klik_na(self, v: int, s: int) -> None:
+        if not (0 <= v < self.VRSTIC and 0 <= s < self.STOLPCEV):
+            return
+        zasedeno = {ime for ime, (zv, zs) in self.pozicije.items() if (zv, zs) == (v, s)}
+        if zasedeno:
+            self.izbran = next(iter(zasedeno))
+        elif self.izbran:
+            self.premakni(self.izbran, v, s)
+        self._naris()
+
+    def premakni(self, ime: str, v: int, s: int) -> None:
+        ok, _out = igra_cli(self.project_root, "poteza", f"premik: {ime} na ({v},{s})", "pogoj,posledica")
+        if ok:
+            self.pozicije[ime] = (v, s)
+            try:
+                _ok2, out2 = igra_cli(self.project_root, "stanje")
+                st = parse_igra_stanje(out2)
+                self.veriga_lbl.configure(text=f"veriga: {st['veriga']}")
+            except Exception:
+                pass
+        self._naris()
+
+    def _miska(self, ev) -> None:
+        if not self.izbran or self.izbran not in self.pozicije:
+            self.razdalja_lbl.configure(text="")
+            return
+        zv, zs = self.pozicije[self.izbran]
+        v, s = ev.y // self.CELICA, ev.x // self.CELICA
+        d = max(abs(v - zv), abs(s - zs))
+        self.razdalja_lbl.configure(text=f"razdalja do '{self.izbran}': {d} polj (Chebyshev)")
+
+    def preveri(self) -> None:
+        ok, out = igra_cli(self.project_root, "preveri")
+        self.sprejem_lbl.configure(text="SPREJETO - veriga PASS" if ok and "PASS" in out else "zavrnjeno - glej verigo")
+
+
+class KronikaOkno(tk.Toplevel):
+    """Kronika: register preverjanj + igra.jsonl v človeško berljivih vrsticah (samo branje)."""
+
+    def __init__(self, master: tk.Tk, project_root: str) -> None:
+        super().__init__(master)
+        self.configure(bg=barve_od_mastera(master)["bg"])
+        self.project_root = project_root
+        self.title("Atmavictu · kronika (register + igra, berljivo)")
+        self.geometry("980x640")
+        top = ttk.Frame(self)
+        top.pack(fill="x", padx=8, pady=4)
+        ttk.Button(top, text="Osveži", command=self.osvezi).pack(side="left")
+        ttk.Label(top, text="Filter:").pack(side="left", padx=(12, 4))
+        self.filter_var = tk.StringVar()
+        ttk.Entry(top, textvariable=self.filter_var, width=30).pack(side="left")
+        ttk.Button(top, text="Filtriraj", command=self.osvezi).pack(side="left", padx=4)
+        self.txt = tk.Text(self, wrap="word", font=("Consolas", 9))
+        self.txt.pack(fill="both", expand=True, padx=8, pady=4)
+        self.osvezi()
+
+    def osvezi(self) -> None:
+        self.txt.delete("1.0", "end")
+        vrstice = kronika_vrstice(self.project_root)
+        f = self.filter_var.get().strip().lower()
+        if f:
+            vrstice = [v for v in vrstice if f in v.lower()]
+        self.txt.insert("end", f"kronika: {len(vrstice)} dogodkov (vir: REGISTER-PREVERJANJ.jsonl + igra.jsonl)\n\n")
+        for v in vrstice:
+            self.txt.insert("end", v + "\n")
+
+
 MAPA_BESEDILO = """Mapa aplikacije - kaj počne Atmavictu in kako (vse lokalno, brez strežnika, strošek 0)
 
 ZAGON (edina datoteka za dvoklik)
@@ -1175,6 +1376,10 @@ GUMBI KONTROLNEGA OKNA (kaj kateri zares naredi)
   Drevo (python okno)     -> projekt kot drevo; klik na datoteko prebere vsebino (varno, znotraj projekta)
   Oblak (python okno)     -> oblak ključnih besed iz canon; klik na besedo filtrira celice,
                              dvojni klik na celico odpre okno celice
+  Bojišče (python okno)   -> 2D mreža na Canvasu (brez GPU): žetoni so celice (osnova + meta-celice);
+                             klik žeton = izberi, klik prazno polje = premik, premik se zapiše kot
+                             hash-vezana poteza "premik: X na (v,s)" v igra.jsonl; razdalja Chebyshev
+  Kronika (python okno)   -> register + igra.jsonl v berljivih vrsticah (samo branje), s filtrom
   Igra (python okno)      -> gojišče (ward), ki se gradi od znotraj: poteza "nova celica: X"
                              igro razširi (nova celica se pojavi med celicami, zapisano v verigi);
                              poteza "urok: ime | učinek" naredi GUMB s funkcijo (klik = klic uroka,
@@ -1187,6 +1392,9 @@ GUMBI KONTROLNEGA OKNA (kaj kateri zares naredi)
 
 TOK PODATKOV (kar python okna zares počnejo)
   vnos (koda/tekst) -> capture -> incoming/<id>.txt + vhodni tekst v book.workbench.json
+  materializiraj <poglavje> -> vstavitve iz manifesta se zapišejo kot knjiga/<pot>.md (datoteka!)
+  formula <celica> [ime=vrednost] -> varni eval ```math formule (brez eval/Function, samo + - * / % ^ ( ))
+  igra met <NdK> <seed> -> determinističen met kocke (seed -> SHA256 -> PRNG), zapisan v verigo
   vnos + "Izvedi lokalno" -> proces lokalno (python: sys.executable -c, bash: bash -c; 30 s; brez omrežja;
                              teče v projektni mapi); izhod po izbiri prek capture nazaj v manifest
   igra poteza        -> igra.jsonl (hash-vezana vrstica: previousHash + sha256)
@@ -1218,8 +1426,11 @@ KAKO UPORABLJATI (korak za korakom)
   6. "Drevo" -> klikni na katerokoli datoteko projekta -> prebereš vsebino (varno, znotraj projekta).
   7. "Oblak" -> klikni besedo -> vidiš, katere celice jo vsebujejo; dvojni klik odpre celico.
   8. "Igra" -> sestavi potezo iz celic (pogoj+posledica), klik "Zapiši potezo" -> hash-vezano v igra.jsonl;
-     poteza "nova celica: X" igro razširi od znotraj; "Preveri verigo (sprejmi)" = sprejem poteze (PASS).
-  9. "Nastavitve" -> tema, pisava, globina drevesa, samodejna preverba, privzeti projekt.
+     poteza "nova celica: X" igro razširi od znotraj; "Preveri verigo (sprejmi)" = sprejem poteze (PASS);
+     v igri je tudi met kocke (npr. 4d6 s semenom) - determinističen in zapisan v verigo.
+  9. "Bojišče" -> klikni žeton (celico), nato prazno polje: premik se zapiše kot poteza v verigo.
+  10. "Kronika" -> berljiv dnevnik dogodkov (register + igra), s filtrom.
+  11. "Nastavitve" -> tema, pisava, globina drevesa, samodejna preverba, privzeti projekt.
 
 ZAKAJ TA APLIKACIJA
   - VSE LOKALNO: brez strežnika, brez brskalnika, brez omrežja, strošek 0.
@@ -1273,6 +1484,8 @@ class AtmaGui(tk.Tk):
         gumb(bar, "Odpri register", self.on_open_register, "izberi").pack(fill="x", pady=2)
         gumb(bar, "Povezave - git + GitHub (python okno)", self.on_povezave, "oblak").pack(fill="x", pady=2)
         gumb(bar, "Igra - gojišče (python okno)", self.on_igra, "igra").pack(fill="x", pady=2)
+        gumb(bar, "Bojišče - mreža (python okno)", self.on_bojisce, "igra").pack(fill="x", pady=2)
+        gumb(bar, "Kronika (python okno)", self.on_kronika, "veriga").pack(fill="x", pady=2)
         gumb(bar, "Drevo (python okno)", self.on_drevo, "drevo").pack(fill="x", pady=2)
         gumb(bar, "Oblak (python okno)", self.on_oblak, "oblak").pack(fill="x", pady=2)
         gumb(bar, "Nastavitve", self.on_nastavitve, "nastavitve").pack(fill="x", pady=2)
@@ -1390,6 +1603,14 @@ class AtmaGui(tk.Tk):
     def on_igra(self) -> None:
         IgraOkno(self, self.project_root)
         self.log("Odprto PYTHON okno IGRA (gojišče: ward, ai stem cells) - tkinter, brez exe, brez HTML, brez strežnika. Celice logike iz LICENSE-OSNOVA.md sestavljaš v poteze; vsaka poteza gre prek TS jedra hash-vezano v igra.jsonl. Strošek 0.")
+
+    def on_bojisce(self) -> None:
+        BojisceOkno(self, self.project_root)
+        self.log("Odprto PYTHON okno BOJIŠČE - 2D mreža na Canvasu; žetoni so celice, premik žetona se zapiše kot hash-vezana poteza v igra.jsonl. Brez strežnika, strošek 0.")
+
+    def on_kronika(self) -> None:
+        KronikaOkno(self, self.project_root)
+        self.log("Odprto PYTHON okno KRONIKA - register + igra.jsonl v berljivih vrsticah (samo branje). Brez strežnika, strošek 0.")
 
     def on_structure(self) -> None:
         StrukturaOkno(self, self.project_root)

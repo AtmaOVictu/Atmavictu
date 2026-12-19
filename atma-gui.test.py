@@ -134,5 +134,38 @@ class TestNotarskoPravilo(unittest.TestCase):
             self.assertNotIn(f'open({shram}', src)
 
 
+class TestKronikaInFormula(unittest.TestCase):
+    def test_kronika_vrstice_zdruzi_register_in_igro(self):
+        tmp = tempfile.mkdtemp(prefix="kronika-test-")
+        try:
+            with open(os.path.join(tmp, "REGISTER-PREVERJANJ.jsonl"), "w", encoding="utf-8") as f:
+                f.write(json.dumps({"method": "capture", "occurredAt": "2026-01-01T00:00:00Z", "hash": "aaa"}) + "\n")
+            with open(os.path.join(tmp, "igra.jsonl"), "w", encoding="utf-8") as f:
+                f.write(json.dumps({"seq": 1, "pravilo": "met: 4d6 seed=x = [1, 2, 3, 4] suma=10", "occurredAt": "2026-01-02T00:00:00Z", "hash": "bbb", "previousHash": "0" * 64}) + "\n")
+            vr = m.kronika_vrstice(tmp)
+            self.assertEqual(len(vr), 2)
+            self.assertIn("REGISTER", vr[0])
+            self.assertIn("capture", vr[0])
+            self.assertIn("IGRA", vr[1])
+            self.assertIn("met: 4d6", vr[1])
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_formula_prek_cli_z_spremenljivkami(self):
+        tmp = tempfile.mkdtemp(prefix="formula-test-")
+        try:
+            os.makedirs(os.path.join(tmp, "canon"))
+            with open(os.path.join(tmp, "canon", "x.md"), "w", encoding="utf-8") as f:
+                f.write("# Energija\n\n```math\nE = m c^2\n```\n")
+            r = m.cli_json("formula", tmp, "canon/x.md", "m=2", "c=3")
+            self.assertEqual(r["rezultat"], 18)
+            self.assertEqual(r["formula"], "E = m c^2")
+            r2 = m.cli_json("formula", tmp, "canon/x.md")
+            self.assertIsNone(r2["rezultat"])
+            self.assertIn("neznana spremenljivka", r2["napaka"])
+        finally:
+            shutil.rmtree(tmp)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
