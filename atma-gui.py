@@ -1512,6 +1512,114 @@ class SlovarOkno(tk.Toplevel):
         self.osvezi_seznam()
 
 
+class SimulacijaOkno(tk.Toplevel):
+    """Simulacija živih celic: vsaka beseda-celica ima shrambo (slovar/<beseda>.md), ime je njen original,
+    zgodovina je hash-veriga (koraki z logično uro tick:n). Polje se spreminja: h pada, z raste če site,
+    prag znanja -> simbol + nadgradnja shrambe. Vsak korak je poteza v verigi -> preverljivo."""
+
+    VRSTIC = 8
+    STOLPCEV = 12
+    CELICA = 52
+
+    def __init__(self, master: tk.Tk, project_root: str) -> None:
+        super().__init__(master)
+        self.configure(bg=barve_od_mastera(master)["bg"])
+        self.project_root = project_root
+        self.title("Atmavictu · simulacija (celice pridobivajo znanje, veriga gradi zgodovino)")
+        self.geometry(f"{self.STOLPCEV * self.CELICA + 20}x{self.VRSTIC * self.CELICA + 190}")
+        self.stanje: dict = {}
+        self._samodejno = False
+        self._seed_var = tk.StringVar(value="seed-1")
+        top = ttk.Frame(self)
+        top.pack(fill="x", padx=8, pady=4)
+        ttk.Button(top, text="Korak (1 tick)", command=self.korak).pack(side="left")
+        ttk.Button(top, text="Simuliraj 10", command=self.simuliraj10).pack(side="left", padx=4)
+        self.auto_btn = ttk.Button(top, text="Samodejno: izklopljeno", command=self._preklapli_auto)
+        self.auto_btn.pack(side="left", padx=4)
+        ttk.Button(top, text="Preveri verigo (sprejmi)", command=self.preveri).pack(side="left", padx=4)
+        ttk.Label(top, text="seed:").pack(side="left", padx=(10, 2))
+        ttk.Entry(top, textvariable=self._seed_var, width=10).pack(side="left")
+        self.veriga_lbl = ttk.Label(top, text="veriga: ?")
+        self.veriga_lbl.pack(side="left", padx=8)
+        self.sprejem_lbl = ttk.Label(top, text="")
+        self.sprejem_lbl.pack(side="left", padx=8)
+        self.canvas = tk.Canvas(self, width=self.STOLPCEV * self.CELICA, height=self.VRSTIC * self.CELICA,
+                                bg="#101418", highlightthickness=0)
+        self.canvas.pack(padx=8, pady=4)
+        self.opis_lbl = ttk.Label(self, text="")
+        self.opis_lbl.pack(anchor="w", padx=8)
+        self.osvezi()
+
+    def osvezi(self) -> None:
+        try:
+            self.stanje = cli_json("simulacija", "stanje", self.project_root)
+        except Exception as e:
+            self.stanje = {"celice": {}, "steviloKorakov": 0, "celiceSimulacije": []}
+            self.opis_lbl.configure(text=f"napaka stanja: {e}")
+        self._naris()
+        try:
+            _ok, out = igra_cli(self.project_root, "stanje")
+            st = parse_igra_stanje(out)
+            self.veriga_lbl.configure(text=f"veriga: {st['veriga']}")
+        except Exception:
+            pass
+
+    def _naris(self) -> None:
+        c = self.canvas
+        c.delete("all")
+        for v in range(self.VRSTIC + 1):
+            c.create_line(0, v * self.CELICA, self.STOLPCEV * self.CELICA, v * self.CELICA, fill="#2a2f3a")
+        for s in range(self.STOLPCEV + 1):
+            c.create_line(s * self.CELICA, 0, s * self.CELICA, self.VRSTIC * self.CELICA, fill="#2a2f3a")
+        celice = self.stanje.get("celice", {})
+        for i, (ime, cs) in enumerate(sorted(celice.items())):
+            v = int(cs.get("v", 0)) % self.VRSTIC
+            s = (int(cs.get("c", 0)) + i) % self.STOLPCEV
+            x0, y0 = s * self.CELICA + 3, v * self.CELICA + 3
+            x1, y1 = (s + 1) * self.CELICA - 3, (v + 1) * self.CELICA - 3
+            c.create_oval(x0, y0, x1, y1 - 12, fill="#1a5fd0", outline="#4f9cf9")
+            c.create_text((x0 + x1) // 2, (y0 + y1 - 12) // 2, text=ime[:8], fill="#ffffff", font=("Consolas", 7, "bold"))
+            h = max(0, min(10, int(cs.get("h", 0))))
+            z = max(0, int(cs.get("z", 0)))
+            n = int(cs.get("s", 0))
+            c.create_rectangle(x0, y1 - 10, x0 + (x1 - x0) * h / 10, y1 - 5, fill="#1e7a34", outline="")
+            c.create_rectangle(x0, y1 - 4, x0 + (x1 - x0) * min(z, 20) / 20, y1, fill="#8a6d00", outline="")
+            c.create_text(x1, y0 + 4, text=f"s={n}", fill="#e6e6e6", font=("Consolas", 7), anchor="ne")
+        self.opis_lbl.configure(
+            text=f"celic: {len(celice)}, korakov: {self.stanje.get('steviloKorakov', 0)} | zeleno = hrana h, rumeno = znanje z, s = simboli"
+        )
+
+    def korak(self) -> None:
+        try:
+            cli_json("simulacija", "korak", self.project_root, self._seed_var.get())
+        except Exception as e:
+            self.opis_lbl.configure(text=f"korak napaka: {e}")
+        self.osvezi()
+
+    def simuliraj10(self) -> None:
+        try:
+            cli_json("simulacija", "simuliraj", self.project_root, self._seed_var.get(), "10")
+        except Exception as e:
+            self.opis_lbl.configure(text=f"simuliraj napaka: {e}")
+        self.osvezi()
+
+    def _preklapli_auto(self) -> None:
+        self._samodejno = not self._samodejno
+        self.auto_btn.configure(text="Samodejno: VKLOPLJENO" if self._samodejno else "Samodejno: izklopljeno")
+        if self._samodejno:
+            self._auto_korak()
+
+    def _auto_korak(self) -> None:
+        if not self._samodejno:
+            return
+        self.korak()
+        self.after(400, self._auto_korak)
+
+    def preveri(self) -> None:
+        ok, out = igra_cli(self.project_root, "preveri")
+        self.sprejem_lbl.configure(text="SPREJETO - veriga PASS" if ok and "PASS" in out else "zavrnjeno - glej verigo")
+
+
 MAPA_BESEDILO = """Mapa aplikacije - kaj počne Atmavictu in kako (vse lokalno, brez strežnika, strošek 0)
 
 ZAGON (edina datoteka za dvoklik)
@@ -1529,8 +1637,12 @@ GUMBI KONTROLNEGA OKNA (kaj kateri zares naredi)
   Oblak (python okno)     -> oblak ključnih besed iz canon; klik na besedo filtrira celice,
                              dvojni klik na celico odpre okno celice
   Slovar (python okno)    -> vsaka beseda = svoja celica z značajnim listom (kaj beseda implicira:
-                             zadetki, sovpadljive besede, povezane canon celice); "Shrani kot celico"
-                             zapiše slovar/<beseda>.md prek CLI (zavarovana pot)
+                             zadetki, sovpadljive besede, znak, povezane canon celice); "Shrani kot celico"
+                             zapiše slovar/<beseda>.md prek CLI (zavarovana pot); dvojni klik na shranjeno
+                             besedo odpre njeno lastno okno (BesedaOkno)
+  Simulacija (python okno)-> žive celice: vsaka beseda ima shrambo (slovar/<beseda>.md) in stanje h/z/s;
+                             korak = poteza v verigi z logično uro (tick:n); h pada, z raste če site,
+                             prag znanja (5) -> simbol + nadgradnja shrambe (sha256 v verigi)
   Bojišče (python okno)   -> 2D mreža na Canvasu (brez GPU): žetoni so celice (osnova + meta-celice);
                              klik žeton = izberi, klik prazno polje = premik, premik se zapiše kot
                              hash-vezana poteza "premik: X na (v,s)" v igra.jsonl; razdalja Chebyshev
@@ -1585,9 +1697,11 @@ KAKO UPORABLJATI (korak za korakom)
      v igri je tudi met kocke (npr. 4d6 s semenom) - determinističen in zapisan v verigo.
   9. "Bojišče" -> klikni žeton (celico), nato prazno polje: premik se zapiše kot poteza v verigo.
   10. "Kronika" -> berljiv dnevnik dogodkov (register + igra), s filtrom.
-  11. "Slovar" -> vpišeš besedo -> značajni list (implikacije, lastnosti, povezane celice);
-     "Shrani kot celico" ustvari slovar/<beseda>.md.
-  12. "Nastavitve" -> tema, pisava, globina drevesa, samodejna preverba, privzeti projekt.
+  11. "Slovar" -> vpišeš besedo -> značajni list (implikacije, znak, lastnosti, povezane celice);
+     "Shrani kot celico" ustvari slovar/<beseda>.md; dvojni klik na shranjeno besedo odpre njeno okno.
+  12. "Simulacija" -> Korak/Simuliraj/Samodejno: celice živijo (hrana pada, znanje raste), prag znanja
+     da simbol in nadgradnjo; vsak korak je poteza v verigi (preverljivo z "Preveri verigo").
+  13. "Nastavitve" -> tema, pisava, globina drevesa, samodejna preverba, privzeti projekt.
 
 ZAKAJ TA APLIKACIJA
   - VSE LOKALNO: brez strežnika, brez brskalnika, brez omrežja, strošek 0.
@@ -1646,6 +1760,7 @@ class AtmaGui(tk.Tk):
         gumb(bar, "Drevo (python okno)", self.on_drevo, "drevo").pack(fill="x", pady=2)
         gumb(bar, "Oblak (python okno)", self.on_oblak, "oblak").pack(fill="x", pady=2)
         gumb(bar, "Slovar - beseda kot celica (python okno)", self.on_slovar, "oblak").pack(fill="x", pady=2)
+        gumb(bar, "Simulacija - žive celice (python okno)", self.on_simulacija, "igra").pack(fill="x", pady=2)
         gumb(bar, "Nastavitve", self.on_nastavitve, "nastavitve").pack(fill="x", pady=2)
 
         desno = ttk.Frame(glavni)
@@ -1765,6 +1880,10 @@ class AtmaGui(tk.Tk):
     def on_slovar(self) -> None:
         SlovarOkno(self, self.project_root)
         self.log("Odprto PYTHON okno SLOVAR - vsaka beseda ima svojo celico (značajni list: kaj implicira, sovpadljive besede, povezane celice); shranjeno prek CLI v slovar/<beseda>.md. Brez strežnika, strošek 0.")
+
+    def on_simulacija(self) -> None:
+        SimulacijaOkno(self, self.project_root)
+        self.log("Odprto PYTHON okno SIMULACIJA - celice (besede) pridobivajo znanje korak za korakom; vsak korak je hash-vezana poteza z logično uro (tick:n), prag znanja da simbol in nadgradnjo shrambe (slovar/<beseda>.md). Veriga = zgodovina, preverljivo. Brez strežnika, strošek 0.")
 
     def on_bojisce(self) -> None:
         BojisceOkno(self, self.project_root)

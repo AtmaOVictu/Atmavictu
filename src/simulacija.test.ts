@@ -1,0 +1,111 @@
+import assert from "node:assert/strict";
+import { mkdtemp, readFile, rm, writeFile, mkdir } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+
+import { korakSimulacije, nahrani, simuliraj, stanjeIzVerige, PRAG_ZNANJA, H_MAX } from "./simulacija.js";
+import { slovarShrani } from "./slovar.js";
+import { verifyIgraChain } from "./igraChain.js";
+
+const OSNOVA_MD = [
+  "# LICENSE-OSNOVA",
+  "```json",
+  JSON.stringify({
+    osnova: "test",
+    verzija: 1,
+    celice: ["pogoj", "posledica", "trditev", "dokaz"],
+    pravila: {
+      poteza_rabiti_celice: ["pogoj", "posledica"],
+      poteza_najvec_celic: 4,
+      pravilo_najvec_znakov: 500,
+      dokaz_mora_biti_v_verigi: true,
+      veriga_datoteka: "igra.jsonl",
+      zacetni_hash: "0".repeat(64),
+    },
+  }),
+  "```",
+].join("\n");
+
+async function pripraviProjekt(): Promise<string> {
+  const root = await mkdtemp(join(tmpdir(), "atma-sim-"));
+  await writeFile(join(root, "LICENSE-OSNOVA.md"), OSNOVA_MD, "utf8");
+  await mkdir(join(root, "canon"), { recursive: true });
+  await writeFile(join(root, "canon", "a.md"), "# Energija\n\nEnergija je sposobnost opravljanja dela.\n", "utf8");
+  await slovarShrani(root, "energija", "Sposobnost opravljanja dela.");
+  return root;
+}
+
+test("korak: h pada, z raste če je site; poteza ima logično uro in veriga ostane PASS", async () => {
+  const root = await pripraviProjekt();
+  try {
+    const r = await korakSimulacije(root, "seed-a");
+    assert.ok(r.poteze >= 1);
+    const st = stanjeIzVerige(root);
+    assert.equal(st.celice["energija"]!.h, H_MAX - 1);
+    assert.equal(st.celice["energija"]!.z, 1);
+    const chain = verifyIgraChain(root);
+    assert.equal(chain.status, "PASS");
+    // logična ura: occurredAt je tick:<seq>, ne pravi čas
+    const { preberiPoteze } = await import("./igraChain.js");
+    const p = preberiPoteze(root)[0]!;
+    assert.match(String(p.occurredAt), /^tick:\d+$/);
+  } finally {
+    await rm(root, { force: true, recursive: true });
+  }
+});
+
+test("simuliraj: deterministično za isti seed (isti končni hash verige)", async () => {
+  const a = await pripraviProjekt();
+  const b = await pripraviProjekt();
+  try {
+    await simuliraj(a, "isti-seed", 6);
+    await simuliraj(b, "isti-seed", 6);
+    assert.equal(verifyIgraChain(a).zadnjiHash, verifyIgraChain(b).zadnjiHash);
+    const sa = stanjeIzVerige(a);
+    const sb = stanjeIzVerige(b);
+    assert.deepEqual(sa.celice["energija"], sb.celice["energija"]);
+  } finally {
+    await rm(a, { force: true, recursive: true });
+    await rm(b, { force: true, recursive: true });
+  }
+});
+
+test("prag znanja: po PRAG_ZNANJA sitih korakih celica dobi simbol in nadgradnjo v shrambo", async () => {
+  const root = await pripraviProjekt();
+  try {
+    await simuliraj(root, "prag", PRAG_ZNANJA);
+    const st = stanjeIzVerige(root);
+    const c = st.celice["energija"]!;
+    assert.ok(c.s >= 1, `simbolov: ${c.s}`);
+    assert.ok(c.nadgradnje >= 1, `nadgradnje: ${c.nadgradnje}`);
+    const vsebina = await readFile(join(root, "slovar", "energija.md"), "utf8");
+    assert.ok(vsebina.includes("## Nadgradnja 1"), "shramba vsebuje nadgradnjo");
+    assert.equal(verifyIgraChain(root).status, "PASS");
+  } finally {
+    await rm(root, { force: true, recursive: true });
+  }
+});
+
+test("nahrani: h se poveča (omejeno na H_MAX) in poteza je v verigi", async () => {
+  const root = await pripraviProjekt();
+  try {
+    await korakSimulacije(root, "s1"); // h = H_MAX-1
+    nahrani(root, "energija", "delo");
+    const st = stanjeIzVerige(root);
+    assert.equal(st.celice["energija"]!.h, H_MAX);
+    assert.equal(verifyIgraChain(root).status, "PASS");
+  } finally {
+    await rm(root, { force: true, recursive: true });
+  }
+});
+
+test("simuliraj zavrne neveljaven n", async () => {
+  const root = await pripraviProjekt();
+  try {
+    await assert.rejects(() => simuliraj(root, "s", 0), /1\.\.1000/);
+    await assert.rejects(() => simuliraj(root, "s", 1001), /1\.\.1000/);
+  } finally {
+    await rm(root, { force: true, recursive: true });
+  }
+});
