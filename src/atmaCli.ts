@@ -13,6 +13,7 @@ import { dodajPotezo, loadOsnova, simulirajPotezo, verifyIgra, verifyIgraChain }
 import { metKocke, praviloMeta } from "./kocke.js";
 import { formulaIzDatoteke, parseSpremenljivke } from "./formule.js";
 import { materializirajPoglavje } from "./knjigaIzvoz.js";
+import { slovarPregled, slovarSeznam, slovarShrani } from "./slovar.js";
 import { besedePregled, beriDatoteko, celicePregled, drevoOtroci, drevoProjekta, poisciVse } from "./canonPregled.js";
 
 export type AtmaCliCommand =
@@ -69,14 +70,17 @@ export type AtmaCliCommand =
   | { name: "drevo-otroci"; projectRoot: string; rel: string }
   | { name: "beri"; projectRoot: string; rel: string }
   | { name: "materializiraj"; projectRoot: string; chapterPath: string }
-  | { name: "formula"; projectRoot: string; rel: string; spremenljivke: Record<string, number> };
+  | { name: "formula"; projectRoot: string; rel: string; spremenljivke: Record<string, number> }
+  | { name: "slovar"; projectRoot: string; beseda: string }
+  | { name: "slovar-seznam"; projectRoot: string }
+  | { name: "slovar-shrani"; projectRoot: string; beseda: string; opis: string };
 
 export function parseAtmaCliArgs(argv: readonly string[]): AtmaCliCommand {
   const [commandName, ...rest] = argv;
 
   if (commandName === undefined || commandName.trim().length === 0) {
     throw new Error(
-      "Usage: node build/src/atmaCli.js <capture|show|verify|leksikon|najdi|wreath|svc|igra|besede|celice|poisci|drevo|drevo-otroci|beri|materializiraj|formula> <projectRoot> [...]\n       svc <projectRoot> <GET|POST|PATCH|PUT|DELETE> </api/...> [jsonBody] [extraLibraryRoot]\n       igra <stanje|poteza|simuliraj|preveri|met> <projectRoot> [pravilo] [celica1,celica2,...] [dokazHash1,...]\n       igra met <projectRoot> <NdK> <seed>   (verifiable met kocke, zapisano v verigo)\n       besede <projectRoot> [query] [limit]   celice <projectRoot>   poisci <projectRoot> <query>\n       drevo <projectRoot> [maxGlobina]   drevo-otroci <projectRoot> <potMape>   beri <projectRoot> <relPot>   (vsi izpišejo JSON)\n       materializiraj <projectRoot> <chapterPath>   formula <projectRoot> <relPot> [ime=vrednost ...]   (izpišeta JSON)",
+      "Usage: node build/src/atmaCli.js <capture|show|verify|leksikon|najdi|wreath|svc|igra|besede|celice|poisci|drevo|drevo-otroci|beri|materializiraj|formula> <projectRoot> [...]\n       svc <projectRoot> <GET|POST|PATCH|PUT|DELETE> </api/...> [jsonBody] [extraLibraryRoot]\n       igra <stanje|poteza|simuliraj|preveri|met> <projectRoot> [pravilo] [celica1,celica2,...] [dokazHash1,...]\n       igra met <projectRoot> <NdK> <seed>   (verifiable met kocke, zapisano v verigo)\n       besede <projectRoot> [query] [limit]   celice <projectRoot>   poisci <projectRoot> <query>\n       drevo <projectRoot> [maxGlobina]   drevo-otroci <projectRoot> <potMape>   beri <projectRoot> <relPot>   (vsi izpišejo JSON)\n       materializiraj <projectRoot> <chapterPath>   formula <projectRoot> <relPot> [ime=vrednost ...]   (izpišeta JSON)\n       slovar <projectRoot> <beseda>   slovar-seznam <projectRoot>   slovar-shrani <projectRoot> <beseda> [opis]   (izpišejo JSON)",
     );
   }
 
@@ -155,6 +159,21 @@ export function parseAtmaCliArgs(argv: readonly string[]): AtmaCliCommand {
         rel: requireCliValue("formula requires <relPot>.", rest[1]),
         spremenljivke: parseSpremenljivke(rest.slice(2)),
       };
+    case "slovar":
+      return {
+        name: "slovar",
+        projectRoot: requireCliValue("slovar requires <projectRoot>.", rest[0]),
+        beseda: requireCliValue("slovar requires <beseda>.", rest[1]),
+      };
+    case "slovar-seznam":
+      return { name: "slovar-seznam", projectRoot: requireCliValue("slovar-seznam requires <projectRoot>.", rest[0]) };
+    case "slovar-shrani":
+      return {
+        name: "slovar-shrani",
+        projectRoot: requireCliValue("slovar-shrani requires <projectRoot>.", rest[0]),
+        beseda: requireCliValue("slovar-shrani requires <beseda>.", rest[1]),
+        opis: rest.slice(2).join(" ") ?? "",
+      };
     case "svc":
       return parseSvcCommand(rest);
     default:
@@ -202,6 +221,12 @@ export async function runAtmaCliCommand(command: AtmaCliCommand): Promise<string
       return JSON.stringify(await materializirajPoglavje(command.projectRoot, command.chapterPath));
     case "formula":
       return JSON.stringify(await formulaIzDatoteke(command.projectRoot, command.rel, command.spremenljivke));
+    case "slovar":
+      return JSON.stringify(await slovarPregled(command.projectRoot, command.beseda));
+    case "slovar-seznam":
+      return JSON.stringify(await slovarSeznam(command.projectRoot));
+    case "slovar-shrani":
+      return JSON.stringify(await slovarShrani(command.projectRoot, command.beseda, command.opis));
     case "svc":
       return runSvcCommand(command);
   }
