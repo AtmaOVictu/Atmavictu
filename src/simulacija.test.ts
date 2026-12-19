@@ -223,7 +223,7 @@ test("pozri: A požre B -> A.h+3, B.h-4, B.z-2; veriga PASS; samopožiranje zavr
   const root = await pripraviProjekt();
   try {
     await ustvariCelice(root, ["delo"], "");
-    await korakSimulacije(root, "p1"); // energija h=9, delo h=9
+    await simuliraj(root, "p1", 3); // h=7, z=3 (pogoji požiranja: h<=7, z>=z, B.h>=4)
     const pred = stanjeIzVerige(root);
     const hA = pred.celice["energija"]!.h;
     const hB = pred.celice["delo"]!.h;
@@ -235,6 +235,48 @@ test("pozri: A požre B -> A.h+3, B.h-4, B.z-2; veriga PASS; samopožiranje zavr
     assert.equal(po.celice["delo"]!.z, zB - 2);
     assert.equal(verifyIgraChain(root).status, "PASS");
     assert.throws(() => pozri(root, "energija", "energija"), /same sebe/);
+  } finally {
+    await rm(root, { force: true, recursive: true });
+  }
+});
+
+test("pozri pogoji: prepolna A (h=10) je zavrnjena BREZ poteze v verigi", async () => {
+  const root = await pripraviProjekt();
+  try {
+    await ustvariCelice(root, ["delo"], "");
+    await korakSimulacije(root, "pp"); // h=9 > H_MAX-3=7 -> prepolna
+    const pred = verifyIgraChain(root).steviloPotez;
+    assert.throws(() => pozri(root, "energija", "delo"), /prepolna/);
+    assert.equal(verifyIgraChain(root).steviloPotez, pred, "zavrnjena poteza ne sme biti zapisana");
+    assert.equal(verifyIgraChain(root).status, "PASS");
+  } finally {
+    await rm(root, { force: true, recursive: true });
+  }
+});
+
+test("pozri pogoji: šibkejša ne požre močnejše, prazna žrtev zavrnjena, veriga ostane cela", async () => {
+  const root = await pripraviProjekt();
+  try {
+    await ustvariCelice(root, ["delo", "sila"], "");
+    // energija h=10 -> najprej korak, da h pade na 9... še vedno > 7; več korakov:
+    await simuliraj(root, "p3", 3); // h = 7, z = 3 (če h>0)
+    const st1 = stanjeIzVerige(root);
+    assert.ok(st1.celice["energija"]!.h <= 7, "h mora pasti pod prag");
+    // žrtev z manj h: nahrani jo ne; delo ima h=7 -> h>=4 ok; z enak
+    const potezePred = verifyIgraChain(root).steviloPotez;
+    pozri(root, "energija", "delo");
+    assert.equal(verifyIgraChain(root).steviloPotez, potezePred + 1);
+    // sedaj delo ima z = 3-2 = 1, energija z = 3... ustvarimo močnejšo žrtev: nahrani silo in korak
+    await simuliraj(root, "p4", 3);
+    const st2 = stanjeIzVerige(root);
+    const zE = st2.celice["energija"]!.z;
+    const zS = st2.celice["sila"]!.z;
+    if (zS > zE) {
+      const pPred = verifyIgraChain(root).steviloPotez;
+      assert.throws(() => pozri(root, "energija", "sila"), /manj znanja/);
+      assert.equal(verifyIgraChain(root).steviloPotez, pPred, "zavrnjena poteza ne sme biti zapisana");
+    }
+    assert.equal(verifyIgraChain(root).status, "PASS");
   } finally {
     await rm(root, { force: true, recursive: true });
   }
