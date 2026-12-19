@@ -1066,6 +1066,14 @@ class AtmaGui(tk.Tk):
         self.status.pack(pady=4, fill="both", expand=True)
 
         self.log("Pripravljen.")
+        errlog = os.path.join(APP_DIR, "atma-gui.err.log")
+        if os.path.exists(errlog) and os.path.getsize(errlog) > 0:
+            try:
+                with open(errlog, encoding="utf-8") as f:
+                    zadnje = f.read().strip().splitlines()[-3:]
+                self.log("POZOR: obstaja atma-gui.err.log (zadnje izjeme ob zagonu prek pythonw):\n  " + "\n  ".join(zadnje))
+            except Exception:
+                pass
         if self.nastavitve.get("samodejnoPreveri", True):
             self.on_verify()
         self.on_refresh()
