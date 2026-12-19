@@ -27,23 +27,29 @@ export interface Uganka {
   cilj: string | null;
   minLvl: number;
   potrebno: string | null;
+  polje: { v: number; s: number } | null;
   odgovorjena: boolean;
   izCanon: boolean;
 }
 
 const RE_UGANKA = /^uganke:\s*(.+?)\s*\|\s*(.+?)\s*\|\s*(.+?)\s*\|\s*(.+?)((?:\s*\|\s*[^|]+)*)\s*$/;
-function dodatnaPolja(rep: string): { cilj: string | null; minLvl: number; potrebno: string | null } {
+function dodatnaPolja(rep: string): { cilj: string | null; minLvl: number; potrebno: string | null; polje: { v: number; s: number } | null } {
   let cilj: string | null = null;
   let minLvl = 0;
   let potrebno: string | null = null;
+  let polje: { v: number; s: number } | null = null;
   for (const del of rep.split("|")) {
-    const m = /^\s*(cilj|minLvl|potrebno)=(.*?)\s*$/.exec(del);
+    const m = /^\s*(cilj|minLvl|potrebno|polje)=(.*?)\s*$/.exec(del);
     if (!m) continue;
     if (m[1] === "cilj") cilj = m[2] || null;
     else if (m[1] === "minLvl") minLvl = Number(m[2]) || 0;
     else if (m[1] === "potrebno") potrebno = m[2] || null;
+    else if (m[1] === "polje") {
+      const pm = /^(\d+),(\d+)$/.exec(m[2] ?? "");
+      if (pm) polje = { v: Number(pm[1]), s: Number(pm[2]) };
+    }
   }
-  return { cilj, minLvl, potrebno };
+  return { cilj, minLvl, potrebno, polje };
 }
 
 export function seznamUgank(root: string): Uganka[] {
@@ -61,6 +67,7 @@ export function seznamUgank(root: string): Uganka[] {
         cilj: dod.cilj,
         minLvl: dod.minLvl,
         potrebno: dod.potrebno,
+        polje: dod.polje,
         odgovorjena: false,
         izCanon: false,
       });
@@ -88,6 +95,7 @@ export async function ugankeIzCanon(root: string): Promise<Uganka[]> {
         cilj: null,
         minLvl: 0,
         potrebno: null,
+        polje: null,
         odgovorjena: false,
         izCanon: true,
       });
@@ -117,13 +125,14 @@ function dodajPotezo(root: string, pravilo: string): IgraPoteza {
 }
 
 /** Ustvari uganko (poteza v verigi). Pogoji dogodka: minLvl (najmanjše število korakov), potrebno (id prejšnje uganke, ki mora biti odgovorjena). */
-export function ustvariUganko(root: string, id: string, vprasanje: string, odgovor: string, nagrada: string, cilj?: string, pogoji?: { minLvl?: number; potrebno?: string | undefined }): IgraPoteza {
+export function ustvariUganko(root: string, id: string, vprasanje: string, odgovor: string, nagrada: string, cilj?: string, pogoji?: { minLvl?: number; potrebno?: string | undefined; polje?: { v: number; s: number } | undefined }): IgraPoteza {
   normalizirajBesedo(id.replace(/[^\p{L}\p{N}_-]/gu, "-"));
   if (!vprasanje.trim() || !odgovor.trim() || !nagrada.trim()) throw new Error("uganke: vprasanje, odgovor in nagrada morajo biti neprazni");
   let rep = "";
   if (cilj) rep += ` | cilj=${cilj}`;
   if (pogoji?.minLvl) rep += ` | minLvl=${pogoji.minLvl}`;
   if (pogoji?.potrebno) rep += ` | potrebno=${pogoji.potrebno}`;
+  if (pogoji?.polje) rep += ` | polje=${pogoji.polje.v},${pogoji.polje.s}`;
   const pravilo = `uganke: ${id} | ${vprasanje} | ${odgovor} | ${nagrada}${rep}`;
   if ([...pravilo].length > 500) throw new Error("pravilo uganke presega 500 znakov");
   return dodajPotezo(root, pravilo);
@@ -147,6 +156,16 @@ export async function odgovoriNaUganko(
   }
   if (u.minLvl > 0 && st.steviloKorakov < u.minLvl) {
     return { pravilno: false, sporocilo: `pogoj ni izpolnjen: potreben lvl ${u.minLvl} (trenutno ${st.steviloKorakov})`, nagrada: null };
+  }
+  // uganka na poziciji: celica mora stati na zahtevanem polju (v,s)
+  if (u.polje) {
+    if (!celica) {
+      return { pravilno: false, sporocilo: `pogoj ni izpolnjen: uganka je vezana na polje (${u.polje.v},${u.polje.s}) - izberi celico, ki naj stoji tam`, nagrada: null };
+    }
+    const stC = st.celice[normalizirajBesedo(celica)];
+    if (!stC || stC.v !== u.polje.v || stC.c !== u.polje.s) {
+      return { pravilno: false, sporocilo: `pogoj ni izpolnjen: uganka zahteva polje (${u.polje.v},${u.polje.s}), celica ${celica} je na (${stC?.v ?? "?"},${stC?.c ?? "?"}) - premakni se tja`, nagrada: null };
+    }
   }
   const pravilen = odgovor.trim().toLowerCase();
   // pravilen odgovor najdemo iz verige (uganke poteza vsebuje odgovor)

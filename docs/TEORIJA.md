@@ -167,3 +167,7 @@ prag  = max(1, 5 - floor(inteligenca/2));  inteligenca=4 -> prag=3 (simbol že p
 - Ker je vsaka poteza pogojena, **napake ne obstajajo tiho**: zavrnjena poteza ne pusti sledi, `verify` vidi vsako luknjo v verigi.
 - Ker so atributi modifikatorji δ, **nova pravila dodajamo kot nove funkcije nad istim stanjem** (npr. prostorsko pravilo: pogoj na Chebyshev razdalji med (v,c) celic), ne kot nov format podatkov.
 - Ker je znanje prekletstvo (decay raste z z), **optimalna strategija ni nabiranje z, ampak ravnotežje**: nahranjevanje, interakcije (oboje nagrajeni) in pravočasno rojevanje novih celic.
+
+## 10. Grafična odločitev (zakaj tkinter + Canvas)
+
+Ostajamo v **python/tkinterju in rišemo po Canvasu sami**: polje je mreža, celice so krogi, podatki (h/z) so črtice. To je za to igro dovolj. Omejitve tkinterja so pošteno: brez GPU pospešitve, brez CSS/HTML, brez pravih animacij (samo `after()`), brez prosojnosti in zaobljenih kotov, brez videa; teme ttk so omejene (`clam` je najbolj fleksibilna), pisave samo sistemske, Treeview barvamo samo prek tagov, DPI je grobo. Za bogatejšo grafiko bi šli v PySide/PyQt (večja odvisnost) ali Dear PyGui (GPU) — odločitev: **ne**, ostanemo lokalno in brez odvisnosti, rišemo po svoje.

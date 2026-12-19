@@ -567,6 +567,7 @@ test("dogodki na polju: seeded in deterministični, poteze v verigi, replay jih 
     const { seznamUgank } = await import("./uganke.js");
     const naPolju = seznamUgank(root).filter((u) => u.id.startsWith("polje-"));
     assert.ok(naPolju.length >= 1);
+    assert.ok(naPolju.every((u) => u.polje !== null), "avtougnanke na polju morajo imeti pogoj polje=v,s");
     // replay uporabi dogodek: steklo atribut
     const st = stanjeIzVerige(root);
     assert.ok(Object.values(st.celice).some((c) => (c.atributi["steklo"] ?? 0) >= 1), "dogodek steklo se mora videti v stanju");
