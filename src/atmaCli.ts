@@ -14,7 +14,7 @@ import { metKocke, praviloMeta } from "./kocke.js";
 import { formulaIzDatoteke, parseSpremenljivke } from "./formule.js";
 import { materializirajPoglavje } from "./knjigaIzvoz.js";
 import { slovarPregled, slovarSeznam, slovarShrani } from "./slovar.js";
-import { celiceSimulacije, korakSimulacije, nahrani, simuliraj, stanjeIzVerige } from "./simulacija.js";
+import { celiceSimulacije, iniciativa, korakSimulacije, nahrani, preveriCheckpointe, simuliraj, stanjeIzVerige } from "./simulacija.js";
 import { besedePregled, beriDatoteko, celicePregled, drevoOtroci, drevoProjekta, poisciVse } from "./canonPregled.js";
 
 export type AtmaCliCommand =
@@ -248,7 +248,12 @@ export async function runAtmaCliCommand(command: AtmaCliCommand): Promise<string
     case "simulacija": {
       if (command.subcommand === "stanje") {
         const st = stanjeIzVerige(command.projectRoot);
-        return JSON.stringify({ ...st, celiceSimulacije: await celiceSimulacije(command.projectRoot) });
+        return JSON.stringify({
+          ...st,
+          celiceSimulacije: await celiceSimulacije(command.projectRoot),
+          iniciativa: iniciativa(st, command.seed),
+          checkpointi: preveriCheckpointe(command.projectRoot),
+        });
       }
       if (command.subcommand === "korak") {
         const r = await korakSimulacije(command.projectRoot, command.seed);
@@ -562,8 +567,14 @@ async function runVerifyCommand(projectRoot: string): Promise<string> {
 
   const result = validateManifest(parsedManifest as WorkbenchManifest);
   const igra = verifyIgra(projectRoot);
-  if (result.isValid && igra.ok) {
-    return [...igra.lines, "VERIFY: PASS", "ERRORS: 0"].join("\n");
+  const cp = preveriCheckpointe(projectRoot);
+  const cpVrstice =
+    cp.stevilo > 0
+      ? [`IGRA CHECKPOINTI: ${cp.stevilo} (${cp.napake.length === 0 ? "vsi stanjeHash ustrezajo" : "NAPAKA: " + cp.napake.join("; ")})`]
+      : [];
+  const cpOk = cp.napake.length === 0;
+  if (result.isValid && igra.ok && cpOk) {
+    return [...igra.lines, ...cpVrstice, "VERIFY: PASS", "ERRORS: 0"].join("\n");
   }
 
   const igraErrors = igra.ok
@@ -572,7 +583,7 @@ async function runVerifyCommand(projectRoot: string): Promise<string> {
         ...igra.chain.napake,
         ...(igra.seal.status !== "PASS" ? [`OSNOVA PECAT: ${igra.seal.status}`] : []),
       ];
-  return renderVerifyFailure([...result.errors, ...igraErrors]);
+  return renderVerifyFailure([...result.errors, ...igraErrors, ...cp.napake]);
 }
 
 function renderVerifyFailure(errors: readonly string[]): string {
