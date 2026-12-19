@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-import { normalizirajBesedo, slovarPregled, slovarSeznam, slovarShrani, značajniListMarkdown } from "./slovar.js";
+import { normalizirajBesedo, slovarPregled, slovarSeznam, slovarShrani, znakIzImplikacij, značajniListMarkdown } from "./slovar.js";
 
 async function pripraviProjekt(): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), "atma-slovar-"));
@@ -52,6 +52,11 @@ test("slovarPregled: beseda implicira sovpadljive besede in celice", async () =>
     assert.ok(p.celice.some((c) => c.datoteka === "energija.md"), "povezana celica energija.md");
     assert.equal(p.shranjenaPot, "slovar/energija.md");
     assert.equal(p.shranjeno, false);
+    // energija se najpogosteje pojavlja z "delo" -> znak iz implikacij mora obstajati
+    assert.ok(p.znak, "znak mora biti izpeljan iz implikacij");
+    assert.equal(znakIzImplikacij([["ogenj", 5], ["voda", 2]]), "ognjen");
+    assert.equal(znakIzImplikacij([["xyz", 3]]), "~xyz");
+    assert.equal(znakIzImplikacij([]), null);
   } finally {
     await rm(root, { force: true, recursive: true });
   }
@@ -95,7 +100,7 @@ test("značajniListMarkdown: struktura značajnega lista", async () => {
   try {
     const p = await slovarPregled(root, "energija");
     const md = značajniListMarkdown(p, "opis X");
-    for (const del of ["# energija", "## Opis", "## Lastnosti", "## Povezane celice znanja", "## Zadetki v virih"]) {
+    for (const del of ["# energija", "## Opis", "## Znak", "## Lastnosti", "## Povezane celice znanja", "## Zadetki v virih"]) {
       assert.ok(md.includes(del), `manjka razdelek ${del}`);
     }
   } finally {

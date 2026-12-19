@@ -171,7 +171,16 @@ def main() -> int:
     assert os.path.exists(os.path.join(tmp, "slovar", "energija.md")), "slovar/energija.md ni bil ustvarjen prek CLI"
     with open(os.path.join(tmp, "slovar", "energija.md"), encoding="utf-8") as f:
         assert "Sposobnost opravljanja dela." in f.read()
-    print("slovar: značajni list + shranjeno v slovar/energija.md OK", flush=True)
+    assert "znak" in vsebina_slovar.lower(), "slovar ne prikazuje znaka iz implikacij"
+    # ločeno okno za shranjeno besedo
+    bo = m.BesedaOkno(gui, tmp, "slovar/energija.md")
+    gui.update()
+    assert "# energija" in bo.txt.get("1.0", "end"), "BesedaOkno ni prebral značajnega lista"
+    bo.izracunaj_formulo()
+    gui.update()
+    assert "formula" in bo.formula_lbl.cget("text")
+    bo.destroy()
+    print("slovar: značajni list + znak + shranjeno v slovar/energija.md + ločeno okno OK", flush=True)
 
     for w in odprti:
         w.destroy()
