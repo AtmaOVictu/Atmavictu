@@ -377,7 +377,7 @@ export function nahrani(root: string, celica: string, vir: string): IgraPoteza {
 /** Celica A požre celico B - samo če so pogoji izpolnjeni (logično, koherentno):
  *   1. A in B obstajata v verigi
  *   2. A ima prostor: A.h <= H_MAX - 3 (polna celica ne more požreti)
- *   3. A je močnejša: A.z >= B.z (šibkejši ne požre močnejšega)
+ *   3. A je močnejša: A.z >= B.z ALI A.moč >= B.moč + 3 (moč omogoči požiranja močnejšega)
  *   4. B ima kaj izgubiti: B.h >= 4
  * Če pogoj ni izpolnjen, poteza NE nastane (veriga ostane nespremenjena).
  * Učinek: A.h += 3, B.h -= 4, B.z -= 2 (skupaj -1: požiranje izgublja energijo). */
@@ -390,7 +390,9 @@ export function pozri(root: string, a: string, b: string): IgraPoteza {
   const B = st.celice[wb];
   if (!A || !B) throw new Error(`obe celici morata obstajati v verigi (manjka: ${!A ? wa : wb})`);
   if (A.h > H_MAX - 3) throw new Error(`pogoj ni izpolnjen: ${wa} je prepolna (h=${A.h} > ${H_MAX - 3}) - počakaj, da se izprazni`);
-  if (A.z < B.z) throw new Error(`pogoj ni izpolnjen: ${wa} ima manj znanja (z=${A.z}) kot ${wb} (z=${B.z}) - šibkejši ne požre močnejšega`);
+  const mocA = A.atributi["moc"] ?? 0;
+  const mocB = B.atributi["moc"] ?? 0;
+  if (A.z < B.z && mocA < mocB + 3) throw new Error(`pogoj ni izpolnjen: ${wa} ima manj znanja (z=${A.z}) kot ${wb} (z=${B.z}) in premalo moči (${mocA} < ${mocB + 3}) - šibkejši ne požre močnejšega`);
   if (B.h < 4) throw new Error(`pogoj ni izpolnjen: ${wb} nima kaj izgubiti (h=${B.h} < 4)`);
   return dodajPotezoSim(root, `pozri: ${wa} požre ${wb}`);
 }

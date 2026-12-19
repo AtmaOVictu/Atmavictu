@@ -282,6 +282,73 @@ test("pozri pogoji: šibkejša ne požre močnejše, prazna žrtev zavrnjena, ve
   }
 });
 
+test("moč omogoči požiranja močnejšega (A.z < B.z, a moč >= B.moč+3)", async () => {
+  const root = await pripraviProjekt();
+  try {
+    await ustvariCelice(root, ["delo"], "");
+    await simuliraj(root, "moc", 3); // h=7, z=3
+    // A ima manj znanja kot B: požri energija->delo ne uspe (z enak, moč enaka)...
+    // naredimo B močnejšo v z: nahrani ne da z; zmanjšamo z A prek rojevanja? preprosteje:
+    // A dobi moč+5 prek nagrade-ucinek poteze
+    const { preberiPoteze, GENESIS_HASH, hashPoteza } = await import("./igraChain.js");
+    const fs = await import("node:fs");
+    const path = await import("node:path");
+    const poteze = preberiPoteze(root);
+    const prev = poteze[poteze.length - 1]!.hash ?? GENESIS_HASH;
+    const payload = { seq: poteze.length + 1, celice: ["pogoj", "posledica"], pravilo: "nagrada-ucinek: energija moc+5", occurredAt: `tick:${poteze.length + 1}`, previousHash: prev };
+    const entry = { ...payload, hash: hashPoteza(prev, payload) };
+    fs.appendFileSync(path.join(root, "igra.jsonl"), JSON.stringify(entry) + "\n");
+    // zdaj energija: z=3, moč=5; delo: z=3, moč=0 -> pogoj z>=z velja... naredimo delo močnejše v z:
+    // preprostejši primer: požri energija delo mora uspeti (z enak 3>=3 že prej)...
+    // naredimo zares močnejšo žrtev: delo dobi z+5
+    const p2 = preberiPoteze(root);
+    const prev2 = p2[p2.length - 1]!.hash;
+    const pl2 = { seq: p2.length + 1, celice: ["pogoj", "posledica"], pravilo: "nagrada-ucinek: delo z+5", occurredAt: `tick:${p2.length + 1}`, previousHash: prev2 };
+    fs.appendFileSync(path.join(root, "igra.jsonl"), JSON.stringify({ ...pl2, hash: hashPoteza(prev2, pl2) }) + "\n");
+    // energija z=3 < delo z=8, ampak moč 5 >= 0+3 -> požri uspe
+    pozri(root, "energija", "delo");
+    assert.equal(verifyIgraChain(root).status, "PASS");
+    // brez moči bi bilo zavrnjeno:
+    const root2 = await pripraviProjekt();
+    await ustvariCelice(root2, ["delo"], "");
+    await simuliraj(root2, "moc2", 3);
+    const { preberiPoteze: pp, GENESIS_HASH: gh, hashPoteza: hp } = await import("./igraChain.js");
+    const fs2 = await import("node:fs");
+    const path2 = await import("node:path");
+    const ps = pp(root2);
+    const pv = ps[ps.length - 1]!.hash ?? gh;
+    const pl = { seq: ps.length + 1, celice: ["pogoj", "posledica"], pravilo: "nagrada-ucinek: delo z+5", occurredAt: `tick:${ps.length + 1}`, previousHash: pv };
+    fs2.appendFileSync(path2.join(root2, "igra.jsonl"), JSON.stringify({ ...pl, hash: hp(pv, pl) }) + "\n");
+    assert.throws(() => pozri(root2, "energija", "delo"), /premalo moči/);
+    await rm(root2, { force: true, recursive: true });
+  } finally {
+    await rm(root, { force: true, recursive: true });
+  }
+});
+
+test("sreča podvoji met kocke (sreča>=3 -> suma x2 v potezi)", async () => {
+  const root = await pripraviProjekt();
+  try {
+    const { preberiPoteze, GENESIS_HASH, hashPoteza } = await import("./igraChain.js");
+    const fs = await import("node:fs");
+    const path = await import("node:path");
+    const poteze0 = preberiPoteze(root);
+    const prev0 = poteze0[poteze0.length - 1]?.hash ?? GENESIS_HASH;
+    const pl = { seq: poteze0.length + 1, celice: ["pogoj", "posledica"], pravilo: "nagrada-ucinek: energija sreca+3", occurredAt: `tick:${poteze0.length + 1}`, previousHash: prev0 };
+    fs.appendFileSync(path.join(root, "igra.jsonl"), JSON.stringify({ ...pl, hash: hashPoteza(prev0, pl) }) + "\n");
+    const { execFile } = await import("node:child_process");
+    const { promisify } = await import("node:util");
+    const { fileURLToPath } = await import("node:url");
+    const execFileAsync = promisify(execFile);
+    const cliPath = fileURLToPath(new URL("./atmaCli.js", import.meta.url));
+    const { stdout } = await execFileAsync(process.execPath, [cliPath, "igra", "met", root, "4d6", "seed-lucky", "energija"], { cwd: root });
+    assert.match(stdout, /sreca=3 \(podvojeno x2\)/, stdout);
+    assert.equal(verifyIgraChain(root).status, "PASS");
+  } finally {
+    await rm(root, { force: true, recursive: true });
+  }
+});
+
 test("iniciativa: deterministična in padajoče urejena", async () => {
   const root = await pripraviProjekt();
   try {
