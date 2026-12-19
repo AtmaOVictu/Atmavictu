@@ -112,6 +112,18 @@ Igra nima konca - teče, dokler teče; "zmaga" je rast znanja/symbolov/rojevanje
 - **Stanja igre**: pripravljena -> teče (korak/samodejno) -> premor (izklopljeno samodejno) -> končana (gumb Konec seje,
   poteza `konec seje: seed=...` v verigi + povzetek: celice, koraki, simboli, nadgradnje).
 
+## Uganke (quest): pot do cilja z dialogom in nagradami
+
+Uganka je poteza v verigi: `uganke: <id> | <vprasanje> | <pravilenOdgovor> | <nagrada> | cilj=<znak>`.
+
+- **Dialog**: okno **Uganke** (gumb) - izbereš uganko, vpišeš odgovor, klik Odgovori.
+- **Pravilen odgovor** -> poteze `nagrada: <id> | <nagrada>` in `nagrada-ucinek: <celica> z+2` (h/z/s) v verigi; učinek se vidi v simulaciji.
+- **Napačen odgovor** -> nič se ne zapiše (veriga ostane cela).
+- **Nagrada glede na osebno identifikacijo**: če znak celice (iz implikacij) == `cilj` uganke, se nagrada podvoji (z+2 -> z+4).
+- **Iskano delo zunaj** (cilj seje: knjiga/slovar/...) je zabeležen v `hashSeje` (sha256 nad vsemi hash-i potez) - konec seje.
+- Avto-uganke iz konstantnih canon formul: `quest iz-canon` (npr. `1+2 = ?`).
+- CLI: `quest seznam|ustvari|iz-canon|odgovori <root> ...`
+
 ## Pravila koherence
 
 - Vsaka poteza je hash-vezana v verigo ob zapisu; zavrnjena poteza (npr. požri brez pogojev) NE pusti sledi.

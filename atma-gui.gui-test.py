@@ -49,7 +49,7 @@ def main() -> int:
     gui = m.AtmaGui(tmp)
     gui.withdraw()
     gui.update()
-    assert stevilo_gumbov(gui) >= 17, "manjkajo gumbi"
+    assert stevilo_gumbov(gui) >= 18, "manjkajo gumbi"
     print("glavno okno: gumbov =", stevilo_gumbov(gui), flush=True)
 
     odprti = []
@@ -65,6 +65,7 @@ def main() -> int:
         (gui.on_kronika, "KronikaOkno"),
         (gui.on_slovar, "SlovarOkno"),
         (gui.on_simulacija, "SimulacijaOkno"),
+        (gui.on_uganke, "UgankeOkno"),
         (gui.on_nastavitve, "NastavitveOkno"),
     ]:
         handler()
@@ -246,6 +247,27 @@ def main() -> int:
     assert "končana" in sim.stanje_lbl.cget("text"), sim.stanje_lbl.cget("text")
     assert "konec seje" in sim.opis_lbl.cget("text") or "celic=" in sim.opis_lbl.cget("text")
     print("simulacija: 5 korakov -> simbol + nadgradnja + pozri + stanja (teče/končana) + SPREJETO OK", flush=True)
+
+    # uganke: ustvari, napačen odgovor (brez poteze), praviln odgovor -> nagrada v verigi
+    ug = next(w for w in odprti if type(w).__name__ == "UgankeOkno")
+    ok, out = m.cli_raw("quest", "ustvari", tmp, "q1", "Koliko je 1+2?", "3", "z+2")
+    assert ok, out
+    ug.osvezi()
+    gui.update()
+    ug.seznam.selection_set(0)
+    ug._izberi()
+    ug.odgovor_var.set("999")
+    ug.odgovori()
+    gui.update()
+    assert "NAPACNO" in ug.rezultat_lbl.cget("text")
+    ug.odgovor_var.set("3")
+    ug.celica_var.set("energija")
+    ug.odgovori()
+    gui.update()
+    assert "PRAVILNO" in ug.rezultat_lbl.cget("text"), ug.rezultat_lbl.cget("text")
+    st2 = m.cli_json("simulacija", "stanje", tmp)
+    assert st2["celice"]["energija"]["z"] >= 2, "nagrada z+2 ni bila pripisana celici"
+    print("uganke: napačen odgovor brez poteze, pravilen -> nagrada z+2 v verigi OK", flush=True)
 
     for w in odprti:
         w.destroy()
