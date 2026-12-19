@@ -106,6 +106,20 @@ ki vsebujejo celice). Znanje je hkrati blagoslov in prekletstvo: vsak korak h pa
 
 **Prostorsko pravilo**: celici vidita/požreta/interagirajo samo, če je Chebyshev razdalja
 `max(|Δv|, |Δs|) <= VIDNO_POLJE (3)`. Premakni se bližje, če je poteza zavrnjena.
+
+## Dogodki na polju in scenariji (pot skozi svet)
+
+Ob vsakem koraku se lahko zgodi **dogodek na polju** (verjetnost 25 % na celico/korak, seeded in
+zato determinističen za isti seed). Vsak dogodek je poteza v verigi:
+
+| Dogodek | Poteza | Učinek |
+|---|---|---|
+| zlata kaplja | `dogodek: <celica> kaplja h+3` | h + 3 |
+| del razbitega stekla | `dogodek: <celica> steklo steklo+1` | atribut steklo + 1 |
+| uganka na polju | `uganke: polje-<v>-<s>-t<tick> | Kaj nosi znanje naprej? | znanje | z+2` | nova quest poteza |
+
+**Scenarij** = pot skozi svet: `simulacija scenarij <root> <seed> <n>` požene n korakov in vrne
+`{koraki, poteze, dogodki, ugankeNaPolju, zgodba}` - berljivo kroniko poti, preverljivo v verigi.
 | Ustvari celice | shrambe za besede | beseda veljavna | `simulacija ustvari <root> b1,b2` / `ustvari-avto <root> [limit] [min]` | Simulacija: vnos + Ustvari / Avto |
 | Vnos vsebine | manifest + incoming/ | - | `capture <root> <naslov> <besedilo>` | Vnos kode: prilepi + Knjiži |
 | Izvedi lokalno | zažene kodo (30 s, brez omrežja) | python: AST-vrata | (brez CLI - varno izvajanje) | Vnos kode: Izvedi lokalno |

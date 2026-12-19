@@ -27,6 +27,10 @@ export const SIMBOLI = ["⊙", "⟡", "∴", "∵", "λ", "π", "∑", "∆", "�
 /** Vidno polje: Chebyshev razdalja, na kateri celici še vidijo/požrejo/interagirajo (prostorsko pravilo). */
 export const VIDNO_POLJE = 3;
 
+/** Dogodki na polju ob koraku (verjetnost na celico/korak; seeded, deterministično). */
+export const DOGODEK_VERJETNOST = 0.25;
+export const DOGODKI_POLJA = ["kaplja", "steklo", "uganaka"] as const;
+
 /** Chebyshev razdalja med pozicijama dveh celic na polju (max(|Δv|, |Δs|)). */
 export function chebyshev(a: CelicaStanje, b: CelicaStanje): number {
   return Math.max(Math.abs(a.v - b.v), Math.abs(a.c - b.c));
@@ -186,6 +190,15 @@ export function stanjeIzVerige(root: string): SimulacijaStanje {
           uporabiUcinke(a, um[1]!.toLowerCase(), Number(um[2]));
           uporabiUcinke(b, um[1]!.toLowerCase(), Number(um[2]));
         }
+      }
+      continue;
+    }
+    m = /^dogodek:\s*(.+?)\s+(.+?)\s+(.+?)\s*$/.exec(pr);
+    if (m) {
+      const c = vzami(m[1]!.trim());
+      for (const u of m[3]!.trim().split(/\s+/)) {
+        const um = /^(\p{L}+)\+(\d+)$/u.exec(u);
+        if (um) uporabiUcinke(c, um[1]!.toLowerCase(), Number(um[2]));
       }
       continue;
     }
@@ -372,6 +385,15 @@ export function preveriCheckpointe(root: string): { stevilo: number; napake: str
       }
       continue;
     }
+    m = /^dogodek:\s*(.+?)\s+(.+?)\s+(.+?)\s*$/.exec(pr);
+    if (m) {
+      const c = vzami(m[1]!.trim());
+      for (const u of m[3]!.trim().split(/\s+/)) {
+        const um = /^(\p{L}+)\+(\d+)$/u.exec(u);
+        if (um) uporabiUcinke(c, um[1]!.toLowerCase(), Number(um[2]));
+      }
+      continue;
+    }
     m = /^simbol:\s*(.+?)\s+(.+?)\s*$/.exec(pr);
     if (m) { const c = vzami(m[1]!.trim()); c.s += 1; c.simboli.push(m[2]!.trim()); continue; }
     m = /^nova celica:\s*(.+?)\s*$/.exec(pr);
@@ -443,6 +465,24 @@ export async function korakSimulacije(root: string, seed: string): Promise<{ pot
     }
     dodajPotezoSim(root, `korak: ${ime} h=${h} z=${z} s=${s}`);
     poteze += 1;
+    // dogodek na polju (seeded, deterministično za isti seed): kaplja / steklo / uganka na polju
+    if (rng() < DOGODEK_VERJETNOST) {
+      const vrsta = DOGODKI_POLJA[Math.floor(rng() * DOGODKI_POLJA.length)]!;
+      if (vrsta === "kaplja") {
+        dodajPotezoSim(root, `dogodek: ${ime} kaplja h+3`);
+        poteze += 1;
+        dogodki.push(`${ime} @(${c.v},${c.c}): zlata kaplja (+h3)`);
+      } else if (vrsta === "steklo") {
+        dodajPotezoSim(root, `dogodek: ${ime} steklo steklo+1`);
+        poteze += 1;
+        dogodki.push(`${ime} @(${c.v},${c.c}): del razbitega stekla (+steklo 1)`);
+      } else {
+        const id = `polje-${c.v}-${c.c}-t${st.steviloKorakov + poteze}`;
+        dodajPotezoSim(root, `uganke: ${id} | Kaj nosi znanje naprej? | znanje | z+2`.slice(0, 500));
+        poteze += 1;
+        dogodki.push(`${ime} @(${c.v},${c.c}): uganka na polju -> quest '${id}'`);
+      }
+    }
   }
   const noviKoraki = st.steviloKorakov + 1;
   const maxSpomin = Math.max(0, ...Object.values(st.celice).map((x) => x.atributi["spomin"] ?? 0));
