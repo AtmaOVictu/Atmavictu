@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-import { korakSimulacije, nahrani, pozri, simuliraj, stanjeIzVerige, preveriCheckpointe, iniciativa, ustvariCelice, ustvariAvto, karakterji, vzdevekCelice, interakcija, hMax, decayH, pragZnanja, checkpointInterval, PRAG_ZNANJA, H_MAX, CHECKPOINT_K, SIMBOLI } from "./simulacija.js";
+import { korakSimulacije, nahrani, pozri, simuliraj, stanjeIzVerige, preveriCheckpointe, iniciativa, ustvariCelice, ustvariAvto, karakterji, vzdevekCelice, interakcija, premikCelice, chebyshev, hMax, decayH, pragZnanja, checkpointInterval, VIDNO_POLJE, PRAG_ZNANJA, H_MAX, CHECKPOINT_K, SIMBOLI } from "./simulacija.js";
 import { slovarShrani } from "./slovar.js";
 import { verifyIgraChain } from "./igraChain.js";
 
@@ -511,6 +511,35 @@ test("vera: pri požiranju zmanjša izgubo z (2 -> 1)", async () => {
     pozri(root, "sila", "delo");
     const st = stanjeIzVerige(root);
     assert.equal(st.celice["delo"]!.z, 2); // izguba z = 1 (vera) namesto 2
+    assert.equal(verifyIgraChain(root).status, "PASS");
+  } finally {
+    await rm(root, { force: true, recursive: true });
+  }
+});
+
+test("prostorsko pravilo: interakcija/pozri dovoljena samo znotraj vidnega polja (Chebyshev <= VIDNO_POLJE)", async () => {
+  const root = await pripraviProjekt();
+  try {
+    await ustvariCelice(root, ["energija", "delo"], "");
+    await simuliraj(root, "init", 3); // obe na (0,0): razdalja 0
+    assert.equal(chebyshev(stanjeIzVerige(root).celice["energija"]!, stanjeIzVerige(root).celice["delo"]!), 0);
+    // daleč stran: premik delo na (5,5) -> Chebyshev 5 > 3 -> zavrnjeno BREZ poteze
+    const { preberiPoteze } = await import("./igraChain.js");
+    premikCelice(root, "delo", 5, 5);
+    const pred = preberiPoteze(root).length;
+    assert.throws(() => interakcija(root, "energija", "delo", "z+1"), /predaleč/);
+    assert.throws(() => pozri(root, "energija", "delo"), /predaleč/);
+    assert.equal(preberiPoteze(root).length, pred, "zavrnjeni potezi ne smeta pustiti sledi");
+    // bližje: (2,2) -> Chebyshev 2 <= 3 -> dovoljeno
+    premikCelice(root, "delo", 2, 2);
+    interakcija(root, "energija", "delo", "z+1");
+    const st = stanjeIzVerige(root);
+    assert.equal(st.celice["energija"]!.z, st.celice["delo"]!.z);
+    // rob vidnega polja: ravno (3,3) je še dovoljeno, (4,0) je že preveč
+    premikCelice(root, "delo", 3, 3);
+    interakcija(root, "energija", "delo", "z+1");
+    premikCelice(root, "delo", 4, 0);
+    assert.throws(() => interakcija(root, "energija", "delo", "z+1"), /Chebyshev 4/);
     assert.equal(verifyIgraChain(root).status, "PASS");
   } finally {
     await rm(root, { force: true, recursive: true });
