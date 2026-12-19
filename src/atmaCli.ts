@@ -10,7 +10,7 @@ import { LEKSIKON_VERSION, buildLeksikon, buildLookupMap, coinKey, type Leksikon
 import { readOrgans, readLeksikonJsonl, writeLeksikon } from "./leksikonZakonovRepository.js";
 import { detectWreathDrift, readDeedWitnesses, readLivingDoor, verifyWreath } from "./wreath/index.js";
 import { dodajPotezo, loadOsnova, simulirajPotezo, verifyIgra, verifyIgraChain } from "./igraChain.js";
-import { besedePregled, beriDatoteko, celicePregled, drevoProjekta, poisciVse } from "./canonPregled.js";
+import { besedePregled, beriDatoteko, celicePregled, drevoOtroci, drevoProjekta, poisciVse } from "./canonPregled.js";
 
 export type AtmaCliCommand =
   | {
@@ -62,6 +62,7 @@ export type AtmaCliCommand =
   | { name: "celice"; projectRoot: string }
   | { name: "poisci"; projectRoot: string; query: string }
   | { name: "drevo"; projectRoot: string; maxGlobina: number | undefined }
+  | { name: "drevo-otroci"; projectRoot: string; rel: string }
   | { name: "beri"; projectRoot: string; rel: string };
 
 export function parseAtmaCliArgs(argv: readonly string[]): AtmaCliCommand {
@@ -69,7 +70,7 @@ export function parseAtmaCliArgs(argv: readonly string[]): AtmaCliCommand {
 
   if (commandName === undefined || commandName.trim().length === 0) {
     throw new Error(
-      "Usage: node build/src/atmaCli.js <capture|show|verify|leksikon|najdi|wreath|svc|igra|besede|celice|poisci|drevo|beri> <projectRoot> [...]\n       svc <projectRoot> <GET|POST|PATCH|PUT|DELETE> </api/...> [jsonBody] [extraLibraryRoot]\n       igra <stanje|poteza|simuliraj|preveri> <projectRoot> [pravilo] [celica1,celica2,...] [dokazHash1,...]\n       besede <projectRoot> [query] [limit]   celice <projectRoot>   poisci <projectRoot> <query>\n       drevo <projectRoot> [maxGlobina]       beri <projectRoot> <relPotDoDatoteke>   (vsi izpišejo JSON)",
+      "Usage: node build/src/atmaCli.js <capture|show|verify|leksikon|najdi|wreath|svc|igra|besede|celice|poisci|drevo|drevo-otroci|beri> <projectRoot> [...]\n       svc <projectRoot> <GET|POST|PATCH|PUT|DELETE> </api/...> [jsonBody] [extraLibraryRoot]\n       igra <stanje|poteza|simuliraj|preveri> <projectRoot> [pravilo] [celica1,celica2,...] [dokazHash1,...]\n       besede <projectRoot> [query] [limit]   celice <projectRoot>   poisci <projectRoot> <query>\n       drevo <projectRoot> [maxGlobina]   drevo-otroci <projectRoot> <potMape>   beri <projectRoot> <relPot>   (vsi izpišejo JSON)",
     );
   }
 
@@ -123,6 +124,12 @@ export function parseAtmaCliArgs(argv: readonly string[]): AtmaCliCommand {
         projectRoot: requireCliValue("drevo requires <projectRoot>.", rest[0]),
         maxGlobina: rest[1] === undefined ? undefined : Number(rest[1]),
       };
+    case "drevo-otroci":
+      return {
+        name: "drevo-otroci",
+        projectRoot: requireCliValue("drevo-otroci requires <projectRoot>.", rest[0]),
+        rel: rest[1] ?? "",
+      };
     case "beri":
       return {
         name: "beri",
@@ -168,6 +175,8 @@ export async function runAtmaCliCommand(command: AtmaCliCommand): Promise<string
       return JSON.stringify(await poisciVse(command.projectRoot, command.query));
     case "drevo":
       return JSON.stringify(await drevoProjekta(command.projectRoot, command.maxGlobina));
+    case "drevo-otroci":
+      return JSON.stringify(await drevoOtroci(command.projectRoot, command.rel));
     case "beri":
       return JSON.stringify(await beriDatoteko(command.projectRoot, command.rel));
     case "svc":

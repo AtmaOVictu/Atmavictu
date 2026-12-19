@@ -643,6 +643,9 @@ class DrevoOkno(tk.Toplevel):
         self.tree.tag_configure("velika", foreground="#6a3fb5")
         self.tree.pack(fill="both", expand=True)
         self.tree.bind("<<TreeviewSelect>>", self._on_select)
+        self.tree.bind("<<TreeviewOpen>>", self._on_open)
+        self._nalozeno = set()  # poti map, katerih otroci so že naloženi
+        self._mape = set()      # poti, za katere vemo, da so mape
         paned.add(levo, weight=1)
         desno = ttk.Frame(paned)
         self.vsebina_hdr = ttk.Label(desno, text="Izberi datoteko v drevesu.", foreground="#555")
@@ -652,40 +655,74 @@ class DrevoOkno(tk.Toplevel):
         paned.add(desno, weight=2)
         self.osvezi()
 
-    def osvezi(self) -> None:
-        self.tree.delete(*self.tree.get_children())
-        globina = 12
+    def _globina_nastavitev(self) -> int:
         if hasattr(self.master, "nastavitve"):
-            globina = int(self.master.nastavitve.get("globinaDrevesa", 12))
+            return int(self.master.nastavitve.get("globinaDrevesa", 12))
+        return 12
+
+    def osvezi(self) -> None:
+        """Začetni nalaganje: samo VRH drevesa (1 nivo); mape se lenobno nalagajo ob razširitvi."""
+        self.tree.delete(*self.tree.get_children())
+        self._nalozeno = {""}
+        self._mape = set()
         try:
-            d = cli_json("drevo", self.project_root, str(globina))
+            d = cli_json("drevo", self.project_root, "1")
         except Exception as e:
             self.vsebina.delete("1.0", "end")
             self.vsebina.insert("end", f"Napaka: {e}")
             return
-        self._drevo_cache = d["drevo"]
-        self._vstavi("", d["drevo"])
-        naslov = f"drevo: {d['steviloVozlisc']} vozlišč" + (" (deloma presekano)" if d["presekano"] else "")
+        for o in d["drevo"].get("otroci", []):
+            self._vstavi("", o)
+        naslov = f"drevo (lenobno nalaganje, globina do {self._globina_nastavitev()})"
         self.title(f"Atmavictu · drevo projekta - {naslov}")
-        self.info_lbl.configure(text=f"projekt: {self.project_root}  ·  {naslov}  ·  klik na datoteko prebere vsebino")
+        self.info_lbl.configure(text=f"projekt: {self.project_root}  ·  {naslov}  ·  klik na mapo = nalaganje, klik na datoteko = branje")
 
-    def _vstavi(self, parent: str, vozlisce: dict, globina: int = 0) -> None:
+    def _vstavi(self, parent: str, vozlisce: dict) -> None:
         pot = vozlisce["pot"]
         if vozlisce["vrsta"] == "mapa":
             oznaka, tag = "📁", ("mapa",)
             tekst = vozlisce["ime"] + "/"
             velikost = ""
-            open_ = globina < 1
+            iid = self.tree.insert(parent, "end", iid=pot, text=tekst, values=(velikost,), open=False, tags=tag)
+            self._mape.add(pot)
+            if not vozlisce.get("otroci"):
+                # lažni otrok, da se pokaže puščica; ob razširitvi se zamenja s pravimi
+                self.tree.insert(iid, "end", iid=pot + "/…", text="…", tags=("datoteka",))
         else:
             velikost_b = vozlisce.get("velikost", 0)
             oznaka = "🖻" if vozlisce["ime"].lower().endswith(self.BINARNE_PRIPONE) else "📄"
             tag = ("binarna",) if oznaka == "🖻" else ("velika",) if velikost_b > 100_000 else ("datoteka",)
             tekst = f"{oznaka} {vozlisce['ime']}"
             velikost = self._fmt_velikost(velikost_b)
-            open_ = False
-        iid = self.tree.insert(parent, "end", iid=pot or ".", text=tekst, values=(velikost,), open=open_, tags=tag)
-        for o in vozlisce.get("otroci", []):
-            self._vstavi(iid, o, globina + 1)
+            self.tree.insert(parent, "end", iid=pot, text=tekst, values=(velikost,), tags=tag)
+
+    def _on_open(self, _ev=None) -> None:
+        """Lenobno nalaganje: ob razširitvi mape se njeni otroci doberejo prek CLI (en nivo)."""
+        try:
+            sel = self.tree.selection()
+            if not sel:
+                return
+            pot = sel[0]
+            if pot in self._nalozeno or pot not in self._mape:
+                return
+            globina = self._globina_nastavitev()
+            globina_pot = 0 if pot == "" else pot.count("/") + 1
+            # odstrani lažnega otroka
+            for c in self.tree.get_children(pot):
+                if c.endswith("/…"):
+                    self.tree.delete(c)
+            if globina_pot >= globina:
+                self.tree.insert(pot, "end", iid=pot + "/globina", text="(globina presežena)", tags=("velika",))
+                self._nalozeno.add(pot)
+                return
+            otroci = cli_json("drevo-otroci", self.project_root, pot)
+            for o in otroci:
+                self._vstavi(pot, o)
+            self._nalozeno.add(pot)
+        except Exception:
+            self.vsebina_hdr.configure(text="NAPAKA pri nalaganju mape", foreground="#b00020")
+            self.vsebina.delete("1.0", "end")
+            self.vsebina.insert("end", traceback.format_exc())
 
     @staticmethod
     def _fmt_velikost(n: int) -> str:
@@ -698,12 +735,11 @@ class DrevoOkno(tk.Toplevel):
     def _on_select(self, _ev=None) -> None:
         try:
             sel = self.tree.selection()
-            if not sel or not hasattr(self, "_drevo_cache"):
+            if not sel:
                 return
             pot = sel[0]
-            vozlisce = self._najdi(self._drevo_cache, pot)
-            if vozlisce is None or vozlisce["vrsta"] != "datoteka":
-                return
+            if pot.endswith("/…") or pot in self._mape:
+                return  # lažni otrok ali mapa - ne beremo
             try:
                 v = cli_json("beri", self.project_root, pot)
             except Exception as e:
@@ -727,16 +763,6 @@ class DrevoOkno(tk.Toplevel):
         else:
             self.vsebina_hdr.configure(text=f"{pot} · {self._fmt_velikost(v['velikost'])}", foreground="#1a7a1a")
             self.vsebina.insert("end", v.get("vsebina") or "(prazna datoteka)")
-
-    def _najdi(self, vozlisce: dict, pot: str):
-        if vozlisce["pot"] == pot:
-            return vozlisce
-        for o in vozlisce.get("otroci", []):
-            r = self._najdi(o, pot)
-            if r:
-                return r
-        return None
-
 
 class OblakOkno(tk.Toplevel):
     """Oblak ključnih besed iz celic znanja; klik na besedo filtrira celice, klik na celico odpre okno."""
@@ -952,12 +978,9 @@ MAPA_BESEDILO = """Mapa aplikacije - kaj počne Atmavictu in kako (vse lokalno, 
 
 ZAGON (edina datoteka za dvoklik)
   atma-app.cmd  -> odpre PYTHON kontrolno okno (atma-gui.py); brez njega ni zagona
-  atma-gui.py   -> kontrolno okno: VSI gumbi odprejo python (tkinter) okna
-  exe (src-tauri/target/release/atmavictu.exe) -> samo še prek gumba "Zaženi aplikacijo (exe)":
-                   vgrajen HTML UI (stari vmesnik); za osnovno delo ni potreben
+  atma-gui.py   -> kontrolno okno: VSI gumbi odprejo python (tkinter) okna (exe/HTML vmesnik je legacy, ni več gumba)
 
 GUMBI KONTROLNEGA OKNA (kaj kateri zares naredi)
-  Zaženi aplikacijo (exe)  -> odpre exe z HTML vmesnikom (delovna miza: odlomki, vstavitve, poglavja)
   Struktura (python okno) -> veriga (verify), manifest, register, canon, besede, celice, igra, iskanje po vseh virih
   Vnos kode (python okno) -> ZAJEM teksta/kode v manifest (capture). NE izvaja kode, NE sortira v poglavja.
   Mapa (python okno)      -> ta razlaga
@@ -1044,7 +1067,6 @@ class AtmaGui(tk.Tk):
         glavni.pack(fill="both", expand=True, padx=8, pady=6)
         bar = ttk.Frame(glavni)
         bar.pack(side="left", fill="y", padx=(0, 8))
-        gumb(bar, "Zaženi aplikacijo (exe)", self.on_start, "exe").pack(fill="x", pady=2)
         gumb(bar, "Struktura (python okno)", self.on_structure, "struktura").pack(fill="x", pady=2)
         gumb(bar, "Vnos kode (python okno)", self.on_vnos, "vnos").pack(fill="x", pady=2)
         gumb(bar, "Mapa (python okno)", self.on_mapa, "mapa").pack(fill="x", pady=2)
@@ -1077,19 +1099,13 @@ class AtmaGui(tk.Tk):
         if self.nastavitve.get("samodejnoPreveri", True):
             self.on_verify()
         self.on_refresh()
-        threading.Thread(target=self._ensure_build_bg, daemon=True).start()
 
     def _gui_log(self, line: str) -> None:
         """log iz katerekoli niti varno preusmeri v glavno nit (tkinter ni niten)."""
         self.after(0, self.log, line)
 
-    def _ensure_build_bg(self) -> None:
-        ok = ensure_fresh_build(log=self._gui_log)
-        if not ok:
-            self._gui_log("POZOR: exeja ni mogoče zgraditi; če obstaja stari, ga bom vseeno uporabil.")
-
     def _launch_exe(self, args=()):
-        """V ozadju zagotovi svež exe (brez ročnih korakov) in ga zažene."""
+        """LEGACY: exe pot ni več v glavnem gumbu (python okna so privzeti UI)."""
         def job() -> None:
             ok = ensure_fresh_build(log=self._gui_log)
             if ok:
@@ -1161,11 +1177,6 @@ class AtmaGui(tk.Tk):
             os.startfile(path)  # type: ignore[attr-defined]
         else:
             self.log(f"Register še ne obstaja ({REGISTER}) - ustvari se ob prvem vnosu (VBL).")
-
-    def on_start(self) -> None:
-        self._launch_exe()
-        self.log("Zaganjam EXE z vgrajenim HTML vmesnikom (delovna miza: odlomki, vstavitve, poglavja). Vsa ostala okna so python. Brez strežnika, strošek 0.")
-        self.on_refresh()
 
     def on_mapa(self) -> None:
         MapaOkno(self, self.project_root)
