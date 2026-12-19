@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # Atmavictu - vstopno in kontrolno okno (python tkinter). Edina datoteka za zagon je atma-app.cmd.
 # Vse logika ostane v TypeScript jedru (node build/src); to okno preverja, zaganja, prikazuje bistvo.
+import ast
 import json
 import os
 import re
@@ -530,6 +531,34 @@ def gh_prs_odprti(project_root: str) -> tuple[bool, str]:
     return True, "\n".join(f"#{p['number']} [{p['headRefName']}] {p['title']}  {p['url']}" for p in prs)
 
 
+# --- AST-vrata za "Izvedi lokalno" (notarsko pravilo I1: izvedena koda ne sme pisati v projekt) ---
+
+PREPOVEDANI_KLICI = {"open", "eval", "exec", "compile", "__import__", "input", "breakpoint"}
+
+
+def ast_gate(koda: str) -> tuple[bool, str]:
+    """AST-vrata za python kodo iz 'Izvedi lokalno'. Dovoljeni so samo varni vozli:
+    brez importov, brez dunder dostopa, brez open/eval/exec/compile/__import__/input/breakpoint.
+    Vrne (dovoljeno, razlog)."""
+    try:
+        drevo = ast.parse(koda)
+    except SyntaxError as e:
+        return False, f"sintaksna napaka: {e}"
+    for voz in ast.walk(drevo):
+        if isinstance(voz, (ast.Import, ast.ImportFrom)):
+            return False, "import ni dovoljen (brez dostopa do modulov in datotek)"
+        if isinstance(voz, ast.Attribute) and voz.attr.startswith("__"):
+            return False, f"dunder dostop ni dovoljen ({voz.attr})"
+        if isinstance(voz, ast.Name) and voz.id.startswith("__"):
+            return False, f"dunder ime ni dovoljeno ({voz.id})"
+        if isinstance(voz, ast.Call):
+            f = voz.func
+            ime = f.id if isinstance(f, ast.Name) else (f.attr if isinstance(f, ast.Attribute) else "")
+            if ime in PREPOVEDANI_KLICI:
+                return False, f"klic '{ime}' ni dovoljen"
+    return True, ""
+
+
 # --- Nastavitve (lokalna datoteka, nikoli v git - .gitignore ima allowlist *) ---
 
 NASTAVITVE_POT = os.path.join(APP_DIR, "atma-nastavitve.json")
@@ -545,6 +574,7 @@ def nalozi_nastavitve() -> dict:
             zapisano = json.load(f)
         if isinstance(zapisano, dict):
             n.update({k: v for k, v in zapisano.items() if k in n})
+        n = validiraj_nastavitve(n)  # I3: neveljavne nastavitve se nikoli ne naložijo, pade na privzete
     except Exception:
         pass
     return n
@@ -560,6 +590,29 @@ TEME = {
     "temna": {"bg": "#1e1e1e", "panel": "#16181d", "fg": "#e6e6e6", "muted": "#9aa0aa", "accent": "#4f9cf9"},
     "svetla": {"bg": "#f4f4f6", "panel": "#ffffff", "fg": "#1a1a1a", "muted": "#5a5f6a", "accent": "#1a5fd0"},
 }
+
+
+def validiraj_nastavitve(n: dict) -> dict:
+    """I3 (notarsko pravilo za UI-stanje): app-lokalne nastavitve imajo pogodbo.
+    Vrne očiščen dict; ob neveljavni vrednosti vrže ValueError."""
+    if not isinstance(n, dict):
+        raise ValueError("nastavitve morajo biti objekt")
+    tema = n.get("tema", "temna")
+    if tema not in TEME:
+        raise ValueError(f"tema mora biti ena od: {', '.join(sorted(TEME))}")
+    pisava = int(n.get("pisava", 10))
+    if not 8 <= pisava <= 18:
+        raise ValueError("pisava mora biti med 8 in 18")
+    globina = int(n.get("globinaDrevesa", 12))
+    if not 4 <= globina <= 20:
+        raise ValueError("globinaDrevesa mora biti med 4 in 20")
+    return {
+        "tema": tema,
+        "pisava": pisava,
+        "globinaDrevesa": globina,
+        "samodejnoPreveri": bool(n.get("samodejnoPreveri", True)),
+        "projekt": str(n["projekt"]) if n.get("projekt") else None,
+    }
 
 # Igralni slog gumbov: vsako okno ima svojo barvo (clam tema omogoča barve)
 GUMB_STILI = {
@@ -1014,7 +1067,15 @@ class VnosKodeOkno(tk.Toplevel):
             if lang == "txt":
                 self.log(f"[txt] ni izvedeno, samo preverjeno: {len(code)} znakov, {code.count(chr(10)) + 1} vrstic")
                 return
-            cmd = [sys.executable, "-c", code] if lang == "python" else ["bash", "-c", code]
+            if lang == "python":
+                dovoljeno, razlog = ast_gate(code)
+                if not dovoljeno:
+                    self.log(f"[python] zavrnjeno z AST vrati (notarsko pravilo: izvedena koda ne sme pisati v projekt): {razlog}")
+                    return
+                cmd = [sys.executable, "-c", code]
+            else:
+                self.log("[bash] POZOR: bash ni omejen z AST vrati in lahko bere/piše kjerkoli v projektni mapi.")
+                cmd = ["bash", "-c", code]
             t0 = time.monotonic()
             proc = subprocess.run(cmd, capture_output=True, text=True, timeout=30, cwd=self.project_root)
             dt = time.monotonic() - t0
@@ -1140,6 +1201,9 @@ PRAVILA
   canon/ je samo za branje; celica = ena canon datoteka (naslov, opis, formula, ključne besede, vsebina)
   branje datotek je varno: pot ostane znotraj projekta; binarne/>1 MB samo označene, ne izpisane
   igra: poteza mora vsebovati celici pogoj+posledica (pravilo OSNOVE); dokaz mora kazati na obstoječ hash
+  notarsko pravilo: kar verify vidi, je resnica (A(s) <=> s ∈ V, glej docs/ARCHITECTURE.md); UI piše projektne
+  podatke SAMO prek TS CLI (izjeme: atma-nastavitve.json, atma-gui.err.log); "Izvedi lokalno" (python) je
+  AST-omejeno (brez import/open/eval/exec), bash pa teče z opozorilom
   ob napaki se izjema zapiše v pano okna - okno ne pade; ob zagonu prek pythonw se izjema zapiše v atma-gui.err.log
   verify na projektu BREZ LICENSE-MANIFEST javi FAIL (pečat OSNOVE manjka) - to je pričakovano, ne napaka projekta
 
@@ -1396,6 +1460,7 @@ class NastavitveOkno(tk.Toplevel):
         self.n["samodejnoPreveri"] = bool(self.auto_var.get())
         self.n["projekt"] = self.projekt_var.get().strip() or None
         try:
+            self.n = validiraj_nastavitve(self.n)
             shrani_nastavitve(self.n)
         except Exception as e:
             self.sporocilo.configure(text=f"NAPAKA: {e}")

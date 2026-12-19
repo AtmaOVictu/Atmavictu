@@ -86,5 +86,53 @@ class TestPomozneFunkcije(unittest.TestCase):
         self.assertGreater(drevo["steviloVozlisc"], 0)
 
 
+class TestNotarskoPravilo(unittest.TestCase):
+    """I1/I3: UI ne piše projektnih shramov direktno; izvedena python koda je AST-omejena; nastavitve imajo pogodbo."""
+
+    def test_ast_gate_dovoli_in_zavrne(self):
+        ok, _ = m.ast_gate("print(6*7)")
+        self.assertTrue(ok)
+        ok, _ = m.ast_gate("x = [i*i for i in range(10)]\nprint(sum(x))")
+        self.assertTrue(ok)
+        for koda in [
+            "import os",
+            "from os import path",
+            "open('book.workbench.json','w').write('{}')",
+            "eval('1+1')",
+            "exec('pass')",
+            "__import__('os')",
+            "x.__class__",
+            "breakpoint()",
+            "input()",
+            "print('",  # sintaksna napaka
+        ]:
+            ok, razlog = m.ast_gate(koda)
+            self.assertFalse(ok, koda)
+            self.assertTrue(razlog)
+
+    def test_validiraj_nastavitve(self):
+        n = m.validiraj_nastavitve({"tema": "svetla", "pisava": 12, "globinaDrevesa": 8, "samodejnoPreveri": False, "projekt": None})
+        self.assertEqual(n["tema"], "svetla")
+        self.assertFalse(n["samodejnoPreveri"])
+        with self.assertRaises(ValueError):
+            m.validiraj_nastavitve({"tema": "neznana"})
+        with self.assertRaises(ValueError):
+            m.validiraj_nastavitve({"tema": "temna", "pisava": 99})
+        with self.assertRaises(ValueError):
+            m.validiraj_nastavitve({"tema": "temna", "globinaDrevesa": 99})
+        with self.assertRaises(ValueError):
+            m.validiraj_nastavitve("ni objekt")
+
+    def test_ui_ne_pise_projektnih_shramb_direktno(self):
+        # I1, preverljivo z grep: edine pisne poti v atma-gui.py so NASTAVITVE_POT in err.log
+        with open(os.path.join(m.APP_DIR, "atma-gui.py"), encoding="utf-8") as f:
+            src = f.read()
+        for line in src.splitlines():
+            if "open(" in line and ('"w"' in line or "'w'" in line):
+                self.assertTrue("NASTAVITVE_POT" in line or "err.log" in line, line)
+        for shram in (m.MANIFEST, m.REGISTER, "igra.jsonl"):
+            self.assertNotIn(f'open({shram}', src)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
