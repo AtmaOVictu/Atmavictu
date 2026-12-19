@@ -49,7 +49,7 @@ def main() -> int:
     gui = m.AtmaGui(tmp)
     gui.withdraw()
     gui.update()
-    assert stevilo_gumbov(gui) >= 12, "manjkajo gumbi"
+    assert stevilo_gumbov(gui) >= 13, "manjkajo gumbi"
     print("glavno okno: gumbov =", stevilo_gumbov(gui), flush=True)
 
     odprti = []
@@ -57,6 +57,7 @@ def main() -> int:
         (gui.on_structure, "StrukturaOkno"),
         (gui.on_vnos, "VnosKodeOkno"),
         (gui.on_mapa, "MapaOkno"),
+        (gui.on_povezave, "PovezaveOkno"),
         (gui.on_drevo, "DrevoOkno"),
         (gui.on_oblak, "OblakOkno"),
         (gui.on_igra, "IgraOkno"),
@@ -98,6 +99,19 @@ def main() -> int:
     gui.update()
     assert "E = m c^2" in drevo.vsebina.get("1.0", "end")
     print("drevo: lenobno nalaganje + branje datoteke OK", flush=True)
+
+    # vnos kode: lokalna izvedba python kode (brez omrežja) mora izpisati rezultat
+    vnos = next(w for w in odprti if type(w).__name__ == "VnosKodeOkno")
+    vnos.jezik_var.set("python")
+    vnos.koda.insert("1.0", "print(6*7)")
+    vnos.izvedi()
+    gui.update()
+    assert "42" in vnos.log_txt.get("1.0", "end"), "izvedi ni izpisal rezultata"
+    vnos.jezik_var.set("txt")
+    vnos.izvedi()
+    gui.update()
+    assert "ni izvedeno" in vnos.log_txt.get("1.0", "end")
+    print("vnos kode: izvedi lokalno (python + txt) OK", flush=True)
 
     for w in odprti:
         w.destroy()

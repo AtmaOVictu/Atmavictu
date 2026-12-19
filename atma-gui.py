@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import threading
+import time
 import traceback
 import tkinter as tk
 from tkinter import filedialog, ttk
@@ -492,6 +493,43 @@ def cli_raw(*args: str) -> tuple[bool, str]:
     return proc.returncode == 0, (proc.stdout + proc.stderr).strip()
 
 
+def git_v(project_root: str, *args: str) -> tuple[bool, str]:
+    """git -C <root> <args> lokalno (brez omrežja za status/log/branch; remote -v samo izpiše). Vrne (ok, izpis)."""
+    try:
+        proc = subprocess.run(["git", "-C", project_root, *args], capture_output=True, text=True, timeout=15)
+        return proc.returncode == 0, (proc.stdout + proc.stderr).strip()
+    except FileNotFoundError:
+        return False, "git ni na PATH"
+    except subprocess.TimeoutExpired:
+        return False, "git ukaz je presegel 15 s"
+    except Exception as e:
+        return False, str(e)
+
+
+def gh_prs_odprti(project_root: str) -> tuple[bool, str]:
+    """Odprti PR-ji na GitHubu prek 'gh' (če je nameščen in prijavljen). Brez omrežja ne dela - to je izjema, ne pravilo."""
+    if shutil.which("gh") is None:
+        return False, "gh ni nameščen (brez njega ni vpogleda v GitHub PR-je)"
+    try:
+        proc = subprocess.run(
+            ["gh", "pr", "list", "--state", "open", "--json", "number,title,headRefName,url", "--limit", "20"],
+            capture_output=True, text=True, timeout=20, cwd=project_root,
+        )
+    except subprocess.TimeoutExpired:
+        return False, "gh je presegel 20 s (omrežje?)"
+    except Exception as e:
+        return False, str(e)
+    if proc.returncode != 0:
+        return False, (proc.stderr or proc.stdout).strip()[:300] or "gh ni prijavljen (gh auth login)"
+    try:
+        prs = json.loads(proc.stdout or "[]")
+    except Exception:
+        return False, "gh vrнул ne-JSON"
+    if not prs:
+        return True, "odprtih PR-jev ni"
+    return True, "\n".join(f"#{p['number']} [{p['headRefName']}] {p['title']}  {p['url']}" for p in prs)
+
+
 # --- Nastavitve (lokalna datoteka, nikoli v git - .gitignore ima allowlist *) ---
 
 NASTAVITVE_POT = os.path.join(APP_DIR, "atma-nastavitve.json")
@@ -931,14 +969,14 @@ class StrukturaOkno(tk.Toplevel):
 
 
 class VnosKodeOkno(tk.Toplevel):
-    """Vnos kode/teksta: knjiži v manifest prek TS jedra (capture), nato preglej manifest."""
+    """Vnos kode/teksta: lokalna izvedba (python/bash/txt) + knjiženje v manifest (capture)."""
 
     def __init__(self, master: tk.Tk, project_root: str) -> None:
         super().__init__(master)
         self.configure(bg=barve_od_mastera(master)["bg"])
         self.project_root = project_root
-        self.title("Atmavictu · vnos kode / teksta (knjiži v manifest)")
-        self.geometry("900x640")
+        self.title("Atmavictu · vnos kode / teksta (izvedi lokalno + knjiži v manifest)")
+        self.geometry("900x680")
         ttk.Label(self, text="Naslov vnosa:").pack(anchor="w", padx=8, pady=(8, 0))
         self.naslov_var = tk.StringVar()
         ttk.Entry(self, textvariable=self.naslov_var, width=80).pack(fill="x", padx=8)
@@ -947,9 +985,15 @@ class VnosKodeOkno(tk.Toplevel):
         self.koda.pack(fill="both", expand=True, padx=8)
         gumbi = ttk.Frame(self)
         gumbi.pack(fill="x", padx=8, pady=6)
-        ttk.Button(gumbi, text="Knjiži v manifest (capture)", command=self.knjizi).pack(side="left")
+        ttk.Label(gumbi, text="Jezik:").pack(side="left")
+        self.jezik_var = tk.StringVar(value="python")
+        ttk.Combobox(gumbi, textvariable=self.jezik_var, values=["python", "bash", "txt"], width=8, state="readonly").pack(side="left", padx=4)
+        ttk.Button(gumbi, text="Izvedi lokalno (30 s, brez omrežja)", command=self.izvedi).pack(side="left", padx=6)
+        ttk.Button(gumbi, text="Knjiži v manifest (capture)", command=self.knjizi).pack(side="left", padx=6)
+        self.shrani_var = tk.BooleanVar(value=False)
+        ttk.Checkbutton(gumbi, text="izhod shrani v manifest", variable=self.shrani_var).pack(side="left", padx=6)
         ttk.Button(gumbi, text="Osveži manifest", command=self.osvezi).pack(side="left", padx=6)
-        self.log_txt = tk.Text(self, height=10, font=("Consolas", 9), state="disabled")
+        self.log_txt = tk.Text(self, height=12, font=("Consolas", 9), state="disabled")
         self.log_txt.pack(fill="x", padx=8, pady=4)
         self.osvezi()
 
@@ -958,6 +1002,33 @@ class VnosKodeOkno(tk.Toplevel):
         self.log_txt.insert("end", msg.rstrip() + "\n")
         self.log_txt.see("end")
         self.log_txt.configure(state="disabled")
+
+    def izvedi(self) -> None:
+        """Lokalna izvedba prilepljene kode (brez omrežja, časovna omejitev 30 s)."""
+        lang = self.jezik_var.get()
+        code = self.koda.get("1.0", "end").rstrip("\n")
+        if not code.strip():
+            self.log("Izvedi: najprej prilepi kodo/tekst.")
+            return
+        try:
+            if lang == "txt":
+                self.log(f"[txt] ni izvedeno, samo preverjeno: {len(code)} znakov, {code.count(chr(10)) + 1} vrstic")
+                return
+            cmd = [sys.executable, "-c", code] if lang == "python" else ["bash", "-c", code]
+            t0 = time.monotonic()
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=30, cwd=self.project_root)
+            dt = time.monotonic() - t0
+            izhod = (proc.stdout + proc.stderr).strip()
+            self.log(f"[{lang}] exit={proc.returncode}, {dt:.2f} s\n{izhod[:4000]}")
+            if self.shrani_var.get():
+                naslov = (self.naslov_var.get().strip() or "vnos") + f" (izhod {lang})"
+                ok, out = cli_raw("capture", self.project_root, naslov, f"# izhod ({lang}, exit={proc.returncode})\n{izhod}")
+                self.log(("Izhod shranjen v manifest.\n" if ok else "Shranjevanje ni uspelo:\n") + out)
+        except subprocess.TimeoutExpired:
+            self.log(f"[{lang}] časovna omejitev 30 s presežena - ustavljeno.")
+        except Exception as e:
+            self.log(f"[{lang}] NAPAKA: {e}")
+        self.osvezi()
 
     def knjizi(self) -> None:
         naslov = self.naslov_var.get().strip() or "vnos"
@@ -974,6 +1045,59 @@ class VnosKodeOkno(tk.Toplevel):
             self.log(f"manifest napaka: {e}")
 
 
+class PovezaveOkno(tk.Toplevel):
+    """Povezave projekta: git (branch, remote, zadnji commiti, status) + GitHub (odprti PR-ji prek gh) + lokalna veriga.
+
+    Lokalni del (git log/status/branch, drevo, verify) deluje brez omrežja; samo 'gh pr list' potrebuje omrežje in prijavo.
+    """
+
+    def __init__(self, master: tk.Tk, project_root: str) -> None:
+        super().__init__(master)
+        self.configure(bg=barve_od_mastera(master)["bg"])
+        self.project_root = project_root
+        self.title("Atmavictu · povezave (git + GitHub)")
+        self.geometry("980x640")
+        top = ttk.Frame(self)
+        top.pack(fill="x", padx=8, pady=4)
+        ttk.Button(top, text="Osveži", command=self.osvezi).pack(side="left")
+        ttk.Label(top, text="lokalno: git + veriga; GitHub del prek gh (če je prijavljen)").pack(side="left", padx=10)
+        self.txt = tk.Text(self, wrap="word", font=("Consolas", 9))
+        self.txt.pack(fill="both", expand=True, padx=8, pady=4)
+        self.osvezi()
+
+    def _izpisi(self, s: str) -> None:
+        self.txt.insert("end", s + "\n")
+
+    def osvezi(self) -> None:
+        self.txt.delete("1.0", "end")
+        root = self.project_root
+        ok, br = git_v(root, "branch", "--show-current")
+        self._izpisi(f"branch: {br if ok else 'napaka: ' + br}")
+        ok, rem = git_v(root, "remote", "-v")
+        self._izpisi(f"remote:\n{rem if ok else 'napaka: ' + rem}")
+        ok, log = git_v(root, "log", "--oneline", "-8")
+        self._izpisi(f"zadnji commiti:\n{log if ok else 'napaka: ' + log}")
+        ok, st = git_v(root, "status", "--short")
+        n_sprem = len([l for l in st.splitlines() if l.strip()]) if ok else -1
+        self._izpisi(f"status: {'čisto' if ok and n_sprem == 0 else (f'{n_sprem} spremenjenih datotek' if ok else 'napaka: ' + st)}")
+        if ok and n_sprem > 0:
+            self._izpisi(st[:1500])
+        ok, prs = gh_prs_odprti(root)
+        self._izpisi(f"GitHub odprti PR-ji (gh):\n{prs if ok else '(ni na voljo: ' + prs + ')'}")
+        try:
+            d = cli_json("drevo", root, "1")
+            self._izpisi(f"drevo projekta (1. nivo): {d.get('stevilo', '?')} vozlišč")
+        except Exception as e:
+            self._izpisi(f"drevo: napaka ({e})")
+        if has_manifest(root):
+            ok_v, out_v = run_verify(root)
+            self._izpisi(f"veriga: {'PASS' if ok_v else 'FAIL'}")
+        else:
+            self._izpisi("veriga: brez manifesta (projekt še ni začet)")
+        reg = register_stats(root)
+        self._izpisi(f"register: {reg['vrstic']} dogodkov")
+
+
 MAPA_BESEDILO = """Mapa aplikacije - kaj počne Atmavictu in kako (vse lokalno, brez strežnika, strošek 0)
 
 ZAGON (edina datoteka za dvoklik)
@@ -982,7 +1106,10 @@ ZAGON (edina datoteka za dvoklik)
 
 GUMBI KONTROLNEGA OKNA (kaj kateri zares naredi)
   Struktura (python okno) -> veriga (verify), manifest, register, canon, besede, celice, igra, iskanje po vseh virih
-  Vnos kode (python okno) -> ZAJEM teksta/kode v manifest (capture). NE izvaja kode, NE sortira v poglavja.
+  Vnos kode (python okno) -> IZVEDE prilepljeno kodo LOKALNO (python/bash, 30 s, brez omrežja; txt samo preveri)
+                             in/ali ZAJAME tekst/kodo v manifest (capture). Izhod se lahko shrani v manifest.
+  Povezave (python okno)  -> kaj je na git/GitHubu: branch, remote, zadnji commiti, status, odprti PR-ji (gh),
+                             + lokalno drevo in veriga. Lokalni del deluje brez omrežja.
   Mapa (python okno)      -> ta razlaga
   Drevo (python okno)     -> projekt kot drevo; klik na datoteko prebere vsebino (varno, znotraj projekta)
   Oblak (python okno)     -> oblak ključnih besed iz canon; klik na besedo filtrira celice,
@@ -999,6 +1126,8 @@ GUMBI KONTROLNEGA OKNA (kaj kateri zares naredi)
 
 TOK PODATKOV (kar python okna zares počnejo)
   vnos (koda/tekst) -> capture -> incoming/<id>.txt + vhodni tekst v book.workbench.json
+  vnos + "Izvedi lokalno" -> proces lokalno (python: sys.executable -c, bash: bash -c; 30 s; brez omrežja;
+                             teče v projektni mapi); izhod po izbiri prek capture nazaj v manifest
   igra poteza        -> igra.jsonl (hash-vezana vrstica: previousHash + sha256)
   odlomki/vstavitve/poglavja -> samo še v exe UI (delovna miza), NE v python oknih
 
@@ -1018,12 +1147,15 @@ KAKO UPORABLJATI (korak za korakom)
   1. Dvoklik na atma-app.cmd -> odpre se to python kontrolno okno (edina datoteka, ki jo rabiš).
   2. Klikni "Preveri verigo" -> vidiš, ali je projekt začet in veriga cela (PASS) ali ne.
   3. "Struktura" -> mreža projekta: veriga, register, canon, besede, celice, igra, iskanje.
-  4. "Vnos kode" -> prilepiš tekst/kodo, klik "Knjiži v manifest" -> zajeto v incoming/ + manifest.
-  5. "Drevo" -> klikni na katerokoli datoteko projekta -> prebereš vsebino (varno, znotraj projekta).
-  6. "Oblak" -> klikni besedo -> vidiš, katere celice jo vsebujejo; dvojni klik odpre celico.
-  7. "Igra" -> sestavi potezo iz celic (pogoj+posledica), klik "Zapiši potezo" -> hash-vezano v igra.jsonl;
+  4. "Vnos kode" -> prilepiš tekst/kodo; "Izvedi lokalno" jo zažene v tej mapi (python/bash, 30 s, brez omrežja),
+     "Knjiži v manifest" pa jo zajame v incoming/ + manifest (po izbiri tudi izhod izvedbe).
+  5. "Povezave" -> vidiš, kaj izdelujeva na GitHubu: branch, remote, zadnji commiti, odprti PR-ji (prek gh),
+     poleg tega lokalno stanje verige in projekta.
+  6. "Drevo" -> klikni na katerokoli datoteko projekta -> prebereš vsebino (varno, znotraj projekta).
+  7. "Oblak" -> klikni besedo -> vidiš, katere celice jo vsebujejo; dvojni klik odpre celico.
+  8. "Igra" -> sestavi potezo iz celic (pogoj+posledica), klik "Zapiši potezo" -> hash-vezano v igra.jsonl;
      poteza "nova celica: X" igro razširi od znotraj; "Preveri verigo (sprejmi)" = sprejem poteze (PASS).
-  8. "Nastavitve" -> tema, pisava, globina drevesa, samodejna preverba, privzeti projekt.
+  9. "Nastavitve" -> tema, pisava, globina drevesa, samodejna preverba, privzeti projekt.
 
 ZAKAJ TA APLIKACIJA
   - VSE LOKALNO: brez strežnika, brez brskalnika, brez omrežja, strošek 0.
@@ -1075,6 +1207,7 @@ class AtmaGui(tk.Tk):
         gumb(bar, "Izberi projekt…", self.on_pick, "izberi").pack(fill="x", pady=2)
         gumb(bar, "Odpri mapo", self.on_open_dir, "izberi").pack(fill="x", pady=2)
         gumb(bar, "Odpri register", self.on_open_register, "izberi").pack(fill="x", pady=2)
+        gumb(bar, "Povezave - git + GitHub (python okno)", self.on_povezave, "oblak").pack(fill="x", pady=2)
         gumb(bar, "Igra - gojišče (python okno)", self.on_igra, "igra").pack(fill="x", pady=2)
         gumb(bar, "Drevo (python okno)", self.on_drevo, "drevo").pack(fill="x", pady=2)
         gumb(bar, "Oblak (python okno)", self.on_oblak, "oblak").pack(fill="x", pady=2)
@@ -1181,6 +1314,10 @@ class AtmaGui(tk.Tk):
     def on_mapa(self) -> None:
         MapaOkno(self, self.project_root)
         self.log("Odprto PYTHON okno MAPA - kaj aplikacija počne, mapirano in razloženo na enem mestu. Brez strežnika, strošek 0.")
+
+    def on_povezave(self) -> None:
+        PovezaveOkno(self, self.project_root)
+        self.log("Odprto PYTHON okno POVEZAVE - kaj je na git/GitHubu (branch, remote, commiti, odprti PR-ji prek gh) in kakšna je lokalna veriga. Lokalni del brez omrežja, strošek 0.")
 
     def on_vnos(self) -> None:
         VnosKodeOkno(self, self.project_root)
