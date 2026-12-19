@@ -1572,7 +1572,24 @@ class SimulacijaOkno(tk.Frame):
         self.canvas.pack(padx=8, pady=4)
         self.opis_lbl = ttk.Label(self, text="")
         self.opis_lbl.pack(anchor="w", padx=8)
+        self._seedano = False
         self.osvezi()
+
+    def _preveri_seed(self) -> None:
+        """Ob prvem odprtju, če ni še nobene celice: samodejno ustvari celice iz pogostih besed korpusa."""
+        if self._seedano:
+            return
+        self._seedano = True
+        try:
+            s = cli_json("slovar-seznam", self.project_root)
+            if s["stevilo"] > 0:
+                return
+            if self.stanje.get("celice"):
+                return
+            r = cli_json("simulacija", "ustvari-avto", self.project_root, "20", "2")
+            self.opis_lbl.configure(text=f"začetna vsebina: iz korpusa ustvarjenih celic: {len(r['ustvarjene'])} ({', '.join(r['ustvarjene'][:8])})")
+        except Exception:
+            pass
 
     def osvezi(self) -> None:
         try:
@@ -1580,6 +1597,7 @@ class SimulacijaOkno(tk.Frame):
         except Exception as e:
             self.stanje = {"celice": {}, "steviloKorakov": 0, "celiceSimulacije": []}
             self.opis_lbl.configure(text=f"napaka stanja: {e}")
+        self._preveri_seed()
         self._naris()
         try:
             _ok, out = igra_cli(self.project_root, "stanje")
