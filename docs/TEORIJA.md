@@ -49,6 +49,8 @@ Vsak atribut ni samo točka, ampak **spremeni pravila prehodov** δ:
 | spomin | pogostejši checkpointi: interval = max(5, floor(25 / (1 + floor(spomin/2)))) |
 | kaplja >= 3 | ob simbolu še h + 2 (ustvarjalnost hrani) |
 
+**Senca** (stranski učinek istih atributov): če je `steklo >= 3` ali `z < 0`, celica vsak korak sesa `h - 1` vsaki sosednji celici znotraj vidnega polja (`Chebyshev <= VIDNO_POLJE`) in sama dobi `h + 1` — poteza `senca: A -> B` v verigi. Senca je torej prostorsko omejena: deluje samo, kar vidiš.
+
 ## 4. Znanje je blagoslov in prekletstvo (formalno)
 
 Znanje z prinaša simbole (blagoslov), a hkrati pospešuje padec hrane (prekletstvo):

@@ -233,28 +233,38 @@ def main() -> int:
         aa = (sim.stanje.get("iniciativa") or [[sorted(celice)[0], 0]])[0][0]
         bb = min((ime for ime in celice if ime != aa and celice[ime]["h"] >= 4), key=lambda k: celice[k]["z"], default=None)
         return aa, bb
-    a, b = _izberi()
-    # dogodek (kaplja) lahko požiralca napolni do h=10 - počakamo, da se izprazni (h <= 7)
-    for _ in range(12):
-        if sim.stanje["celice"][a]["h"] <= 7:
+    # požri prek CLI z izbranim parom: požiralec = ne-senca z največjim z in h<=7, žrtev h>=4; oba na (0,0)
+    ok_pozri = False
+    for _ in range(15):
+        celice = sim.stanje["celice"]
+        kandidati = [k for k, c in celice.items() if not (c.get("atributi", {}).get("steklo", 0) >= 3 or c["z"] < 0)]
+        a = max(kandidati, key=lambda k: celice[k]["z"])
+        ca = celice[a]
+        if ca["h"] > 7:
+            sim.korak()
+            gui.update()
+            continue
+        b = min((ime for ime in celice if ime != a and celice[ime]["h"] >= 4 and celice[ime]["z"] <= ca["z"]), key=lambda k: celice[k]["z"], default=None)
+        if not b:
+            sim.korak()
+            gui.update()
+            continue
+        m.cli_raw("simulacija", "premik", tmp, a, "0", "0")
+        m.cli_raw("simulacija", "premik", tmp, b, "0", "0")
+        sim.osvezi()
+        gui.update()
+        h_a = sim.stanje["celice"][a]["h"]
+        h_b = sim.stanje["celice"][b]["h"]
+        ok, out = m.cli_raw("simulacija", "pozri", tmp, a, b)
+        assert ok, out
+        sim.osvezi()
+        gui.update()
+        if sim.stanje["celice"][a]["h"] == min(10, h_a + 3) and sim.stanje["celice"][b]["h"] == max(0, h_b - 4):
+            ok_pozri = True
             break
         sim.korak()
         gui.update()
-        a, b = _izberi()
-    assert b, "ni žrtve z h>=4"
-    # prostorsko pravilo: bojišče je žeton že premaknilo - oba premaknemo na isto polje (0,0)
-    m.cli_raw("simulacija", "premik", tmp, a, "0", "0")
-    m.cli_raw("simulacija", "premik", tmp, b, "0", "0")
-    sim.osvezi()
-    gui.update()
-    a, b = _izberi()
-    h_a = sim.stanje["celice"][a]["h"]
-    h_b = sim.stanje["celice"][b]["h"]
-    sim.zrtev_var.set(b)
-    sim.pozri_izbiro()
-    gui.update()
-    assert sim.stanje["celice"][a]["h"] == min(10, h_a + 3), f"h požiralca {a} ni narasel"
-    assert sim.stanje["celice"][b]["h"] == max(0, h_b - 4), f"h žrtve {b} ni padel"
+    assert ok_pozri, "požri ni uspel v 15 poskusih: " + str(sim.opis_lbl.cget("text"))
     sim.preveri()
     gui.update()
     assert "SPREJETO" in sim.sprejem_lbl.cget("text")

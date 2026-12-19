@@ -40,6 +40,11 @@ export function chebyshev(a: CelicaStanje, b: CelicaStanje): number {
 export function vidno(a: CelicaStanje, b: CelicaStanje): boolean {
   return chebyshev(a, b) <= VIDNO_POLJE;
 }
+
+/** Je celica "senca"? Senca sesa h sosednjih: visoko steklo (>=3, krhkost znanja) ali negativen z. */
+export function jeSenca(c: CelicaStanje): boolean {
+  return (c.atributi["steklo"] ?? 0) >= 3 || c.z < 0;
+}
 export const POKLICI: Record<string, string> = {
   "⊙": "vid", "⟡": "prerok", "∴": "sledenje", "∵": "vzrok", "λ": "alkimist",
   "π": "geometer", "∑": "analitik", "∆": "menjavač", "⊕": "vezalec", "∇": "iskalec",
@@ -191,6 +196,14 @@ export function stanjeIzVerige(root: string): SimulacijaStanje {
           uporabiUcinke(b, um[1]!.toLowerCase(), Number(um[2]));
         }
       }
+      continue;
+    }
+    m = /^senca:\s*(.+?)\s*->\s*(.+?)\s*$/.exec(pr);
+    if (m) {
+      const a = vzami(m[1]!.trim());
+      const b = vzami(m[2]!.trim());
+      a.h = Math.min(hMax(a), a.h + 1); // senca dobi
+      b.h = Math.max(0, b.h - 1); // sosed izgubi
       continue;
     }
     m = /^dogodek:\s*(.+?)\s+(.+?)\s+(.+?)\s*$/.exec(pr);
@@ -385,6 +398,14 @@ export function preveriCheckpointe(root: string): { stevilo: number; napake: str
       }
       continue;
     }
+    m = /^senca:\s*(.+?)\s*->\s*(.+?)\s*$/.exec(pr);
+    if (m) {
+      const a = vzami(m[1]!.trim());
+      const b = vzami(m[2]!.trim());
+      a.h = Math.min(hMax(a), a.h + 1); // senca dobi
+      b.h = Math.max(0, b.h - 1); // sosed izgubi
+      continue;
+    }
     m = /^dogodek:\s*(.+?)\s+(.+?)\s+(.+?)\s*$/.exec(pr);
     if (m) {
       const c = vzami(m[1]!.trim());
@@ -465,6 +486,17 @@ export async function korakSimulacije(root: string, seed: string): Promise<{ pot
     }
     dodajPotezoSim(root, `korak: ${ime} h=${h} z=${z} s=${s}`);
     poteze += 1;
+    // senca: celica z visokim steklom (>=3) ali negativnim z sesa h sosednjih v vidnem polju (vsaka poteza v verigi)
+    if (jeSenca(c)) {
+      for (const [drugo, cs] of Object.entries(st.celice)) {
+        if (drugo === ime) continue;
+        if (vidno(c, cs)) {
+          dodajPotezoSim(root, `senca: ${ime} -> ${drugo}`);
+          poteze += 1;
+          dogodki.push(`${ime} (senca) sesa h iz ${drugo} @(${cs.v},${cs.c})`);
+        }
+      }
+    }
     // dogodek na polju (seeded, deterministično za isti seed): kaplja / steklo / uganka na polju
     if (rng() < DOGODEK_VERJETNOST) {
       const vrsta = DOGODKI_POLJA[Math.floor(rng() * DOGODKI_POLJA.length)]!;
