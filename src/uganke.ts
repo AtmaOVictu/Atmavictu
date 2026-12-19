@@ -131,7 +131,7 @@ export async function odgovoriNaUganko(
       const p = await slovarPregled(root, celica);
       const znak = znakIzImplikacij(p.sovpadljive);
       if (znak === u.cilj) {
-        nagrada = nagrada.replace(/([hzs])\+(\d+)/g, (_m, k: string, n: string) => `${k}+${Number(n) * 2}`);
+        nagrada = nagrada.replace(/(\p{L}+)\+(\d+)/gu, (_m, k: string, n: string) => `${k}+${Number(n) * 2}`);
       }
     } catch {
       // celica brez znaka - nagrada ostane osnovna
@@ -140,7 +140,7 @@ export async function odgovoriNaUganko(
   dodajPotezo(root, `nagrada: ${id} | ${nagrada}`);
   let sporocilo = `pravilen odgovor! nagrada: ${nagrada}`;
   if (celica) {
-    const m = /^([hzs])\+(\d+)$/.exec(nagrada);
+    const m = /^(\p{L}+)\+(\d+)$/u.exec(nagrada);
     if (m) {
       dodajPotezo(root, `nagrada-ucinek: ${celica} ${m[1]!}+${m[2]}`);
       sporocilo += ` (učinek na ${celica}: ${nagrada})`;
