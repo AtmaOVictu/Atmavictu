@@ -41,6 +41,9 @@ pecati/
 !tsconfig.json
 !web/
 !web/**
+!atma-app.cmd
+!atma-gui.py
+!atma-gui.test.py
 
 # Lucius — ukazno telo ostaja javno; spomin in dosjeji so zasebni (PREMIK-2026-10-28)
 !lucius.cmd

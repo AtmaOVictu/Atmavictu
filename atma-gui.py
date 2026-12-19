@@ -988,7 +988,8 @@ PRAVILA
   canon/ je samo za branje; celica = ena canon datoteka (naslov, opis, formula, ključne besede, vsebina)
   branje datotek je varno: pot ostane znotraj projekta; binarne/>1 MB samo označene, ne izpisane
   igra: poteza mora vsebovati celici pogoj+posledica (pravilo OSNOVE); dokaz mora kazati na obstoječ hash
-  ob napaki se izjema zapiše v pano okna - okno ne pade
+  ob napaki se izjema zapiše v pano okna - okno ne pade; ob zagonu prek pythonw se izjema zapiše v atma-gui.err.log
+  verify na projektu BREZ LICENSE-MANIFEST javi FAIL (pečat OSNOVE manjka) - to je pričakovano, ne napaka projekta
 
 KAKO UPORABLJATI (korak za korakom)
   1. Dvoklik na atma-app.cmd -> odpre se to python kontrolno okno (edina datoteka, ki jo rabiš).
@@ -1252,6 +1253,12 @@ class NastavitveOkno(tk.Toplevel):
 
 
 def main() -> None:
+    # pythonw nima konzole: vsaka neujeta izjema se zapiše v atma-gui.err.log (lokalno, nikoli v git)
+    def _excepthook(t, v, tb):
+        with open(os.path.join(APP_DIR, "atma-gui.err.log"), "a", encoding="utf-8") as f:
+            f.write("".join(traceback.format_exception(t, v, tb)) + "\n")
+        sys.__excepthook__(t, v, tb)
+    sys.excepthook = _excepthook
     # Privzeti projekt je mapa aplikacije (kjer je ta skripta), ne trenutna mapa procesa:
     # bližnjica brez nastavljene "Start in" sicer teče iz C:\WINDOWS\System32.
     root = sys.argv[1] if len(sys.argv) > 1 else APP_DIR
