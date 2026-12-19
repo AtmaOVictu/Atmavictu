@@ -384,12 +384,27 @@ function runIgraCommand(command: Extract<AtmaCliCommand, { name: "igra" }>): str
   }
   if (command.subcommand === "met") {
     // verifiable met kocke: determinističen iz seed, zapisan kot poteza v verigo
+    // sreča (atribut celice, če je podana): sreča >= 3 podvoji sumo, sicer sešteje (sreča+suma)
     const rezultat = metKocke(command.pravilo, command.seed);
-    const pravilo = praviloMeta(rezultat.izraz, command.seed, rezultat);
+    let suma = rezultat.suma;
+    let srecaTxt = "";
+    const celicaMet = command.dokaz[0]; // igra met <root> <NdK> <seed> [celica]
+    if (celicaMet) {
+      const st = stanjeIzVerige(root);
+      const sreca = st.celice[celicaMet]?.atributi["sreca"] ?? 0;
+      if (sreca >= 3) {
+        suma = suma * 2;
+        srecaTxt = ` sreca=${sreca} (podvojeno x2)`;
+      } else if (sreca > 0) {
+        suma = suma + sreca;
+        srecaTxt = ` sreca=+${sreca}`;
+      }
+    }
+    const pravilo = praviloMeta(rezultat.izraz, command.seed, { ...rezultat, suma }) + srecaTxt;
     const entry = dodajPotezo(root, ["pogoj", "posledica"], pravilo);
     const chain = verifyIgraChain(root);
     return [
-      `MET: ${rezultat.izraz} seed=${rezultat.seed} = [${rezultat.rezultati.join(", ")}] suma=${rezultat.suma}`,
+      `MET: ${rezultat.izraz} seed=${rezultat.seed} = [${rezultat.rezultati.join(", ")}] suma=${suma}${srecaTxt ? ` (sreča: ${srecaTxt.trim()})` : ""}`,
       `POTEZA ZAPISANA: seq=${entry.seq} hash=${entry.hash}`,
       `IGRA VERIGA: ${chain.status} (potez: ${chain.steviloPotez})`,
     ].join("\n");
