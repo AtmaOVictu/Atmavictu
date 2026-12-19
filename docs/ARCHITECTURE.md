@@ -74,7 +74,48 @@ Sele nato pride service plast, ki zna:
 
 ### UI
 
-UI sele uporablja service plast. UI ne sme biti izvor resnice za relacije.
+UI sele uporablja service plast. UI ne sme biti izvor resnice za relacije; velja notarsko pravilo (spodaj).
+
+## Notarsko pravilo: verify kot edini arbiter
+
+Pravilo ima eno samo merilo in je zato preverljivo (se lahko zlomi, torej lahko tudi ščiti; pravilo, ki se ne more zlomiti, ne ščiti ničesar):
+
+```
+S    = množica vseh sprememb stanja projekta
+V    = podmnožica sprememb, ki jih `verify` vidi (manifest + hash-verige)
+A(s) = "s je avtoritativna"
+
+A(s)  <=>  s ∈ V        (resnica je natanko tisto, kar verify vidi; kar ne vidi, ne šteje)
+```
+
+Hash-veriga (append-only) definira V:
+
+```
+H_0 = SHA256("ATMA-GENESIS")
+H_i = SHA256(H_{i-1} || payload_i)
+verify = PASS  <=>  ∀ i ∈ {1..n}:  H_i == SHA256(H_{i-1} || p_i)
+```
+
+Cena preverjanja je O(n) na verigo, en sam deterministični prehod: ista stanja fajlov dajo vedno isti rezultat na vsakem stroju.
+
+Tok pisanja je enosmeren:
+
+```
+UI --ukaz--> Service (CLI) --write--> Manifest/Veriga --read--> UI
+```
+
+Dovoljeni pisci projektnih shramov so samo service plast: W ⊆ Service, UI ∉ W za projektne shrambe. UI sme pisati samo deklarirane app-lokalne fajle (`atma-nastavitve.json`, `atma-gui.err.log`), vsaka s shemo in validacijo ob nalaganju.
+
+Kill-test (ni skritega stanja):
+
+```
+s preživi kill + restart  <=>  s ∈ V
+```
+
+### Zakaj tako (in zakaj ne)
+
+- Da: pravilo je falsifikabilno (lahko se zlomi, zato lahko ščiti); arbiter je edini in odločljiv v O(n) brez interpretacije; UI ostane osnutek (draft), nikoli arhiv.
+- Ne / omejitve: verify preverja celovitost, ne semantiko (PASS pomeni "veriga cela", ne "odločitev dobra"); app-lokalno stanje UI je izvzeto po deklaraciji; vsak klik, ki odloča, mora takoj zapisati prek service plasti (sinhrona pisava stane čas).
 
 ### Tauri ali backend plast
 
