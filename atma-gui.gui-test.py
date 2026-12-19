@@ -215,7 +215,21 @@ def main() -> int:
     sim.preveri()
     gui.update()
     assert "SPREJETO" in sim.sprejem_lbl.cget("text"), sim.sprejem_lbl.cget("text")
-    print("simulacija: 5 korakov -> simbol + nadgradnja + SPREJETO OK", flush=True)
+    # pozri: prva celica po iniciativi požre izbrano žrtev -> h požiralca gor, h žrtve dol, veriga PASS
+    inici = sim.stanje.get("iniciativa") or []
+    a = inici[0][0]
+    b = next(ime for ime in sim.stanje["celice"] if ime != a)
+    h_a = sim.stanje["celice"][a]["h"]
+    h_b = sim.stanje["celice"][b]["h"]
+    sim.zrtev_var.set(b)
+    sim.pozri_izbiro()
+    gui.update()
+    assert sim.stanje["celice"][a]["h"] == min(10, h_a + 3), f"h požiralca {a} ni narasel"
+    assert sim.stanje["celice"][b]["h"] == max(0, h_b - 4), f"h žrtve {b} ni padel"
+    sim.preveri()
+    gui.update()
+    assert "SPREJETO" in sim.sprejem_lbl.cget("text")
+    print("simulacija: 5 korakov -> simbol + nadgradnja + pozri + SPREJETO OK", flush=True)
 
     for w in odprti:
         w.destroy()

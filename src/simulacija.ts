@@ -86,6 +86,15 @@ export function stanjeIzVerige(root: string): SimulacijaStanje {
       c.h = Math.min(H_MAX, c.h + 2);
       continue;
     }
+    m = /^pozri:\s*(.+?)\s+požre\s+(.+?)\s*$/.exec(pr);
+    if (m) {
+      const a = vzami(m[1]!.trim());
+      const b = vzami(m[2]!.trim());
+      a.h = Math.min(H_MAX, a.h + 3);
+      b.h = Math.max(0, b.h - 4);
+      b.z = Math.max(-99, b.z - 2);
+      continue;
+    }
     m = /^simbol:\s*(.+?)\s+(.+?)\s*$/.exec(pr);
     if (m) {
       const c = vzami(m[1]!.trim());
@@ -236,6 +245,15 @@ export function preveriCheckpointe(root: string): { stevilo: number; napake: str
     }
     m = /^nahrani:\s*(.+?)\s+(.+?)\s*$/.exec(pr);
     if (m) { vzami(m[1]!.trim()).h = Math.min(H_MAX, vzami(m[1]!.trim()).h + 2); continue; }
+    m = /^pozri:\s*(.+?)\s+požre\s+(.+?)\s*$/.exec(pr);
+    if (m) {
+      const a = vzami(m[1]!.trim());
+      const b = vzami(m[2]!.trim());
+      a.h = Math.min(H_MAX, a.h + 3);
+      b.h = Math.max(0, b.h - 4);
+      b.z = Math.max(-99, b.z - 2);
+      continue;
+    }
     m = /^simbol:\s*(.+?)\s+(.+?)\s*$/.exec(pr);
     if (m) { const c = vzami(m[1]!.trim()); c.s += 1; c.simboli.push(m[2]!.trim()); continue; }
     m = /^nova celica:\s*(.+?)\s*$/.exec(pr);
@@ -321,6 +339,14 @@ export async function simuliraj(root: string, seed: string, n: number): Promise<
 export function nahrani(root: string, celica: string, vir: string): IgraPoteza {
   normalizirajBesedo(celica);
   return dodajPotezoSim(root, `nahrani: ${normalizirajBesedo(celica)} ${vir}`.slice(0, 500));
+}
+
+/** Celica A požre celico B: A.h += 3, B.h -= 4, B.z -= 2 (vse hash-vezano v verigo). */
+export function pozri(root: string, a: string, b: string): IgraPoteza {
+  const wa = normalizirajBesedo(a);
+  const wb = normalizirajBesedo(b);
+  if (wa === wb) throw new Error("celica ne more požreti same sebe");
+  return dodajPotezoSim(root, `pozri: ${wa} požre ${wb}`);
 }
 
 /** Avtomatska gradnja celic: iz pogostih besed korpusa (>= minZadetkov), največ limit; obstoječe preskoči. */

@@ -1559,6 +1559,10 @@ class SimulacijaOkno(tk.Frame):
         ttk.Entry(top, textvariable=self.nove_var, width=18).pack(side="left")
         ttk.Button(top, text="Ustvari shrambe", command=self.ustvari).pack(side="left", padx=4)
         ttk.Button(top, text="Avto iz korpusa (pogoste besede)", command=self.ustvari_avto).pack(side="left", padx=4)
+        self.zrtev_var = tk.StringVar()
+        self.zrtev_cb = ttk.Combobox(top, textvariable=self.zrtev_var, width=12, state="readonly")
+        self.zrtev_cb.pack(side="left", padx=(10, 2))
+        ttk.Button(top, text="Izbrana celica požre žrtev", command=self.pozri_izbiro).pack(side="left", padx=4)
         self.veriga_lbl = ttk.Label(top, text="veriga: ?")
         self.veriga_lbl.pack(side="left", padx=8)
         self.sprejem_lbl = ttk.Label(top, text="")
@@ -1608,6 +1612,7 @@ class SimulacijaOkno(tk.Frame):
         inici = self.stanje.get("iniciativa") or []
         cp = self.stanje.get("checkpointi") or {}
         kar = self.stanje.get("karakterji") or []
+        self.zrtev_cb["values"] = sorted(self.stanje.get("celice", {}).keys())
         red = ", ".join(f"{ime}:{v}" for ime, v in inici[:6])
         kar_txt = " | ".join(f"{k['ime']} ({k['titula'] or '?'}, {k['rod']}, {k['poklic']}, starost {k['starost']})" for k in kar[:4])
         self.opis_lbl.configure(
@@ -1632,6 +1637,19 @@ class SimulacijaOkno(tk.Frame):
             self.opis_lbl.configure(text=f"avto: ustvarjenih {len(r['ustvarjene'])}, preskočenih {r['preskocene']} | {', '.join(r['ustvarjene'][:10])}")
         except Exception as e:
             self.opis_lbl.configure(text=f"ustvari-avto napaka: {e}")
+        self.osvezi()
+
+    def pozri_izbiro(self) -> None:
+        a = (self.stanje.get("iniciativa") or [[None, 0]])[0][0]
+        b = self.zrtev_var.get().strip()
+        if not a or not b or a == b:
+            self.opis_lbl.configure(text="pozri: izberi žrtev (prva celica po iniciativi požre izbrano)")
+            return
+        try:
+            r = cli_json("simulacija", "pozri", self.project_root, a, b)
+            self.opis_lbl.configure(text=f"poteza: {r['pravilo']}")
+        except Exception as e:
+            self.opis_lbl.configure(text=f"pozri napaka: {e}")
         self.osvezi()
 
     def korak(self) -> None:
