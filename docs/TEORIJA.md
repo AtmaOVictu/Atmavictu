@@ -60,14 +60,17 @@ ob koraku:  h' = max(0, h - D(c)),  z' = z + 1 (če h' > 0), sicer z - 1
 
 D(c) narašča z z: več znanja pomeni hitrejši padec h. To je matematično ista ideja kot "spoznanje boli".
 
-## 5. Interakcija je simetričen prehod
+## 5. Interakcija je simetričen prehod, prostorsko pogojen
 
 Vsaka interakcija z drugo celico nagradi **obe**:
 
 ```
 δ(s, interakcija(A, B, u))  →  u se uporabi na A IN na B   (npr. z+1 h+1 na obe)
-pogoji: A != B, obe obstajata v verigi, u je seznam atribut+N
+pogoji: A != B, obe obstajata v verigi, u je seznam atribut+N,
+        Chebyshev(A,B) = max(|Δv|, |Δs|) <= VIDNO_POLJE (3)   <- prostorsko pravilo
 ```
+
+Isto prostorsko pravilo velja za požri: `δ(s, pozri(A,B))` velja le, če sta A in B znotraj vidnega polja. Polje torej ni samo risba - je del prehodne funkcije: razdalja med celicama odloča, katere poteze sploh obstajajo.
 
 ## 6. Determinizem in zmaga
 
