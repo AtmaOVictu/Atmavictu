@@ -176,13 +176,27 @@ export function preberiPoteze(root: string): IgraPoteza[] {
   return out;
 }
 
-/** Validacija poteze po pravilih OSNOVE (skupna za dodajPotezo in simulirajPotezo). */
+/** Meta-celice, ki so jih že zapisane poteze dodale igri od znotraj ("nova celica: X"). */
+export function metaCelice(root: string): string[] {
+  const out: string[] = [];
+  for (const p of preberiPoteze(root)) {
+    const pravilo = typeof p.pravilo === "string" ? p.pravilo : "";
+    if (pravilo.startsWith("nova celica:")) {
+      const ime = pravilo.slice("nova celica:".length).trim();
+      if (ime.length > 0 && !out.includes(ime)) out.push(ime);
+    }
+  }
+  return out;
+}
+
+/** Validacija poteze po pravilih OSNOVE (skupna za dodajPotezo in simulirajPotezo).
+ *  Dovoljene celice = zapečatene v OSNOVI + meta-celice, ki so jih prejšnje poteze dodale igri. */
 export function validirajPotezo(root: string, celice: string[], pravilo: string, dokaz: string[], znani: string[]): void {
   const osnova = loadOsnova(root);
-  const dovoljene = osnova.celice;
+  const dovoljene = [...osnova.celice, ...metaCelice(root)];
   if (celice.length === 0) throw new Error("poteza potrebuje vsaj eno celico");
   for (const c of celice) {
-    if (!dovoljene.includes(c)) throw new Error(`neznana celica '${c}' - ni zapečatena v ${OSNOVA_FILE}`);
+    if (!dovoljene.includes(c)) throw new Error(`neznana celica '${c}' - ni v ${OSNOVA_FILE} niti med meta-celicami verige`);
   }
   const pravila = osnova.pravila;
   for (const r of pravila.poteza_rabiti_celice ?? []) {
