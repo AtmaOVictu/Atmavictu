@@ -84,20 +84,24 @@ Učinek: `A.h += 3`, `B.h -= 4`, `B.z -= 2`. Skupaj `-1`: požiranje izgublja en
 7. **Izvoz**: `materializiraj` (poglavje iz vstavitev v datoteko), `slovar-shrani` (beseda v celico),
    **Kronika** (zgodovina berljivo), **Drevo** (datoteke projekta).
 
-Igra nima konca - teče, dokler teče; "zmaga" je rast znanja/symbolov/rojevanje in izvoz
-(knjiga, slovar). Vsak trenutek je preverljiv nazaj (veriga + checkpointi).
+Igra nima konca - teče, dokler teče; "zmaga" je, ko ena celica zbere vse simbole (kroglje):
+takrat se zapiše poteza `zmaga: <celica> (vsi simboli ...)` (cilj igre: zbirati zanimive kroglje,
+ki vsebujejo celice). Znanje je hkrati blagoslov in prekletstvo: vsak korak h pade za
+`1 + floor(z/10)` (več znanja -> hitrejša lakota). Vsak trenutek je preverljiv nazaj (veriga + checkpointi).
 
 ## Katalog dejanj: kaj je mogoče storiti in na kakšen način
 
 | Dejanje | Učinek | Pogoji | Kako (CLI) | Kako (GUI) |
 |---|---|---|---|---|
 | Korak | h-1, z±1 vsem celicam; prag/rojevanje/checkpoint | - | `simulacija korak <root> [seed]` | Simulacija: Korak / Simuliraj 10 / Samodejno |
-| Nahrani | h += 2 (max 10) | celica obstaja | `simulacija nahrani <root> <celica> <vir>` | (prek CLI; vir je beseda) |
+| Nahrani | h += 2 (max H_MAX + konstitucija) | celica obstaja | `simulacija nahrani <root> <celica> <vir>` | (prek CLI; vir je beseda) |
 | Požri | A.h+3, B.h-4, B.z-2 | A.h<=7, A.z>=B.z, B.h>=4, A!=B | `simulacija pozri <root> <A> <B>` | Simulacija: izberi žrtev + gumb |
 | Premik | pozicija na polju | celica obstaja | `igra poteza <root> "premik: X na (v,s)" pogoj,posledica` | Bojišče: klik žeton, klik polje |
 | Met kocke | determinističen met (seed) v verigo | - | `igra met <root> <NdK> <seed>` | Igra: vnos met + gumb |
 | Urok | gumb s funkcijo (klic sešteje učinek) | - | `igra poteza <root> "urok: ime \| učinek" pogoj,posledica` | Igra: ustvari urok, klik gumba |
 | Nova celica | razširi igro od znotraj (meta) | max 50 celic | `igra poteza <root> "nova celica: X" pogoj,posledica` | samodejno ob rojevanju |
+| Vzdevek | celici damo ime iz zgodovine (karakter: ime = vzdevek, original ostane) | celica obstaja | `simulacija vzdevek <root> <celica> <ime>` | Simulacija: karakterji (prikaz imena) |
+| Interakcija | OBE celici dobijta nagrado (npr. z+1 h+1) | obe obstajata, A!=B | `simulacija interakcija <root> <A> <B> [ucinek]` | (prek CLI; učinek je atribut+N) |
 | Ustvari celice | shrambe za besede | beseda veljavna | `simulacija ustvari <root> b1,b2` / `ustvari-avto <root> [limit] [min]` | Simulacija: vnos + Ustvari / Avto |
 | Vnos vsebine | manifest + incoming/ | - | `capture <root> <naslov> <besedilo>` | Vnos kode: prilepi + Knjiži |
 | Izvedi lokalno | zažene kodo (30 s, brez omrežja) | python: AST-vrata | (brez CLI - varno izvajanje) | Vnos kode: Izvedi lokalno |
@@ -148,6 +152,32 @@ Vsaka celica ima `atributi` (slovar točk). Nagrade ugank lahko krijejo kateriko
 | steklo | glass shard | deli razbitega stekla (krhkost/spomini) |
 
 Katerikoli atribut se da zbirati - seznam je odprt (nov atribut nastane ob prvi nagradi).
+
+Atributi, ki spreminjajo pravila igre (ne samo zbirajo točke) - vsak atribut ima svoj učinek (formule v `docs/TEORIJA.md` §3):
+
+- **konstitucija** dvigne zgornjo mejo hrane celice: `hMax = H_MAX + konstitucija`.
+- **inteligenca** zniža prag znanja: `prag = max(1, 5 - floor(int/2))` (pametnejša prej zbira simbole).
+- **modrost** mehča prekletstvo znanja: decay `h` se zmanjša za `floor(modrost/5)`.
+- **spretnost >= 3** zmanjša decay za 1; **steklo >= 3** poveča decay za 1 (krhkost).
+- **karizma** daje bonus na nagrade ugank: `+floor(karizma/3)` (`z+2` postane `z+3` pri karizma 3).
+- **sreča >= 3** podvoji met kocke.
+- **moč** omogoči požiranje močnejšega (A.moč >= B.moč + 3).
+- **vera >= 3** zmanjša izgubo znanja pri požiranju (2 -> 1).
+- **spomin** daje pogostejše checkpointe: interval `max(5, floor(25/(1+floor(spomin/2))))`.
+- **kaplja >= 3** ob simbolu še `h + 2` (ustvarjalnost hrani).
+
+**Interakcija** je simetrična: `interakcija: A B u` nagradi OBE celici (vsaka interakcija z drugo osebo prinese nagrado tudi drugi).
+
+## Uganke kot dogodki s pogoji (odvisni od atributov in zgodovine)
+
+Uganka lahko zahteva pogoje, zato je vsak dogodek odvisen od predhodnih dejanj:
+
+- `minLvl=N`: odgovor je mogoč šele po N korakih simulacije (lvl = število korakov).
+- `potrebno=<id>`: najprej mora biti odgovorjena druga uganka (zaporedje dialogov).
+- `cilj=<znak>`: če znak celice ustreza cilju, se nagrada podvoji.
+
+CLI: `quest ustvari <root> <id> | <vprasanje> | <odgovor> | <nagrada> [cilj=znak] [minLvl=N] [potrebno=id]`.
+Če pogoj ni izpolnjen, odgovor zavrne BREZ poteze (veriga ostane cela).
 
 ## Pravila koherence
 
