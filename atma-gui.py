@@ -1543,6 +1543,7 @@ class SimulacijaOkno(tk.Toplevel):
         self.nove_var = tk.StringVar()
         ttk.Entry(top, textvariable=self.nove_var, width=18).pack(side="left")
         ttk.Button(top, text="Ustvari shrambe", command=self.ustvari).pack(side="left", padx=4)
+        ttk.Button(top, text="Avto iz korpusa (pogoste besede)", command=self.ustvari_avto).pack(side="left", padx=4)
         self.veriga_lbl = ttk.Label(top, text="veriga: ?")
         self.veriga_lbl.pack(side="left", padx=8)
         self.sprejem_lbl = ttk.Label(top, text="")
@@ -1591,10 +1592,12 @@ class SimulacijaOkno(tk.Toplevel):
             c.create_text(x1, y0 + 4, text=f"s={n}", fill="#e6e6e6", font=("Consolas", 7), anchor="ne")
         inici = self.stanje.get("iniciativa") or []
         cp = self.stanje.get("checkpointi") or {}
+        kar = self.stanje.get("karakterji") or []
         red = ", ".join(f"{ime}:{v}" for ime, v in inici[:6])
+        kar_txt = " | ".join(f"{k['ime']} ({k['titula'] or '?'}, {k['rod']}, {k['poklic']}, starost {k['starost']})" for k in kar[:4])
         self.opis_lbl.configure(
             text=f"celic: {len(celice)}, korakov: {self.stanje.get('steviloKorakov', 0)}, checkpointi: {cp.get('stevilo', 0)} "
-                 f"| potezni red: {red} | zeleno = hrana h, rumeno = znanje z, s = simboli"
+                 f"| potezni red: {red}\nkarakterji: {kar_txt}\nzeleno = hrana h, rumeno = znanje z, s = simboli"
         )
 
     def ustvari(self) -> None:
@@ -1606,6 +1609,14 @@ class SimulacijaOkno(tk.Toplevel):
             self.opis_lbl.configure(text=f"ustvarjene: {', '.join(r['ustvarjene']) or '-'} | preskočene: {', '.join(r['preskocene']) or '-'}")
         except Exception as e:
             self.opis_lbl.configure(text=f"ustvari napaka: {e}")
+        self.osvezi()
+
+    def ustvari_avto(self) -> None:
+        try:
+            r = cli_json("simulacija", "ustvari-avto", self.project_root, "50", "3")
+            self.opis_lbl.configure(text=f"avto: ustvarjenih {len(r['ustvarjene'])}, preskočenih {r['preskocene']} | {', '.join(r['ustvarjene'][:10])}")
+        except Exception as e:
+            self.opis_lbl.configure(text=f"ustvari-avto napaka: {e}")
         self.osvezi()
 
     def korak(self) -> None:

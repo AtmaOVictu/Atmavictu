@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-import { korakSimulacije, nahrani, simuliraj, stanjeIzVerige, preveriCheckpointe, iniciativa, ustvariCelice, PRAG_ZNANJA, H_MAX, CHECKPOINT_K } from "./simulacija.js";
+import { korakSimulacije, nahrani, simuliraj, stanjeIzVerige, preveriCheckpointe, iniciativa, ustvariCelice, ustvariAvto, karakterji, PRAG_ZNANJA, H_MAX, CHECKPOINT_K } from "./simulacija.js";
 import { slovarShrani } from "./slovar.js";
 import { verifyIgraChain } from "./igraChain.js";
 
@@ -161,6 +161,59 @@ test("ustvariCelice: več shrambe naenkrat, obstoječe preskoči, simulacija te�
       assert.ok(st.celice[ime]!.s >= 1, `celica ${ime} mora imeti simbol po pragu`);
     }
     assert.equal(verifyIgraChain(root).status, "PASS");
+  } finally {
+    await rm(root, { force: true, recursive: true });
+  }
+});
+
+test("ustvariAvto: celice iz pogostih besed korpusa (prag), obstoječe preskoči", async () => {
+  const root = await pripraviProjekt(); // canon ima energija (3×), delo (2×), sposobnost, opravljanja...
+  try {
+    const r = await ustvariAvto(root, 50, 1);
+    assert.ok(r.preskocene >= 1, "energija že obstaja -> preskočena");
+    assert.ok(!r.ustvarjene.includes("energija"), "energija že obstaja, ne sme biti ponovno ustvarjena");
+    assert.ok(r.ustvarjene.length >= 1, `ustvarjene: ${r.ustvarjene}`);
+    // z minZadetkov=1000 ničesar ne ustvari
+    const r2 = await ustvariAvto(root, 50, 1000);
+    assert.equal(r2.ustvarjene.length, 0);
+    assert.equal(r2.obravnavane, 0);
+  } finally {
+    await rm(root, { force: true, recursive: true });
+  }
+});
+
+test("samodejno rojevanje: ob dvojnem pragu celica rodi novo celico (poteza 'nova celica')", async () => {
+  const root = await pripraviProjekt();
+  try {
+    // nahrani vsak korak, da h ne pade na 0 in znanje zares raste do dvojnega praga
+    for (let i = 0; i < PRAG_ZNANJA * 2 + 2; i++) {
+      await korakSimulacije(root, `rodi:${i}`);
+      nahrani(root, "energija", "delo");
+    }
+    const { preberiPoteze } = await import("./igraChain.js");
+    const nova = preberiPoteze(root).filter((p) => String(p.pravilo).startsWith("nova celica:"));
+    assert.ok(nova.length >= 1, "mora obstajati poteza 'nova celica:'");
+    const st = stanjeIzVerige(root);
+    const rojena = String(nova[0]!.pravilo).replace("nova celica:", "").trim();
+    assert.ok(st.celice[rojena], `rojena celica '${rojena}' mora biti v stanju`);
+    assert.equal(verifyIgraChain(root).status, "PASS");
+  } finally {
+    await rm(root, { force: true, recursive: true });
+  }
+});
+
+test("karakterji: ime, titula/rod iz znaka, poklic iz simbola, starost iz korakov", async () => {
+  const root = await pripraviProjekt();
+  try {
+    await simuliraj(root, "kar", PRAG_ZNANJA);
+    const st = stanjeIzVerige(root);
+    const k = karakterji(st, { energija: "energijski" });
+    const e = k.find((x) => x.ime === "energija")!;
+    assert.equal(e.titula, "energijski");
+    assert.equal(e.rod, "rod energijski");
+    assert.ok(e.poklic !== "učenjak", "po pragu mora imeti poklic iz simbola");
+    assert.equal(e.starost, st.steviloKorakov);
+    assert.ok(e.simboli.length >= 1);
   } finally {
     await rm(root, { force: true, recursive: true });
   }
