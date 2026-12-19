@@ -14,9 +14,29 @@ import { celicePregled, listCanon, najdiCanonKoren, poisciVse, tokeniziraj } fro
 
 const STOP_BESEDE = new Set([
   "in", "je", "da", "na", "se", "so", "ki", "v", "za", "z", "s", "o", "a", "pa", "še", "že", "kot",
-  "ampak", "ter", "že", "bi", "bil", "bila", "bilo", "bom", "boš", "ne", "ni", "tudi", "še", "čez", "pri", "po",
-  "the", "and", "of", "to", "in", "is", "it", "for", "on", "with",
+  "ampak", "ter", "bi", "bil", "bila", "bilo", "bom", "boš", "ne", "ni", "tudi", "čez", "pri", "po", "do", "ob",
+  "the", "and", "of", "to", "in", "is", "it", "for", "on", "with", "as", "at", "by", "an", "or", "are", "was",
+  "were", "be", "been", "has", "have", "had", "do", "does", "did", "but", "not", "this", "that", "these", "those",
+  "just", "only", "also", "can", "will", "would", "should", "could", "may", "might", "shall", "from", "into",
+  "about", "over", "under", "between", "through", "during", "before", "after", "up", "down", "out", "off",
 ]);
+
+/** Preslikava pogostih samostalnikov v pridevniško obliko (znak celice iz implikacij). */
+const ZNAK_MAPA: Record<string, string> = {
+  ogenj: "ognjen",
+  voda: "vodn",
+  zemlja: "zemeljsk",
+  zrak: "zračen",
+  led: "leden",
+  kamen: "kamnit",
+  drevo: "lesnat",
+  sonce: "svetel",
+  tema: "temen",
+  energija: "energijski",
+  znanje: "modr",
+  veriga: "vezan",
+  hash: "zapečaten",
+};
 
 export function normalizirajBesedo(beseda: string): string {
   const w = beseda.trim().toLowerCase();
@@ -42,9 +62,17 @@ export interface SlovarPregled {
   steviloZadetrov: number;
   zadetki: { vir: string; pot: string; predogled: string }[];
   sovpadljive: Array<[string, number]>;
+  znak: string | null;
   celice: { datoteka: string; naslov: string; opis: string; formula: string; kljucneBesede: Array<[string, number]> }[];
   shranjenaPot: string;
   shranjeno: boolean;
+}
+
+/** Znak celice iz implikacij: najpogostejša sovpadajoča beseda -> pridevnik (če je v zemljevidu, sicer ~beseda). */
+export function znakIzImplikacij(sovpadljive: Array<[string, number]>): string | null {
+  const top = sovpadljive[0];
+  if (!top) return null;
+  return ZNAK_MAPA[top[0]] ?? `~${top[0]}`;
 }
 
 export async function slovarPregled(root: string, beseda: string): Promise<SlovarPregled> {
@@ -93,6 +121,7 @@ export async function slovarPregled(root: string, beseda: string): Promise<Slova
     steviloZadetrov: iskanje.stevilo,
     zadetki: iskanje.zadetki.slice(0, 30),
     sovpadljive,
+    znak: znakIzImplikacij(sovpadljive),
     celice,
     shranjenaPot,
     shranjeno,
@@ -114,6 +143,7 @@ export function značajniListMarkdown(p: SlovarPregled, opis: string): string {
   const vrstice: string[] = [];
   vrstice.push(`# ${p.beseda}`, "", "> značajni list besede (Atmavictu slovar)", "");
   vrstice.push("## Opis", "", opis.trim() || "(še ni opisa - dopolni ga ob shranjevanju)", "");
+  vrstice.push("## Znak (iz implikacij)", "", p.znak ? `**${p.znak}**` : "(še ni znaka - premalo podatkov)", "");
   vrstice.push("## Lastnosti (sovpadajoče besede v korpusu - kaj beseda implicira)", "");
   for (const [w, n] of p.sovpadljive) vrstice.push(`- ${w} ×${n}`);
   if (p.sovpadljive.length === 0) vrstice.push("- (v korpusu ni sovpadajočih besed)");
