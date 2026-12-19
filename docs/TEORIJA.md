@@ -79,3 +79,74 @@ Vse naključje izhaja iz seedov: `rng = mulberry32(SHA256(seed))` - isti seed, i
 - **Logična koherenca**: poteza brez izpolnjenih pogojev ne obstaja; veriga ostane cela. Ni "tihega" stanja.
 - **Igra, ki se gradi od znotraj**: nove celice, vzdevki, uganke in atributi so sami poteze - igra raste z igranjem, a vsaka rast je zapisana.
 - Omejitev (pošteno): verify preverja verigo in pečat, ne pa vsebine slovar/*.md (te so samo sha256 referencirane v potezah nadgradnje).
+
+## 8. Praksa s primeri (dejanski izhodi CLI, projekt z LICENSE-OSNOVA)
+
+Ustvari projekt in celici iz slovarja:
+
+```
+node build/src/atmaCli.js slovar-shrani <root> energija "Sposobnost opravljanja dela."
+node build/src/atmaCli.js simulacija ustvari <root> energija,delo ""
+# -> {"ustvarjene":["delo"],"preskocene":["energija"]}
+```
+
+Korak je poteza z logično uro (nikoli pravi čas):
+
+```
+node build/src/atmaCli.js simulacija korak <root> demo
+# igra.jsonl, seq 1:
+# {"seq":1,"pravilo":"korak: delo h=9 z=1 s=0","occurredAt":"tick:1",
+#  "previousHash":"000...0","hash":"a6a82c0be612..."}
+```
+
+Stanje po 5 korakih (prag znanja P=5 je bil presežen -> simbol in nadgradnja shrambe):
+
+```
+node build/src/atmaCli.js simulacija stanje <root>
+# energija: (h=5, z=0, s=1, simboli=['⟡']),  delo: (h=5, z=0, s=1, simboli=['⊕'])
+```
+
+Interakcija nagradi OBE celici (eno poteza, dva učinka ob replayu):
+
+```
+node build/src/atmaCli.js simulacija interakcija <root> energija delo "z+1 h+1"
+# -> poteza "interakcija: energija delo z+1 h+1"
+# stanje potem: energija (h=6, z=3, s=1), delo enako +1/+1
+```
+
+Vzdevek spremeni ime karakterja (original ostane v verigi):
+
+```
+node build/src/atmaCli.js simulacija vzdevek <root> energija iskra
+# karakterji: [('delo','vezalec',{}), ('iskra','prerok',{})]   <- ime = vzdevek
+```
+
+Uganka z dogodkovnim pogojem (odgovor šele po 3 korakih):
+
+```
+node build/src/atmaCli.js quest ustvari <root> "q1 | Koliko je 1+2? | 3 | z+2 | minLvl=3"
+node build/src/atmaCli.js quest odgovori <root> q1 3 energija
+# -> {"pravilno":true,"nagrada":"z+2"} + potezi "nagrada: q1 | z+2" in "nagrada-ucinek: energija z+2"
+# pred izpolnjenim pogojem: {"pravilno":false,"sporocilo":"pogoj ni izpolnjen: potreben lvl 3 ..."}
+```
+
+Preverjanje verige (acceptor):
+
+```
+node build/src/atmaCli.js igra stanje <root>
+# IGRA VERIGA: PASS (potez: 19)   ZADNJI HASH: 502beb95...
+```
+
+Formule atributov na konkretnem primeru (celica z z=10, modrost=5, spretnost=3, steklo=3):
+
+```
+decay = max(0, 1 + floor(10/10) - floor(5/5) - 1 + 1) = 1   -> h pade za 1, ne za 2
+prag  = max(1, 5 - floor(inteligenca/2));  inteligenca=4 -> prag=3 (simbol že po 3 korakih)
+```
+
+## 9. Kako teorija usmerja prakso (smer igre)
+
+- Ker je stanje funkcija verige, **UI ne rabi vedeti ničesar o stanju** - bere `simulacija stanje`, piše samo prek CLI. Zato lahko okna menjamo (okno/zavihek), ne da bi ogrozili podatke.
+- Ker je vsaka poteza pogojena, **napake ne obstajajo tiho**: zavrnjena poteza ne pusti sledi, `verify` vidi vsako luknjo v verigi.
+- Ker so atributi modifikatorji δ, **nova pravila dodajamo kot nove funkcije nad istim stanjem** (npr. prostorsko pravilo: pogoj na Chebyshev razdalji med (v,c) celic), ne kot nov format podatkov.
+- Ker je znanje prekletstvo (decay raste z z), **optimalna strategija ni nabiranje z, ampak ravnotežje**: nahranjevanje, interakcije (oboje nagrajeni) in pravočasno rojevanje novih celic.
