@@ -159,6 +159,7 @@ class IgraOkno(tk.Toplevel):
 
     def __init__(self, master: tk.Tk, project_root: str) -> None:
         super().__init__(master)
+        self.configure(bg=barve_od_mastera(master)["bg"])
         self.project_root = project_root
         self.title("Atmavictu · igra (gojišče: ward) - python okno")
         self.geometry("780x600")
@@ -369,11 +370,89 @@ def cli_raw(*args: str) -> tuple[bool, str]:
     return proc.returncode == 0, (proc.stdout + proc.stderr).strip()
 
 
+# --- Nastavitve (lokalna datoteka, nikoli v git - .gitignore ima allowlist *) ---
+
+NASTAVITVE_POT = os.path.join(APP_DIR, "atma-nastavitve.json")
+
+def privzete_nastavitve() -> dict:
+    return {"tema": "temna", "pisava": 10, "globinaDrevesa": 12, "samodejnoPreveri": True, "projekt": None}
+
+
+def nalozi_nastavitve() -> dict:
+    n = privzete_nastavitve()
+    try:
+        with open(NASTAVITVE_POT, encoding="utf-8") as f:
+            zapisano = json.load(f)
+        if isinstance(zapisano, dict):
+            n.update({k: v for k, v in zapisano.items() if k in n})
+    except Exception:
+        pass
+    return n
+
+
+def shrani_nastavitve(n: dict) -> None:
+    with open(NASTAVITVE_POT, "w", encoding="utf-8") as f:
+        json.dump(n, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
+
+TEME = {
+    "temna": {"bg": "#1e1e1e", "panel": "#16181d", "fg": "#e6e6e6", "muted": "#9aa0aa", "accent": "#4f9cf9"},
+    "svetla": {"bg": "#f4f4f6", "panel": "#ffffff", "fg": "#1a1a1a", "muted": "#5a5f6a", "accent": "#1a5fd0"},
+}
+
+# Igralni slog gumbov: vsako okno ima svojo barvo (clam tema omogoča barve)
+GUMB_STILI = {
+    "exe": ("#8a2f2f", "#ffffff"),
+    "struktura": ("#1a5fd0", "#ffffff"),
+    "vnos": ("#1e7a34", "#ffffff"),
+    "mapa": ("#5a5f6a", "#ffffff"),
+    "veriga": ("#0e7c7b", "#ffffff"),
+    "osvezi": ("#0e7c7b", "#ffffff"),
+    "izberi": ("#444a55", "#ffffff"),
+    "igra": ("#8a6d00", "#ffffff"),
+    "drevo": ("#7a4a00", "#ffffff"),
+    "oblak": ("#6a3fb5", "#ffffff"),
+    "nastavitve": ("#2c2f36", "#ffd75e"),
+}
+
+
+def nastavi_slog(tema: str) -> dict:
+    """Nastavi ttk temo 'clam' in barvne sloge gumbov. Vrne barvno shemo teme."""
+    barve = TEME.get(tema, TEME["temna"])
+    st = ttk.Style()
+    try:
+        st.theme_use("clam")
+    except Exception:
+        pass
+    st.configure("TFrame", background=barve["bg"])
+    st.configure("TLabel", background=barve["bg"], foreground=barve["fg"])
+    st.configure("TLabelframe", background=barve["bg"], foreground=barve["fg"])
+    st.configure("TLabelframe.Label", background=barve["bg"], foreground=barve["fg"])
+    st.configure("TButton", background=barve["panel"], foreground=barve["fg"])
+    st.configure("TCheckbutton", background=barve["bg"], foreground=barve["fg"])
+    st.configure("TRadiobutton", background=barve["bg"], foreground=barve["fg"])
+    st.configure("TEntry", fieldbackground=barve["panel"], foreground=barve["fg"])
+    for ime, (bg, fg) in GUMB_STILI.items():
+        st.configure(f"{ime}.TButton", background=bg, foreground=fg)
+        st.map(f"{ime}.TButton", background=[("active", bg), ("pressed", bg)], foreground=[("active", fg)])
+    return barve
+
+
+def gumb(parent, besedilo: str, ukaz, slog: str, **kw) -> ttk.Button:
+    return ttk.Button(parent, text=besedilo, command=ukaz, style=f"{slog}.TButton", **kw)
+
+
+def barve_od_mastera(master) -> dict:
+    return getattr(master, "barve", None) or TEME["temna"]
+
+
 class CelicaOkno(tk.Toplevel):
     """Okno ene celice znanja: naslov, opis, formula, ključne besede in celotna vsebina."""
 
     def __init__(self, master: tk.Tk, project_root: str, pot: str) -> None:
         super().__init__(master)
+        self.configure(bg=barve_od_mastera(master)["bg"])
         self.project_root = project_root
         self.pot = pot
         self.title(f"Atmavictu · celica: {pot}")
@@ -419,6 +498,7 @@ class DrevoOkno(tk.Toplevel):
 
     def __init__(self, master: tk.Tk, project_root: str) -> None:
         super().__init__(master)
+        self.configure(bg=barve_od_mastera(master)["bg"])
         self.project_root = project_root
         self.title("Atmavictu · drevo projekta (branje dokumentov)")
         self.geometry("1150x720")
@@ -452,8 +532,11 @@ class DrevoOkno(tk.Toplevel):
 
     def osvezi(self) -> None:
         self.tree.delete(*self.tree.get_children())
+        globina = 12
+        if hasattr(self.master, "nastavitve"):
+            globina = int(self.master.nastavitve.get("globinaDrevesa", 12))
         try:
-            d = cli_json("drevo", self.project_root, "12")
+            d = cli_json("drevo", self.project_root, str(globina))
         except Exception as e:
             self.vsebina.delete("1.0", "end")
             self.vsebina.insert("end", f"Napaka: {e}")
@@ -538,6 +621,7 @@ class OblakOkno(tk.Toplevel):
 
     def __init__(self, master: tk.Tk, project_root: str) -> None:
         super().__init__(master)
+        self.configure(bg=barve_od_mastera(master)["bg"])
         self.project_root = project_root
         self.title("Atmavictu · oblak besed (celice znanja)")
         self.geometry("1000x720")
@@ -617,6 +701,7 @@ class StrukturaOkno(tk.Toplevel):
 
     def __init__(self, master: tk.Tk, project_root: str) -> None:
         super().__init__(master)
+        self.configure(bg=barve_od_mastera(master)["bg"])
         self.project_root = project_root
         self.title("Atmavictu · struktura (mreža)")
         self.geometry("1000x720")
@@ -702,6 +787,7 @@ class VnosKodeOkno(tk.Toplevel):
 
     def __init__(self, master: tk.Tk, project_root: str) -> None:
         super().__init__(master)
+        self.configure(bg=barve_od_mastera(master)["bg"])
         self.project_root = project_root
         self.title("Atmavictu · vnos kode / teksta (knjiži v manifest)")
         self.geometry("900x640")
@@ -778,6 +864,23 @@ PRAVILA
   branje datotek je varno: pot ostane znotraj projekta; binarne/>1 MB samo označene, ne izpisane
   igra: poteza mora vsebovati celici pogoj+posledica (pravilo OSNOVE); dokaz mora kazati na obstoječ hash
   ob napaki se izjema zapiše v pano okna - okno ne pade
+
+KAKO UPORABLJATI (korak za korakom)
+  1. Dvoklik na atma-app.cmd -> odpre se to python kontrolno okno (edina datoteka, ki jo rabiš).
+  2. Klikni "Preveri verigo" -> vidiš, ali je projekt začet in veriga cela (PASS) ali ne.
+  3. "Struktura" -> mreža projekta: veriga, register, canon, besede, celice, igra, iskanje.
+  4. "Vnos kode" -> prilepiš tekst/kodo, klik "Knjiži v manifest" -> zajeto v incoming/ + manifest.
+  5. "Drevo" -> klikni na katerokoli datoteko projekta -> prebereš vsebino (varno, znotraj projekta).
+  6. "Oblak" -> klikni besedo -> vidiš, katere celice jo vsebujejo; dvojni klik odpre celico.
+  7. "Igra" -> sestavi potezo iz celic (pogoj+posledica), klik "Zapiši potezo" -> hash-vezano v igra.jsonl.
+  8. "Nastavitve" -> tema, pisava, globina drevesa, samodejna preverba, privzeti projekt.
+
+ZAKAJ TA APLIKACIJA
+  - VSE LOKALNO: brez strežnika, brez brskalnika, brez omrežja, strošek 0.
+  - Vse je PREVERLJIVO: veriga dogodkov in poteze so hash-vezane (sha256); "Preveri verigo" preveri vse.
+  - Znanje je v celicah (canon/): vsaka celica ima naslov, opis, formulo in ključne besede.
+  - Igra (gojišče) gradi logiko korak za korakom: vsaka poteza je zapisana in jo lahko preveri kdorkoli.
+  - Ničesar se ne izgubi tiho: vsaka napaka se zapiše (pano okna, register), nič ni molče prepisano.
 """
 
 
@@ -786,6 +889,7 @@ class MapaOkno(tk.Toplevel):
 
     def __init__(self, master: tk.Tk, project_root: str) -> None:
         super().__init__(master)
+        self.configure(bg=barve_od_mastera(master)["bg"])
         self.title("Atmavictu · mapa aplikacije")
         self.geometry("900x640")
         txt = tk.Text(self, wrap="word", font=("Consolas", 10))
@@ -797,35 +901,42 @@ class MapaOkno(tk.Toplevel):
 class AtmaGui(tk.Tk):
     def __init__(self, project_root: str) -> None:
         super().__init__()
-        self.title("Atmavictu")
+        self.nastavitve = nalozi_nastavitve()
+        if self.nastavitve.get("projekt"):
+            project_root = self.nastavitve["projekt"]
+        self.title("Atmavictu - lokalna aplikacija (igralni slog)")
+        self.barve = nastavi_slog(self.nastavitve.get("tema", "temna"))
         self.project_root = project_root
-        self.configure(bg="#1e1e1e")
+        self.configure(bg=self.barve["bg"])
+        pisava = int(self.nastavitve.get("pisava", 10))
 
-        tk.Label(self, text="Atmavictu - lokalna aplikacija", font=("TkDefaultFont", 14, "bold"), bg="#1e1e1e", fg="#e6e6e6").pack(pady=(10, 2))
-        tk.Label(self, text=f"projekt: {project_root}", wraplength=560, bg="#1e1e1e", fg="#9aa0aa").pack(pady=2)
+        tk.Label(self, text="Atmavictu - lokalna aplikacija", font=("TkDefaultFont", 15, "bold"), bg=self.barve["bg"], fg=self.barve["accent"]).pack(pady=(10, 2))
+        tk.Label(self, text=f"projekt: {project_root}", wraplength=560, bg=self.barve["bg"], fg=self.barve["muted"]).pack(pady=2)
 
         bar = ttk.Frame(self)
         bar.pack(pady=6)
-        ttk.Button(bar, text="Zaženi aplikacijo (exe)", command=self.on_start).grid(row=0, column=0, padx=4)
-        ttk.Button(bar, text="Struktura (python okno)", command=self.on_structure).grid(row=0, column=1, padx=4)
-        ttk.Button(bar, text="Vnos kode (python okno)", command=self.on_vnos).grid(row=0, column=2, padx=4)
-        ttk.Button(bar, text="Mapa (python okno)", command=self.on_mapa).grid(row=0, column=3, padx=4)
-        ttk.Button(bar, text="Preveri verigo", command=self.on_verify).grid(row=0, column=4, padx=4)
-        ttk.Button(bar, text="Osveži podatke", command=self.on_refresh).grid(row=0, column=5, padx=4)
-        ttk.Button(bar, text="Izberi projekt…", command=self.on_pick).grid(row=0, column=6, padx=4)
-        ttk.Button(bar, text="Odpri mapo", command=self.on_open_dir).grid(row=0, column=7, padx=4)
-        ttk.Button(bar, text="Odpri register", command=self.on_open_register).grid(row=0, column=8, padx=4)
-        ttk.Button(bar, text="Igra - gojišče (python okno)", command=self.on_igra).grid(row=0, column=9, padx=4)
-        ttk.Button(bar, text="Drevo (python okno)", command=self.on_drevo).grid(row=0, column=10, padx=4)
-        ttk.Button(bar, text="Oblak (python okno)", command=self.on_oblak).grid(row=0, column=11, padx=4)
+        gumb(bar, "Zaženi aplikacijo (exe)", self.on_start, "exe").grid(row=0, column=0, padx=4)
+        gumb(bar, "Struktura (python okno)", self.on_structure, "struktura").grid(row=0, column=1, padx=4)
+        gumb(bar, "Vnos kode (python okno)", self.on_vnos, "vnos").grid(row=0, column=2, padx=4)
+        gumb(bar, "Mapa (python okno)", self.on_mapa, "mapa").grid(row=0, column=3, padx=4)
+        gumb(bar, "Preveri verigo", self.on_verify, "veriga").grid(row=0, column=4, padx=4)
+        gumb(bar, "Osveži podatke", self.on_refresh, "osvezi").grid(row=0, column=5, padx=4)
+        gumb(bar, "Izberi projekt…", self.on_pick, "izberi").grid(row=0, column=6, padx=4)
+        gumb(bar, "Odpri mapo", self.on_open_dir, "izberi").grid(row=0, column=7, padx=4)
+        gumb(bar, "Odpri register", self.on_open_register, "izberi").grid(row=0, column=8, padx=4)
+        gumb(bar, "Igra - gojišče (python okno)", self.on_igra, "igra").grid(row=0, column=9, padx=4)
+        gumb(bar, "Drevo (python okno)", self.on_drevo, "drevo").grid(row=0, column=10, padx=4)
+        gumb(bar, "Oblak (python okno)", self.on_oblak, "oblak").grid(row=0, column=11, padx=4)
+        gumb(bar, "Nastavitve", self.on_nastavitve, "nastavitve").grid(row=0, column=12, padx=4)
 
-        self.stats = tk.Text(self, height=8, width=76, state="disabled", bg="#16181d", fg="#e6e6e6")
+        self.stats = tk.Text(self, height=8, width=76, state="disabled", bg=self.barve["panel"], fg=self.barve["fg"], font=("Consolas", pisava))
         self.stats.pack(padx=10, pady=4, fill="x")
-        self.status = tk.Text(self, height=10, width=76, state="disabled", bg="#1e1e1e", fg="#e6e6e6")
+        self.status = tk.Text(self, height=10, width=76, state="disabled", bg=self.barve["bg"], fg=self.barve["fg"], font=("Consolas", pisava))
         self.status.pack(padx=10, pady=4, fill="both", expand=True)
 
         self.log("Pripravljen.")
-        self.on_verify()
+        if self.nastavitve.get("samodejnoPreveri", True):
+            self.on_verify()
         self.on_refresh()
         threading.Thread(target=self._ensure_build_bg, daemon=True).start()
 
@@ -940,6 +1051,74 @@ class AtmaGui(tk.Tk):
     def on_oblak(self) -> None:
         OblakOkno(self, self.project_root)
         self.log("Odprto PYTHON okno OBLAK - oblak ključnih besed iz celic znanja; klik na besedo filtrira celice, dvojni klik na celico odpre njeno okno. Brez strežnika, strošek 0.")
+
+    def on_nastavitve(self) -> None:
+        NastavitveOkno(self, self.project_root)
+        self.log("Odprto okno NASTAVITVE - tema, pisava, globina drevesa, samodejna preverba, privzeti projekt. Shranjeno lokalno (atma-nastavitve.json), nikoli v git.")
+
+
+class NastavitveOkno(tk.Toplevel):
+    """Nastavitve aplikacije: tema, velikost pisave, globina drevesa, samodejna preverba, privzeti projekt."""
+
+    def __init__(self, master: AtmaGui, project_root: str) -> None:
+        super().__init__(master)
+        self.configure(bg=barve_od_mastera(master)["bg"])
+        self.master_gui = master
+        self.n = dict(master.nastavitve)
+        self.title("Atmavictu · nastavitve")
+        self.geometry("520x420")
+        self.configure(bg=master.barve["bg"])
+
+        okvir = ttk.LabelFrame(self, text="Nastavitve (shranijo se lokalno v atma-nastavitve.json)")
+        okvir.pack(fill="both", expand=True, padx=10, pady=10)
+
+        ttk.Label(okvir, text="Tema:").grid(row=0, column=0, sticky="w", padx=6, pady=6)
+        self.tema_var = tk.StringVar(value=self.n.get("tema", "temna"))
+        ttk.Radiobutton(okvir, text="temna (igralna)", variable=self.tema_var, value="temna").grid(row=0, column=1, sticky="w")
+        ttk.Radiobutton(okvir, text="svetla", variable=self.tema_var, value="svetla").grid(row=0, column=2, sticky="w")
+
+        ttk.Label(okvir, text="Velikost pisave:").grid(row=1, column=0, sticky="w", padx=6, pady=6)
+        self.pisava_var = tk.IntVar(value=int(self.n.get("pisava", 10)))
+        ttk.Spinbox(okvir, from_=8, to=18, textvariable=self.pisava_var, width=6).grid(row=1, column=1, sticky="w")
+
+        ttk.Label(okvir, text="Globina drevesa:").grid(row=2, column=0, sticky="w", padx=6, pady=6)
+        self.globina_var = tk.IntVar(value=int(self.n.get("globinaDrevesa", 12)))
+        ttk.Spinbox(okvir, from_=4, to=20, textvariable=self.globina_var, width=6).grid(row=2, column=1, sticky="w")
+
+        self.auto_var = tk.BooleanVar(value=bool(self.n.get("samodejnoPreveri", True)))
+        ttk.Checkbutton(okvir, text="samodejno preveri verigo ob zagonu", variable=self.auto_var).grid(row=3, column=0, columnspan=3, sticky="w", padx=6, pady=6)
+
+        ttk.Label(okvir, text="Privzeti projekt:").grid(row=4, column=0, sticky="w", padx=6, pady=6)
+        self.projekt_var = tk.StringVar(value=self.n.get("projekt") or project_root)
+        ttk.Entry(okvir, textvariable=self.projekt_var, width=44).grid(row=4, column=1, columnspan=2, sticky="w", padx=2)
+        ttk.Button(okvir, text="Izberi…", command=self._izberi_projekt).grid(row=4, column=3, padx=4)
+
+        ttk.Button(okvir, text="Shrani nastavitve", command=self.shrani).grid(row=5, column=0, columnspan=2, sticky="w", padx=6, pady=10)
+        self.sporocilo = ttk.Label(okvir, text="")
+        self.sporocilo.grid(row=5, column=2, columnspan=2, sticky="w", padx=6)
+
+    def _izberi_projekt(self) -> None:
+        izbrano = filedialog.askdirectory(initialdir=self.projekt_var.get() or APP_DIR, title="Izberi privzeti projekt")
+        if izbrano:
+            self.projekt_var.set(izbrano)
+
+    def shrani(self) -> None:
+        self.n["tema"] = self.tema_var.get()
+        self.n["pisava"] = int(self.pisava_var.get())
+        self.n["globinaDrevesa"] = int(self.globina_var.get())
+        self.n["samodejnoPreveri"] = bool(self.auto_var.get())
+        self.n["projekt"] = self.projekt_var.get().strip() or None
+        try:
+            shrani_nastavitve(self.n)
+        except Exception as e:
+            self.sporocilo.configure(text=f"NAPAKA: {e}")
+            return
+        self.master_gui.nastavitve = dict(self.n)
+        self.master_gui.barve = nastavi_slog(self.n["tema"])
+        self.master_gui.configure(bg=self.master_gui.barve["bg"])
+        self.configure(bg=self.master_gui.barve["bg"])
+        self.master_gui.log(f"Nastavitve shranjene: tema={self.n['tema']}, pisava={self.n['pisava']}, globina={self.n['globinaDrevesa']}, samodejna preverba={self.n['samodejnoPreveri']}, projekt={self.n['projekt']}")
+        self.sporocilo.configure(text="Shranjeno.")
 
 
 def main() -> None:
