@@ -18,7 +18,11 @@ export interface Materializacija {
 }
 
 function zavarovanaPot(projectRoot: string, chapterPath: string): string {
-  if (isAbsolute(chapterPath) || chapterPath.split(/[\\/]/).includes("..")) {
+  if (
+    isAbsolute(chapterPath) ||
+    /^[A-Za-z]:[\\/]/.test(chapterPath) || // Windows pogon (npr. C:/...) na katerikoli platformi
+    chapterPath.split(/[\\/]/).includes("..")
+  ) {
     throw new Error(`targetChapterPath mora biti relativna pot znotraj projekta: ${chapterPath}`);
   }
   const root = resolve(projectRoot);

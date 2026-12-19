@@ -74,7 +74,8 @@ test("materializirajPoglavje: pot izven projekta je zavrnjena", async () => {
   const root = await pripraviProjektZCepom();
   try {
     await assert.rejects(() => materializirajPoglavje(root, "../ven.md"), /znotraj projekta|iz projekta/);
-    await assert.rejects(() => materializirajPoglavje(root, "C:/absolutna.md"), /relativna pot/);
+    await assert.rejects(() => materializirajPoglavje(root, "/absolutna.md"), /relativna pot/);
+    await assert.rejects(() => materializirajPoglavje(root, "C:/absolutna.md"), /relativna pot/); // neodvisno od platforme
   } finally {
     await rm(root, { force: true, recursive: true });
   }
