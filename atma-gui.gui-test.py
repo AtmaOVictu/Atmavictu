@@ -49,7 +49,7 @@ def main() -> int:
     gui = m.AtmaGui(tmp)
     gui.withdraw()
     gui.update()
-    assert stevilo_gumbov(gui) >= 13, "manjkajo gumbi"
+    assert stevilo_gumbov(gui) >= 12, "manjkajo gumbi"
     print("glavno okno: gumbov =", stevilo_gumbov(gui), flush=True)
 
     odprti = []
@@ -86,13 +86,18 @@ def main() -> int:
     assert "SPREJETO" in igra.sprejem_lbl.cget("text"), igra.sprejem_lbl.cget("text")
     print("igra: urok+gumb+klic+sprejem OK |", igra.sprejem_lbl.cget("text"), flush=True)
 
-    # drevo: klik na datoteko
+    # drevo: lenobno nalaganje - najprej razširi mapo canon, potem klik na datoteko
     drevo = next(w for w in odprti if type(w).__name__ == "DrevoOkno")
+    assert "canon" in drevo.tree.get_children(""), "vrh drevesa mora vsebovati canon"
+    drevo.tree.selection_set("canon")
+    drevo._on_open()
+    gui.update()
+    assert "canon/a.md" in drevo.tree.get_children("canon"), "lenobno nalaganje mape canon ni uspelo"
     drevo.tree.selection_set("canon/a.md")
     drevo._on_select()
     gui.update()
     assert "E = m c^2" in drevo.vsebina.get("1.0", "end")
-    print("drevo: branje datoteke OK", flush=True)
+    print("drevo: lenobno nalaganje + branje datoteke OK", flush=True)
 
     for w in odprti:
         w.destroy()

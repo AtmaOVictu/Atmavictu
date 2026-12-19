@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-import { besedePregled, beriDatoteko, celicePregled, drevoProjekta, listCanon, poisciVse, tokeniziraj } from "./canonPregled.js";
+import { besedePregled, beriDatoteko, celicePregled, drevoOtroci, drevoProjekta, listCanon, poisciVse, tokeniziraj } from "./canonPregled.js";
 
 async function narediProjekt(): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), "canon-pregled-"));
@@ -94,6 +94,23 @@ test("drevoProjekta ignorira .git in node_modules", async () => {
     assert.ok(!json.includes(".git"));
     assert.ok(!json.includes("node_modules"));
     assert.ok(!json.includes("skrivaj"));
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("drevoOtroci vrne samo en nivo mape (lenobno nalaganje)", async () => {
+  const root = await narediProjekt();
+  try {
+    const vrh = await drevoOtroci(root, "");
+    assert.ok(vrh.some((v) => v.ime === "canon" && v.vrsta === "mapa"));
+    assert.ok(vrh.some((v) => v.ime === "src" && v.vrsta === "mapa"));
+    assert.ok(!vrh.some((v) => v.ime === ".git" || v.ime === "node_modules"));
+    const otrociCanon = await drevoOtroci(root, "canon");
+    assert.deepEqual(otrociCanon.map((v) => v.ime), ["a.md", "b.md"]);
+    assert.ok(otrociCanon[0]?.velikost !== undefined && (otrociCanon[0]?.velikost ?? 0) > 0);
+    await assert.rejects(drevoOtroci(root, "../ven"));
+    await assert.rejects(drevoOtroci(root, "canon/a.md"));
   } finally {
     await rm(root, { recursive: true, force: true });
   }
