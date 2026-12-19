@@ -1360,6 +1360,47 @@ class KronikaOkno(tk.Toplevel):
             self.txt.insert("end", v + "\n")
 
 
+class BesedaOkno(tk.Toplevel):
+    """Ločeno okno ene shranjene besede (slovar/<beseda>.md): značajni list + varni eval formule."""
+
+    def __init__(self, master: tk.Tk, project_root: str, pot: str) -> None:
+        super().__init__(master)
+        self.configure(bg=barve_od_mastera(master)["bg"])
+        self.project_root = project_root
+        self.pot = pot
+        self.title(f"Atmavictu · beseda: {pot}")
+        self.geometry("820x640")
+        vrh = ttk.Frame(self)
+        vrh.pack(fill="x", padx=8, pady=(8, 0))
+        ttk.Button(vrh, text="Izračunaj formulo (varni eval)", command=self.izracunaj_formulo).pack(side="left")
+        self.formula_lbl = ttk.Label(vrh, text="")
+        self.formula_lbl.pack(side="left", padx=10)
+        self.txt = tk.Text(self, wrap="word", font=("Consolas", 10))
+        self.txt.pack(fill="both", expand=True, padx=8, pady=8)
+        self.osvezi()
+
+    def osvezi(self) -> None:
+        self.txt.delete("1.0", "end")
+        try:
+            v = cli_json("beri", self.project_root, self.pot)
+            self.txt.insert("end", v.get("vsebina") or "(prazno)")
+        except Exception as e:
+            self.txt.insert("end", f"napaka: {e}")
+
+    def izracunaj_formulo(self) -> None:
+        try:
+            r = cli_json("formula", self.project_root, self.pot)
+        except Exception as e:
+            self.formula_lbl.configure(text=f"napaka: {e}")
+            return
+        if r.get("napaka"):
+            self.formula_lbl.configure(text=f"formula: NAPAKA: {r['napaka']}")
+        elif r.get("rezultat") is not None:
+            self.formula_lbl.configure(text=f"{r['formula']} = {r['rezultat']}")
+        else:
+            self.formula_lbl.configure(text="beseda nima math formule")
+
+
 class SlovarOkno(tk.Toplevel):
     """Slovar: vsaka beseda ima svojo celico (značajni list). Iščeš besedo -> analiza, kaj implicira
     (zadetki, sovpadljive besede, povezane canon celice); 'Shrani kot celico' zapiše slovar/<beseda>.md prek CLI."""
@@ -1390,10 +1431,16 @@ class SlovarOkno(tk.Toplevel):
         ttk.Button(top, text="Osveži seznam", command=self.osvezi_seznam).pack(side="left", padx=4)
         glavni = ttk.Frame(self)
         glavni.pack(fill="both", expand=True, padx=8, pady=4)
-        self.seznam_lst = tk.Listbox(glavni, width=28, font=("Consolas", 9))
-        self.seznam_lst.pack(side="left", fill="y")
+        levo = ttk.Frame(glavni)
+        levo.pack(side="left", fill="y")
+        ttk.Label(levo, text="pogoste besede (dvojni klik = išči):").pack(anchor="w")
+        self.seznam_lst = tk.Listbox(levo, width=26, height=14, font=("Consolas", 9))
+        self.seznam_lst.pack(fill="x")
         self.seznam_lst.bind("<Double-Button-1>", self._dbl_beseda)
-        ttk.Label(glavni, text=" pogoste besede korpusa (dvojni klik = išči):").pack(side="left", anchor="n")
+        ttk.Label(levo, text="shranjene besede (dvojni klik = svoje okno):").pack(anchor="w", pady=(8, 0))
+        self.shranjene_lst = tk.Listbox(levo, width=26, height=14, font=("Consolas", 9))
+        self.shranjene_lst.pack(fill="x")
+        self.shranjene_lst.bind("<Double-Button-1>", self._dbl_shranjena)
         self.txt = tk.Text(glavni, wrap="word", font=("Consolas", 9))
         self.txt.pack(side="left", fill="both", expand=True, padx=(4, 0))
         self.osvezi_seznam()
@@ -1404,9 +1451,17 @@ class SlovarOkno(tk.Toplevel):
         try:
             s = cli_json("slovar-seznam", self.project_root)
             self.seznam_cb["values"] = s["datoteke"]
+            self.shranjene_lst.delete(0, "end")
+            for d in s["datoteke"]:
+                self.shranjene_lst.insert("end", d)
         except Exception as e:
             self.seznam_cb["values"] = []
             self.txt.insert("end", f"slovar-seznam napaka: {e}\n")
+
+    def _dbl_shranjena(self, _ev) -> None:
+        sel = self.shranjene_lst.curselection()
+        if sel:
+            BesedaOkno(self, self.project_root, f"slovar/{self.shranjene_lst.get(sel[0])}")
 
     def osvezi_top(self) -> None:
         self.seznam_lst.delete(0, "end")
@@ -1434,7 +1489,10 @@ class SlovarOkno(tk.Toplevel):
             self.txt.insert("end", f"napaka: {e}")
             return
         t = self.txt
-        t.insert("end", f"# {r['beseda']}  (zadetkov: {r['steviloZadetrov']}, shranjeno: {'DA - ' + r['shranjenaPot'] if r['shranjeno'] else 'ne'})\n\n")
+        t.insert("end", f"# {r['beseda']}  (zadetkov: {r['steviloZadetrov']}, shranjeno: {'DA - ' + r['shranjenaPot'] if r['shranjeno'] else 'ne'})\n")
+        if r.get("znak"):
+            t.insert("end", f"znak (iz implikacij): **{r['znak']}**\n")
+        t.insert("end", "\n")
         t.insert("end", "## Lastnosti (kaj beseda implicira - sovpadajoče besede)\n")
         for wb, n in r["sovpadljive"]:
             t.insert("end", f"- {wb} ×{n}\n")
