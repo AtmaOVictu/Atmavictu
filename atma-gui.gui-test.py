@@ -111,7 +111,19 @@ def main() -> int:
     vnos.izvedi()
     gui.update()
     assert "ni izvedeno" in vnos.log_txt.get("1.0", "end")
-    print("vnos kode: izvedi lokalno (python + txt) OK", flush=True)
+    # notarsko pravilo: python koda, ki poskuša pisati v projekt, mora biti zavrnjena z AST vrati
+    # (opomba: GET /api/manifest prek svc sicer sam ustvari prazen manifest - zato primerjamo vsebino, ne obstoj)
+    manifest_pot = os.path.join(tmp, "book.workbench.json")
+    pred = open(manifest_pot, "rb").read() if os.path.exists(manifest_pot) else None
+    vnos.jezik_var.set("python")
+    vnos.koda.delete("1.0", "end")
+    vnos.koda.insert("1.0", "open('book.workbench.json','w').write('{}')")
+    vnos.izvedi()
+    gui.update()
+    assert "AST" in vnos.log_txt.get("1.0", "end"), "AST vrata niso zavrnila pisanja"
+    po = open(manifest_pot, "rb").read() if os.path.exists(manifest_pot) else None
+    assert po == pred, "manifest se je spremenil mimo CLI"
+    print("vnos kode: izvedi lokalno (python + txt) + AST vrata OK", flush=True)
 
     for w in odprti:
         w.destroy()
