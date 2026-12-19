@@ -1566,7 +1566,7 @@ class SimulacijaOkno(tk.Frame):
         self.configure(bg=barve_od_mastera(master)["bg"])
         self.project_root = project_root
         self.NASLOV = "Atmavictu · simulacija (celice pridobivajo znanje, veriga gradi zgodovino)"
-        self.GEOMETRIJA = f"{self.STOLPCEV * self.CELICA + 20}x{self.VRSTIC * self.CELICA + 190}"
+        self.GEOMETRIJA = f"{self.STOLPCEV * self.CELICA + 380}x{self.VRSTIC * self.CELICA + 190}"
         self.stanje: dict = {}
         self._samodejno = False
         self._seed_var = tk.StringVar(value="seed-1")
@@ -1589,6 +1589,7 @@ class SimulacijaOkno(tk.Frame):
         self.zrtev_cb.pack(side="left", padx=(10, 2))
         ttk.Button(top, text="Izbrana celica požre žrtev", command=self.pozri_izbiro).pack(side="left", padx=4)
         ttk.Button(top, text="Konec seje", command=self.konec_seje).pack(side="left", padx=4)
+        ttk.Button(top, text="Scenarij (pot skozi svet, 12 korakov)", command=self.scenarij).pack(side="left", padx=4)
         top2 = ttk.Frame(self)
         top2.pack(fill="x", padx=8, pady=2)
         ttk.Label(top2, text="celica A:").pack(side="left")
@@ -1613,9 +1614,25 @@ class SimulacijaOkno(tk.Frame):
         self.stanje_lbl.pack(side="left", padx=8)
         self.sprejem_lbl = ttk.Label(top, text="")
         self.sprejem_lbl.pack(side="left", padx=8)
-        self.canvas = tk.Canvas(self, width=self.STOLPCEV * self.CELICA, height=self.VRSTIC * self.CELICA,
+        sredina = ttk.Frame(self)
+        sredina.pack(fill="both", expand=True, padx=8, pady=4)
+        self.canvas = tk.Canvas(sredina, width=self.STOLPCEV * self.CELICA, height=self.VRSTIC * self.CELICA,
                                 bg="#101418", highlightthickness=0)
-        self.canvas.pack(padx=8, pady=4)
+        self.canvas.pack(side="left")
+        kar_frame = ttk.Frame(sredina)
+        kar_frame.pack(side="left", fill="y", padx=(8, 0))
+        ttk.Label(kar_frame, text="karakter list (klik = izberi celico A)").pack(anchor="w")
+        self.kar_tree = ttk.Treeview(
+            kar_frame,
+            columns=("ime", "titula", "poklic", "starost", "lvl", "simboli", "atributi"),
+            show="headings",
+            height=12,
+        )
+        for col, w in (("ime", 70), ("titula", 60), ("poklic", 70), ("starost", 50), ("lvl", 35), ("simboli", 60), ("atributi", 120)):
+            self.kar_tree.heading(col, text=col)
+            self.kar_tree.column(col, width=w, anchor="w")
+        self.kar_tree.pack(fill="y")
+        self.kar_tree.bind("<Button-1>", self._kar_klik)
         self.opis_lbl = ttk.Label(self, text="")
         self.opis_lbl.pack(anchor="w", padx=8)
         self._seedano = False
@@ -1711,6 +1728,23 @@ class SimulacijaOkno(tk.Frame):
             a = k.get("atributi") or {}
             return ",".join(f"{ime}:{v}" for ime, v in sorted(a.items(), key=lambda x: -x[1])[:4]) or "-"
         kar_txt = " | ".join(f"{k['ime']} ({k['titula'] or '?'}, {k['rod']}, {k['poklic']}, starost {k['starost']}, točke: {_atr(k)})" for k in kar[:4])
+        for item in self.kar_tree.get_children():
+            self.kar_tree.delete(item)
+        for k in kar:
+            self.kar_tree.insert(
+                "",
+                "end",
+                iid=k["celica"],
+                values=(
+                    k["ime"],
+                    k["titula"] or "-",
+                    k["poklic"],
+                    k["starost"],
+                    k.get("lvl", 0),
+                    "".join(k["simboli"])[:6] or "-",
+                    _atr(k),
+                ),
+            )
         self.opis_lbl.configure(
             text=f"celic: {len(celice)}, korakov: {self.stanje.get('steviloKorakov', 0)}, checkpointi: {cp.get('stevilo', 0)} "
                  f"| potezni red: {red}\nkarakterji: {kar_txt}\nzeleno = hrana h, rumeno = znanje z, s = simboli"
@@ -1776,6 +1810,28 @@ class SimulacijaOkno(tk.Frame):
         except Exception as e:
             self.opis_lbl.configure(text=f"vzdevek napaka: {e}")
         self.osvezi()
+
+    def _kar_klik(self, _e=None) -> None:
+        """Klik na karakter listu izbere celico A (za interakcijo/vzdevek)."""
+        sel = self.kar_tree.selection()
+        if sel:
+            self.inter_a_var.set(sel[0])
+
+    def scenarij(self) -> None:
+        """Pot skozi svet: n korakov z dogodki; zgodba se izpiše (vse je v verigi)."""
+        self._nastavi_stanje("teče")
+        try:
+            r = cli_json("simulacija", "scenarij", self.project_root, self._seed_var.get(), "12")
+        except Exception as e:
+            self.opis_lbl.configure(text=f"scenarij napaka: {e}")
+            self.osvezi()
+            return
+        zg = list(r.get("zgodba") or [])
+        self.osvezi()
+        self.opis_lbl.configure(
+            text=f"scenarij '{self._seed_var.get()}': {r.get('koraki')} korakov, {r.get('poteze')} potez, "
+                 f"{len(zg)} dogodkov | " + (" | ".join(zg[-3:]) if zg else "brez dogodkov")
+        )
 
     def korak(self) -> None:
         if self.stanje_igre == "končana":
@@ -1984,6 +2040,8 @@ KAKO UPORABLJATI (korak za korakom)
      Dogodki na polju: ob koraku se lahko zgodi zlata kaplja (h+3), del stekla (steklo+1) ali uganka
      na polju (quest 'polje-v-s-tN') - vsak dogodek je poteza v verigi; CLI: simulacija scenarij <root> <seed> <n>
      vrne celotno zgodbo poti skozi svet.
+     Desno je KARAKTER LIST (ime/vzdevek, titula, rod, poklic, starost, lvl, simboli, atributi) - klik na vrstico
+     izbere celico A za interakcijo/vzdevek; gumb Scenarij požene pot skozi svet in izpiše zgodbo dogodkov.
   13. "Nastavitve" -> tema, pisava, globina drevesa, samodejna preverba, privzeti projekt.
 
 ZAKAJ TA APLIKACIJA
