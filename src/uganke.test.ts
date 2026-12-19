@@ -95,6 +95,24 @@ test("nagrada podvojena, če znak celice ustreza cilju uganke", async () => {
   }
 });
 
+test("atributi: nagrada modrost+2 se zbira na karakter listu (točke), ne samo h/z/s", async () => {
+  const root = await pripraviProjekt();
+  try {
+    ustvariUganko(root, "q4", "Modrost?", "da", "modrost+2");
+    const r = await odgovoriNaUganko(root, "q4", "da", "energija");
+    assert.equal(r.pravilno, true);
+    const { stanjeIzVerige, karakterji, ATRIBUTI } = await import("./simulacija.js");
+    const st = stanjeIzVerige(root);
+    assert.equal(st.celice["energija"]!.atributi["modrost"], 2);
+    assert.ok("modrost" in ATRIBUTI && ATRIBUTI["modrost"].includes("wisdom"));
+    const k = karakterji(st, {});
+    assert.equal(k.find((x) => x.ime === "energija")!.atributi["modrost"], 2);
+    assert.equal(verifyIgraChain(root).status, "PASS");
+  } finally {
+    await rm(root, { force: true, recursive: true });
+  }
+});
+
 test("ugankeIzCanon: konstantne formule postanejo uganke", async () => {
   const root = await pripraviProjekt();
   try {

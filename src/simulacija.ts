@@ -29,6 +29,21 @@ export const POKLICI: Record<string, string> = {
   "π": "geometer", "∑": "analitik", "∆": "menjavač", "⊕": "vezalec", "∇": "iskalec",
 };
 
+/** ATRIBUTI - kaj vse se zbira s točkami na karakter listu (slovensko + angleško ime). */
+export const ATRIBUTI: Record<string, string> = {
+  moc: "strength (STR)",
+  spretnost: "dexterity (DEX) - fleksibilnost",
+  konstitucija: "constitution (CON)",
+  inteligenca: "intelligence (INT)",
+  modrost: "wisdom (WIS)",
+  karizma: "charisma (CHA)",
+  sreca: "luck",
+  vera: "faith",
+  spomin: "memory",
+  kaplja: "paint drop (barva)",
+  steklo: "glass shard (razbito steklo)",
+};
+
 export interface CelicaStanje {
   celica: string;
   h: number;
@@ -38,6 +53,7 @@ export interface CelicaStanje {
   c: number;
   nadgradnje: number;
   simboli: string[];
+  atributi: Record<string, number>;
 }
 
 export interface SimulacijaStanje {
@@ -46,7 +62,15 @@ export interface SimulacijaStanje {
 }
 
 function novaCelica(ime: string): CelicaStanje {
-  return { celica: ime, h: H_MAX, z: 0, s: 0, v: 0, c: 0, nadgradnje: 0, simboli: [] };
+  return { celica: ime, h: H_MAX, z: 0, s: 0, v: 0, c: 0, nadgradnje: 0, simboli: [], atributi: {} };
+}
+
+/** Uporabi učinek nagrade na celico: h/z/s ali katerikoli atribut (npr. modrost+2). */
+export function uporabiUcinke(c: CelicaStanje, kaj: string, koliko: number): void {
+  if (kaj === "h") c.h = Math.min(H_MAX, c.h + koliko);
+  else if (kaj === "z") c.z += koliko;
+  else if (kaj === "s") c.s += koliko;
+  else c.atributi[kaj] = (c.atributi[kaj] ?? 0) + koliko;
 }
 
 /** Stanje iz replaya verige: zadnji korak zmaga; nahrani/simbol/nadgradi/premik se seštevajo.
@@ -118,13 +142,9 @@ export function stanjeIzVerige(root: string): SimulacijaStanje {
       c.v = Number(m[2]); c.c = Number(m[3]);
       continue;
     }
-    m = /^nagrada-ucinek:\s*(.+?)\s+([hzs])\+(\d+)\s*$/.exec(pr);
+    m = /^nagrada-ucinek:\s*(.+?)\s+(\p{L}+)\+(\d+)\s*$/u.exec(pr);
     if (m) {
-      const c = vzami(m[1]!.trim());
-      const n = Number(m[3]);
-      if (m[2] === "h") c.h = Math.min(H_MAX, c.h + n);
-      else if (m[2] === "z") c.z += n;
-      else c.s += n;
+      uporabiUcinke(vzami(m[1]!.trim()), m[2]!.toLowerCase(), Number(m[3]));
       continue;
     }
   }
@@ -271,13 +291,9 @@ export function preveriCheckpointe(root: string): { stevilo: number; napake: str
     if (m) { vzami(m[1]!.trim()).nadgradnje = Number(m[2]); continue; }
     m = /^premik:\s*(.+?)\s+na\s*\((\d+)\s*,\s*(\d+)\)\s*$/.exec(pr);
     if (m) { const c = vzami(m[1]!.trim()); c.v = Number(m[2]); c.c = Number(m[3]); continue; }
-    m = /^nagrada-ucinek:\s*(.+?)\s+([hzs])\+(\d+)\s*$/.exec(pr);
+    m = /^nagrada-ucinek:\s*(.+?)\s+(\p{L}+)\+(\d+)\s*$/u.exec(pr);
     if (m) {
-      const c = vzami(m[1]!.trim());
-      const n = Number(m[3]);
-      if (m[2] === "h") c.h = Math.min(H_MAX, c.h + n);
-      else if (m[2] === "z") c.z += n;
-      else c.s += n;
+      uporabiUcinke(vzami(m[1]!.trim()), m[2]!.toLowerCase(), Number(m[3]));
     }
   }
   return { stevilo, napake };
@@ -415,6 +431,7 @@ export interface Karakter {
   poklic: string;
   starost: number;
   simboli: string[];
+  atributi: Record<string, number>;
 }
 
 /** Karakterji celic: ime = original, titula/rod iz znaka (implikacije), poklic iz prvega simbola, starost = koraki. */
@@ -429,6 +446,7 @@ export function karakterji(stanje: SimulacijaStanje, znaki: Record<string, strin
         poklic: c.simboli[0] ? (POKLICI[c.simboli[0]] ?? "učenjak") : "učenjak",
         starost: stanje.steviloKorakov,
         simboli: [...c.simboli],
+        atributi: { ...c.atributi },
       };
     })
     .sort((a, b) => b.starost - a.starost || (a.ime < b.ime ? -1 : 1));
