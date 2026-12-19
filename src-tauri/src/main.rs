@@ -277,9 +277,19 @@ fn igra_stanje(project_root:String)->Result<Value,String>{
 #[command]
 /// Validacija poteze po pravilih OSNOVE (skupna za igra_poteza in igra_simuliraj).
 fn validiraj_potezo(root:&Path,celice:&[String],pravilo:&str,dokaz:&[String],znani:&[String])->Result<(),String>{
-  let dovoljene=osnova_celice(root)?;
+  let mut dovoljene=osnova_celice(root)?;
+  // meta-celice, ki so jih prejšnje poteze dodale igri od znotraj ("nova celica: X")
+  let (poteze,_,_)=igra_preberi_verigo(root)?;
+  for p in &poteze{
+    if let Some(pr)=p["pravilo"].as_str(){
+      if let Some(ime)=pr.strip_prefix("nova celica:"){
+        let ime=ime.trim();
+        if !ime.is_empty()&&!dovoljene.iter().any(|d|d==ime){dovoljene.push(ime.to_string())}
+      }
+    }
+  }
   if celice.is_empty(){return Err("poteza potrebuje vsaj eno celico".into())}
-  for c in celice{if !dovoljene.iter().any(|d|d==c){return Err(format!("neznana celica '{c}' - ni zapecatena v LICENSE-OSNOVA.md"))}}
+  for c in celice{if !dovoljene.iter().any(|d|d==c){return Err(format!("neznana celica '{c}' - ni v LICENSE-OSNOVA.md niti med meta-celicami verige"))}}
   let pravila=osnova_json(root)?["pravila"].clone();
   if let Some(rabiti)=pravila["poteza_rabiti_celice"].as_array(){
     for r in rabiti{if let Some(rs)=r.as_str(){if !celice.iter().any(|c|c==rs){return Err(format!("poteza mora vsebovati celico '{rs}' (pravilo OSNOVE)"))}}}
@@ -541,12 +551,18 @@ fn open_igra_window(app: tauri::AppHandle) -> Result<(), String> {
     assert_eq!(p1["veriga"],"PASS");
     let p2=igra_poteza(r.clone(),vec!["pogoj".into(),"posledica".into(),"trditev".into()],"A velja".into(),None).unwrap();
     assert_eq!(p2["veriga"],"PASS");
+    // meta-celica: poteza "nova celica: X" razširi igro od znotraj
+    let pm=igra_poteza(r.clone(),vec!["pogoj".into(),"posledica".into()],"nova celica: energijaMoc".into(),None).unwrap();
+    assert_eq!(pm["veriga"],"PASS");
+    let p3=igra_poteza(r.clone(),vec!["pogoj".into(),"posledica".into(),"energijaMoc".into()],"ce energijaMoc, potem vecja moc".into(),None).unwrap();
+    assert_eq!(p3["veriga"],"PASS");
+    assert!(igra_poteza(r.clone(),vec!["pogoj".into(),"posledica".into(),"neznanaX".into()],"x".into(),None).is_err());
     let pv=igra_preveri(r.clone()).unwrap();
     assert_eq!(pv["status"],"PASS");
     assert_eq!(pv["osnovaPecat"],"PASS");
-    assert_eq!(pv["steviloPotez"],2);
+    assert_eq!(pv["steviloPotez"],4);
     let st=igra_stanje(r.clone()).unwrap();
-    assert_eq!(st["steviloPotez"],2);
+    assert_eq!(st["steviloPotez"],4);
     assert_eq!(st["celice"].as_array().unwrap().len(),4);
     let path=root.join("igra.jsonl");
     let text=fs::read_to_string(&path).unwrap().replace("ce A potem B","ce A potem C");
