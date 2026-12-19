@@ -49,7 +49,7 @@ def main() -> int:
     gui = m.AtmaGui(tmp)
     gui.withdraw()
     gui.update()
-    assert stevilo_gumbov(gui) >= 13, "manjkajo gumbi"
+    assert stevilo_gumbov(gui) >= 15, "manjkajo gumbi"
     print("glavno okno: gumbov =", stevilo_gumbov(gui), flush=True)
 
     odprti = []
@@ -61,6 +61,8 @@ def main() -> int:
         (gui.on_drevo, "DrevoOkno"),
         (gui.on_oblak, "OblakOkno"),
         (gui.on_igra, "IgraOkno"),
+        (gui.on_bojisce, "BojisceOkno"),
+        (gui.on_kronika, "KronikaOkno"),
         (gui.on_nastavitve, "NastavitveOkno"),
     ]:
         before = {str(x) for x in gui.winfo_children()}
@@ -124,6 +126,36 @@ def main() -> int:
     po = open(manifest_pot, "rb").read() if os.path.exists(manifest_pot) else None
     assert po == pred, "manifest se je spremenil mimo CLI"
     print("vnos kode: izvedi lokalno (python + txt) + AST vrata OK", flush=True)
+
+    # bojišče: izberi prvi žeton in ga premakni -> poteza mora biti v verigi (PASS)
+    bojisce = next(w for w in odprti if type(w).__name__ == "BojisceOkno")
+    assert bojisce.pozicije, "bojišče nima žetonov (celic)"
+    zeton = next(iter(bojisce.pozicije))
+    bojisce.izbran = zeton
+    bojisce.premakni(zeton, 3, 4)
+    gui.update()
+    assert bojisce.pozicije[zeton] == (3, 4), "premik žetona ni bil zabeležen"
+    assert "PASS" in bojisce.veriga_lbl.cget("text"), bojisce.veriga_lbl.cget("text")
+    bojisce.preveri()
+    gui.update()
+    assert "SPREJETO" in bojisce.sprejem_lbl.cget("text"), bojisce.sprejem_lbl.cget("text")
+    print("bojišče: premik žetona -> poteza v verigi + SPREJETO OK", flush=True)
+
+    # kronika: po potezi mora vsebovati vrstico IGRA
+    kronika = next(w for w in odprti if type(w).__name__ == "KronikaOkno")
+    kronika.osvezi()
+    gui.update()
+    assert "IGRA" in kronika.txt.get("1.0", "end"), "kronika ne vsebuje poteze iz igra.jsonl"
+    print("kronika: register + igra berljivo OK", flush=True)
+
+    # celica: formula se varno evaluira (canon/a.md ima E = m c^2, brez spremenljivk -> jasen opis napake)
+    celica = m.CelicaOkno(gui, tmp, "canon/a.md")
+    gui.update()
+    celica.izracunaj_formulo()
+    gui.update()
+    assert "formula" in celica.formula_lbl.cget("text"), celica.formula_lbl.cget("text")
+    print("celica: izračun formule OK |", celica.formula_lbl.cget("text"), flush=True)
+    celica.destroy()
 
     for w in odprti:
         w.destroy()

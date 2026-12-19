@@ -10,6 +10,9 @@ import { LEKSIKON_VERSION, buildLeksikon, buildLookupMap, coinKey, type Leksikon
 import { readOrgans, readLeksikonJsonl, writeLeksikon } from "./leksikonZakonovRepository.js";
 import { detectWreathDrift, readDeedWitnesses, readLivingDoor, verifyWreath } from "./wreath/index.js";
 import { dodajPotezo, loadOsnova, simulirajPotezo, verifyIgra, verifyIgraChain } from "./igraChain.js";
+import { metKocke, praviloMeta } from "./kocke.js";
+import { formulaIzDatoteke, parseSpremenljivke } from "./formule.js";
+import { materializirajPoglavje } from "./knjigaIzvoz.js";
 import { besedePregled, beriDatoteko, celicePregled, drevoOtroci, drevoProjekta, poisciVse } from "./canonPregled.js";
 
 export type AtmaCliCommand =
@@ -52,25 +55,28 @@ export type AtmaCliCommand =
     }
   | {
       name: "igra";
-      subcommand: "stanje" | "poteza" | "simuliraj" | "preveri";
+      subcommand: "stanje" | "poteza" | "simuliraj" | "preveri" | "met";
       projectRoot: string;
       pravilo: string;
       celice: string[];
       dokaz: string[];
+      seed: string;
     }
   | { name: "besede"; projectRoot: string; query: string | undefined; limit: number | undefined }
   | { name: "celice"; projectRoot: string }
   | { name: "poisci"; projectRoot: string; query: string }
   | { name: "drevo"; projectRoot: string; maxGlobina: number | undefined }
   | { name: "drevo-otroci"; projectRoot: string; rel: string }
-  | { name: "beri"; projectRoot: string; rel: string };
+  | { name: "beri"; projectRoot: string; rel: string }
+  | { name: "materializiraj"; projectRoot: string; chapterPath: string }
+  | { name: "formula"; projectRoot: string; rel: string; spremenljivke: Record<string, number> };
 
 export function parseAtmaCliArgs(argv: readonly string[]): AtmaCliCommand {
   const [commandName, ...rest] = argv;
 
   if (commandName === undefined || commandName.trim().length === 0) {
     throw new Error(
-      "Usage: node build/src/atmaCli.js <capture|show|verify|leksikon|najdi|wreath|svc|igra|besede|celice|poisci|drevo|drevo-otroci|beri> <projectRoot> [...]\n       svc <projectRoot> <GET|POST|PATCH|PUT|DELETE> </api/...> [jsonBody] [extraLibraryRoot]\n       igra <stanje|poteza|simuliraj|preveri> <projectRoot> [pravilo] [celica1,celica2,...] [dokazHash1,...]\n       besede <projectRoot> [query] [limit]   celice <projectRoot>   poisci <projectRoot> <query>\n       drevo <projectRoot> [maxGlobina]   drevo-otroci <projectRoot> <potMape>   beri <projectRoot> <relPot>   (vsi izpišejo JSON)",
+      "Usage: node build/src/atmaCli.js <capture|show|verify|leksikon|najdi|wreath|svc|igra|besede|celice|poisci|drevo|drevo-otroci|beri|materializiraj|formula> <projectRoot> [...]\n       svc <projectRoot> <GET|POST|PATCH|PUT|DELETE> </api/...> [jsonBody] [extraLibraryRoot]\n       igra <stanje|poteza|simuliraj|preveri|met> <projectRoot> [pravilo] [celica1,celica2,...] [dokazHash1,...]\n       igra met <projectRoot> <NdK> <seed>   (verifiable met kocke, zapisano v verigo)\n       besede <projectRoot> [query] [limit]   celice <projectRoot>   poisci <projectRoot> <query>\n       drevo <projectRoot> [maxGlobina]   drevo-otroci <projectRoot> <potMape>   beri <projectRoot> <relPot>   (vsi izpišejo JSON)\n       materializiraj <projectRoot> <chapterPath>   formula <projectRoot> <relPot> [ime=vrednost ...]   (izpišeta JSON)",
     );
   }
 
@@ -136,6 +142,19 @@ export function parseAtmaCliArgs(argv: readonly string[]): AtmaCliCommand {
         projectRoot: requireCliValue("beri requires <projectRoot>.", rest[0]),
         rel: requireCliValue("beri requires <relPotDoDatoteke>.", rest[1]),
       };
+    case "materializiraj":
+      return {
+        name: "materializiraj",
+        projectRoot: requireCliValue("materializiraj requires <projectRoot>.", rest[0]),
+        chapterPath: requireCliValue("materializiraj requires <chapterPath>.", rest[1]),
+      };
+    case "formula":
+      return {
+        name: "formula",
+        projectRoot: requireCliValue("formula requires <projectRoot>.", rest[0]),
+        rel: requireCliValue("formula requires <relPot>.", rest[1]),
+        spremenljivke: parseSpremenljivke(rest.slice(2)),
+      };
     case "svc":
       return parseSvcCommand(rest);
     default:
@@ -179,6 +198,10 @@ export async function runAtmaCliCommand(command: AtmaCliCommand): Promise<string
       return JSON.stringify(await drevoOtroci(command.projectRoot, command.rel));
     case "beri":
       return JSON.stringify(await beriDatoteko(command.projectRoot, command.rel));
+    case "materializiraj":
+      return JSON.stringify(await materializirajPoglavje(command.projectRoot, command.chapterPath));
+    case "formula":
+      return JSON.stringify(await formulaIzDatoteke(command.projectRoot, command.rel, command.spremenljivke));
     case "svc":
       return runSvcCommand(command);
   }
@@ -188,13 +211,15 @@ const SVC_METHODS = new Set(["GET", "POST", "PATCH", "PUT", "DELETE"]);
 
 function parseIgraCommand(argv: readonly string[]): AtmaCliCommand {
   const [subcommand, projectRoot, pravilo, celiceRaw, dokazRaw] = argv;
-  const sub = requireCliValue("igra requires <stanje|poteza|preveri> <projectRoot>.", subcommand);
-  if (sub !== "stanje" && sub !== "poteza" && sub !== "simuliraj" && sub !== "preveri") {
-    throw new Error(`Unknown igra subcommand: ${sub}. Expected one of: stanje, poteza, simuliraj, preveri.`);
+  const sub = requireCliValue("igra requires <stanje|poteza|preveri|met> <projectRoot>.", subcommand);
+  if (sub !== "stanje" && sub !== "poteza" && sub !== "simuliraj" && sub !== "preveri" && sub !== "met") {
+    throw new Error(`Unknown igra subcommand: ${sub}. Expected one of: stanje, poteza, simuliraj, preveri, met.`);
   }
-  const root = requireCliValue("igra requires <stanje|poteza|preveri> <projectRoot>.", projectRoot);
+  const root = requireCliValue("igra requires <stanje|poteza|preveri|met> <projectRoot>.", projectRoot);
   const splitList = (s: string | undefined): string[] =>
     (s ?? "").split(",").map((x) => x.trim()).filter((x) => x.length > 0);
+  // met: igra met <root> <NdK> <seed>  ->  pravilo=izraz, celiceRaw=seed
+  const seed = sub === "met" ? requireCliValue("igra met requires <NdK> <seed>.", celiceRaw) : "";
   return {
     name: "igra",
     subcommand: sub,
@@ -202,6 +227,7 @@ function parseIgraCommand(argv: readonly string[]): AtmaCliCommand {
     pravilo: pravilo ?? "",
     celice: splitList(celiceRaw),
     dokaz: splitList(dokazRaw),
+    seed,
   };
 }
 
@@ -229,6 +255,18 @@ function runIgraCommand(command: Extract<AtmaCliCommand, { name: "igra" }>): str
     const entry = dodajPotezo(root, command.celice, command.pravilo, command.dokaz);
     const chain = verifyIgraChain(root);
     return [
+      `POTEZA ZAPISANA: seq=${entry.seq} hash=${entry.hash}`,
+      `IGRA VERIGA: ${chain.status} (potez: ${chain.steviloPotez})`,
+    ].join("\n");
+  }
+  if (command.subcommand === "met") {
+    // verifiable met kocke: determinističen iz seed, zapisan kot poteza v verigo
+    const rezultat = metKocke(command.pravilo, command.seed);
+    const pravilo = praviloMeta(rezultat.izraz, command.seed, rezultat);
+    const entry = dodajPotezo(root, ["pogoj", "posledica"], pravilo);
+    const chain = verifyIgraChain(root);
+    return [
+      `MET: ${rezultat.izraz} seed=${rezultat.seed} = [${rezultat.rezultati.join(", ")}] suma=${rezultat.suma}`,
       `POTEZA ZAPISANA: seq=${entry.seq} hash=${entry.hash}`,
       `IGRA VERIGA: ${chain.status} (potez: ${chain.steviloPotez})`,
     ].join("\n");
