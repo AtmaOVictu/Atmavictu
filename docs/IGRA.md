@@ -65,3 +65,45 @@ Učinek: `A.h += 3`, `B.h -= 4`, `B.z -= 2`. Skupaj `-1`: požiranje izgublja en
 `korak`, `nahrani` (h+2), `pozri` (pogoji zgoraj), `premik` (polje), `simbol`, `nadgradnja`,
 `nova celica` (rojevanje/meta), `checkpoint`, `met` kocke (seed), `urok` (gumb s funkcijo),
 `capture` (vsebina v manifest), `materializiraj` (poglavje -> datoteka), `slovar-shrani` (beseda -> celica).
+
+## Potek igre (seja, korak za korakom)
+
+1. **Zagon**: dvoklik `atma-app.cmd` -> python kontrolno okno; ob zagonu `Preveri verigo` (če je vklopljeno v nastavitvah).
+2. **Projekt**: privzeti projekt iz nastavitev ali `Izberi projekt…`.
+3. **Začetek igre**: gumb **Simulacija** (avto-seed iz korpusa, če je projekt prazen) ali **Igra - gojišče** (ročne poteze, uroki, met kocke).
+4. **Krog (tick)** - klik **Korak** ali **Simuliraj N** / **Samodejno**: vsaka celica po vrstnem redu initiative
+   izgubi 1 h; če je site (h>0), pridobi 1 z; če z >= 5, dobi simbol in nadgradnjo shrambe; če s >= 2, rodi novo celico;
+   vsakih 25 korakov checkpoint (stanje + stanjeHash v verigi).
+5. **Dejanja igralca med krogom** (glej katalog spodaj): nahrani, pozri (s pogoji), premik, met kocke, urok, nova celica, ustvari.
+6. **Sprejem**: gumb **Preveri verigo (sprejmi)** -> `verify` prebere manifest + verige + pečat;
+   `PASS` = SPREJETO (veriga cela). Vsaka poteza je že ob zapisu hash-vezana.
+7. **Izvoz**: `materializiraj` (poglavje iz vstavitev v datoteko), `slovar-shrani` (beseda v celico),
+   **Kronika** (zgodovina berljivo), **Drevo** (datoteke projekta).
+
+Igra nima konca - teče, dokler teče; "zmaga" je rast znanja/symbolov/rojevanje in izvoz
+(knjiga, slovar). Vsak trenutek je preverljiv nazaj (veriga + checkpointi).
+
+## Katalog dejanj: kaj je mogoče storiti in na kakšen način
+
+| Dejanje | Učinek | Pogoji | Kako (CLI) | Kako (GUI) |
+|---|---|---|---|---|
+| Korak | h-1, z±1 vsem celicam; prag/rojevanje/checkpoint | - | `simulacija korak <root> [seed]` | Simulacija: Korak / Simuliraj 10 / Samodejno |
+| Nahrani | h += 2 (max 10) | celica obstaja | `simulacija nahrani <root> <celica> <vir>` | (prek CLI; vir je beseda) |
+| Požri | A.h+3, B.h-4, B.z-2 | A.h<=7, A.z>=B.z, B.h>=4, A!=B | `simulacija pozri <root> <A> <B>` | Simulacija: izberi žrtev + gumb |
+| Premik | pozicija na polju | celica obstaja | `igra poteza <root> "premik: X na (v,s)" pogoj,posledica` | Bojišče: klik žeton, klik polje |
+| Met kocke | determinističen met (seed) v verigo | - | `igra met <root> <NdK> <seed>` | Igra: vnos met + gumb |
+| Urok | gumb s funkcijo (klic sešteje učinek) | - | `igra poteza <root> "urok: ime \| učinek" pogoj,posledica` | Igra: ustvari urok, klik gumba |
+| Nova celica | razširi igro od znotraj (meta) | max 50 celic | `igra poteza <root> "nova celica: X" pogoj,posledica` | samodejno ob rojevanju |
+| Ustvari celice | shrambe za besede | beseda veljavna | `simulacija ustvari <root> b1,b2` / `ustvari-avto <root> [limit] [min]` | Simulacija: vnos + Ustvari / Avto |
+| Vnos vsebine | manifest + incoming/ | - | `capture <root> <naslov> <besedilo>` | Vnos kode: prilepi + Knjiži |
+| Izvedi lokalno | zažene kodo (30 s, brez omrežja) | python: AST-vrata | (brez CLI - varno izvajanje) | Vnos kode: Izvedi lokalno |
+| Beseda -> celica | značajni list v slovar/ | - | `slovar-shrani <root> <beseda> [opis]` | Slovar: Shrani kot celico |
+| Formula | varni eval enačbe celice | samo + - * / % ^ ( ) spremenljivke | `formula <root> <celica> [ime=vrednost]` | Celica/Beseda: Izračunaj formulo |
+| Poglavje -> datoteka | knjiga/<pot>.md | pot znotraj projekta | `materializiraj <root> <chapterPath>` | prek CLI |
+| Preveri (sprejmi) | verify: manifest + verige + pečat | - | `verify <root>` | katerikoli gumb Preveri verigo |
+
+## Pravila koherence
+
+- Vsaka poteza je hash-vezana v verigo ob zapisu; zavrnjena poteza (npr. požri brez pogojev) NE pusti sledi.
+- Stanje simulacije se vedno izpelje iz verige (replay); checkpointi pospešijo branje (O(K)).
+- UI nikoli ne piše projektnih datotek direktno - samo prek CLI (notarsko pravilo, glej ARCHITECTURE.md).
