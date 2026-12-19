@@ -302,6 +302,28 @@ export async function drevoProjekta(root: string, maxGlobina = 12): Promise<Drev
   return { drevo, presekano, steviloVozlisc: stevilo };
 }
 
+/** Otroci ene mape (en nivo) za lenobno nalaganje drevesa. */
+export async function drevoOtroci(root: string, rel: string): Promise<DrevoVozlisce[]> {
+  const absRoot = resolve(root);
+  const abs = rel.length === 0 ? absRoot : zavrniIzhodIzKorena(root, rel);
+  const s = await stat(abs);
+  if (!s.isDirectory()) throw new Error("podana pot je datoteka, ne mapa");
+  const entries = await readdir(abs, { withFileTypes: true });
+  entries.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  const out: DrevoVozlisce[] = [];
+  for (const e of entries) {
+    if (e.isDirectory() && jeVarnostnoIgnoriranaMapa(e.name)) continue;
+    const childRel = rel.length === 0 ? e.name : `${rel}/${e.name}`;
+    if (e.isDirectory()) {
+      out.push({ ime: e.name, pot: childRel, vrsta: "mapa", otroci: [] });
+    } else {
+      const cs = await stat(join(abs, e.name));
+      out.push({ ime: e.name, pot: childRel, vrsta: "datoteka", velikost: cs.size });
+    }
+  }
+  return out;
+}
+
 /** Iskanje čez vse projektne vire hkrati (manifest, register, igra, canon). */
 export async function poisciVse(root: string, query: string): Promise<{ zadetki: ZadetekIskanja[]; stevilo: number }> {
   const q = query.trim().toLowerCase();
