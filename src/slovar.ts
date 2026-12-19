@@ -1,0 +1,147 @@
+/**
+ * Slovar: vsaka beseda ima svojo celico (značajni list) v projektu pod slovar/<beseda>.md.
+ *
+ * - slovarPregled zbira, kaj beseda IMPLICIRA: zadetke po virih, sovpadljive besede
+ *   (iz datotek korpusa, ki vsebujejo besedo) in povezane canon celice.
+ * - slovarShrani zapiše značajni list kot markdown (pisanje samo prek CLI/service plasti,
+ *   pot zavarovana znotraj projekta - notarsko pravilo).
+ */
+import { createHash } from "node:crypto";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
+
+import { celicePregled, listCanon, najdiCanonKoren, poisciVse, tokeniziraj } from "./canonPregled.js";
+
+const STOP_BESEDE = new Set([
+  "in", "je", "da", "na", "se", "so", "ki", "v", "za", "z", "s", "o", "a", "pa", "še", "že", "kot",
+  "ampak", "ter", "že", "bi", "bil", "bila", "bilo", "bom", "boš", "ne", "ni", "tudi", "še", "čez", "pri", "po",
+  "the", "and", "of", "to", "in", "is", "it", "for", "on", "with",
+]);
+
+export function normalizirajBesedo(beseda: string): string {
+  const w = beseda.trim().toLowerCase();
+  if (!/^[\p{L}\p{N}_-]{1,64}$/u.test(w)) {
+    throw new Error(`neveljavna beseda '${beseda}' (1..64 znakov, črke/številke/_/-)`);
+  }
+  return w;
+}
+
+function zavarovanaPot(projectRoot: string, rel: string): string {
+  if (isAbsolute(rel) || /^[A-Za-z]:[\\/]/.test(rel) || rel.split(/[\\/]/).includes("..")) {
+    throw new Error(`pot mora biti relativna znotraj projekta: ${rel}`);
+  }
+  const root = resolve(projectRoot);
+  const abs = resolve(root, rel);
+  const r = relative(root, abs);
+  if (r.startsWith("..") || isAbsolute(r)) throw new Error(`pot ne sme uiti iz projekta: ${rel}`);
+  return abs;
+}
+
+export interface SlovarPregled {
+  beseda: string;
+  steviloZadetrov: number;
+  zadetki: { vir: string; pot: string; predogled: string }[];
+  sovpadljive: Array<[string, number]>;
+  celice: { datoteka: string; naslov: string; opis: string; formula: string; kljucneBesede: Array<[string, number]> }[];
+  shranjenaPot: string;
+  shranjeno: boolean;
+}
+
+export async function slovarPregled(root: string, beseda: string): Promise<SlovarPregled> {
+  const w = normalizirajBesedo(beseda);
+  const iskanje = await poisciVse(root, w);
+  const vseCelice = await celicePregled(root);
+  const celice = vseCelice.celice.filter(
+    (c) =>
+      c.naslov.toLowerCase().includes(w) ||
+      c.opis.toLowerCase().includes(w) ||
+      c.formula.toLowerCase().includes(w) ||
+      c.kljucneBesede.some(([kb]) => kb.includes(w)),
+  );
+  // sovpadljive besede: iz datotek korpusa, ki vsebujejo besedo (kaj beseda implicira)
+  const files = await listCanon(root);
+  const canonRoot = await najdiCanonKoren(root);
+  const counts = new Map<string, number>();
+  for (const f of files) {
+    let vsebina: string;
+    try {
+      vsebina = await readFile(join(canonRoot, f), "utf8");
+    } catch {
+      continue;
+    }
+    if (!vsebina.toLowerCase().includes(w)) continue;
+    for (const line of vsebina.split("\n")) {
+      for (const t of tokeniziraj(line)) {
+        if (t === w || STOP_BESEDE.has(t)) continue;
+        counts.set(t, (counts.get(t) ?? 0) + 1);
+      }
+    }
+  }
+  const sovpadljive = [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
+    .slice(0, 25);
+  const shranjenaPot = `slovar/${w}.md`;
+  let shranjeno = false;
+  try {
+    await readFile(zavarovanaPot(root, shranjenaPot), "utf8");
+    shranjeno = true;
+  } catch {
+    shranjeno = false;
+  }
+  return {
+    beseda: w,
+    steviloZadetrov: iskanje.stevilo,
+    zadetki: iskanje.zadetki.slice(0, 30),
+    sovpadljive,
+    celice,
+    shranjenaPot,
+    shranjeno,
+  };
+}
+
+export async function slovarSeznam(root: string): Promise<{ datoteke: string[]; stevilo: number }> {
+  const mapa = join(resolve(root), "slovar");
+  try {
+    const vnosi = await readdir(mapa);
+    const datoteke = vnosi.filter((f) => f.endsWith(".md")).sort();
+    return { datoteke, stevilo: datoteke.length };
+  } catch {
+    return { datoteke: [], stevilo: 0 };
+  }
+}
+
+export function značajniListMarkdown(p: SlovarPregled, opis: string): string {
+  const vrstice: string[] = [];
+  vrstice.push(`# ${p.beseda}`, "", "> značajni list besede (Atmavictu slovar)", "");
+  vrstice.push("## Opis", "", opis.trim() || "(še ni opisa - dopolni ga ob shranjevanju)", "");
+  vrstice.push("## Lastnosti (sovpadajoče besede v korpusu - kaj beseda implicira)", "");
+  for (const [w, n] of p.sovpadljive) vrstice.push(`- ${w} ×${n}`);
+  if (p.sovpadljive.length === 0) vrstice.push("- (v korpusu ni sovpadajočih besed)");
+  vrstice.push("", "## Povezane celice znanja (canon)", "");
+  for (const c of p.celice) {
+    vrstice.push(`- canon/${c.datoteka} - ${c.naslov || "(brez naslova)"}${c.formula ? ` (formula: ${c.formula})` : ""}`);
+  }
+  if (p.celice.length === 0) vrstice.push("- (ni povezanih canon celic)");
+  vrstice.push("", "## Zadetki v virih", "");
+  for (const z of p.zadetki) vrstice.push(`- [${z.vir}] ${z.pot}: ${z.predogled}`);
+  if (p.zadetki.length === 0) vrstice.push("- (ni zadetkov)");
+  vrstice.push("");
+  return vrstice.join("\n");
+}
+
+export async function slovarShrani(
+  root: string,
+  beseda: string,
+  opis: string,
+): Promise<{ pot: string; vrstic: number; sha256: string }> {
+  const p = await slovarPregled(root, beseda);
+  const vsebina = značajniListMarkdown(p, opis);
+  const abs = zavarovanaPot(root, p.shranjenaPot);
+  await mkdir(dirname(abs), { recursive: true });
+  await writeFile(abs, vsebina, "utf8");
+  return {
+    pot: p.shranjenaPot,
+    vrstic: vsebina.split("\n").length,
+    sha256: createHash("sha256").update(vsebina, "utf8").digest("hex"),
+  };
+}
