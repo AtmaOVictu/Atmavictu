@@ -16,12 +16,18 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 
 import { GENESIS_HASH, canonicalJson, hashPoteza, preberiPoteze, type IgraPoteza } from "./igraChain.js";
-import { normalizirajBesedo, slovarPregled, slovarSeznam, slovarShrani } from "./slovar.js";
+import { besedePregled } from "./canonPregled.js";
+import { normalizirajBesedo, slovarPregled, slovarSeznam, slovarShrani, znakIzImplikacij } from "./slovar.js";
 
 export const PRAG_ZNANJA = 5;
 export const H_MAX = 10;
 export const CHECKPOINT_K = 25;
+export const MAX_CELIC = 50;
 export const SIMBOLI = ["⊙", "⟡", "∴", "∵", "λ", "π", "∑", "∆", "⊕", "∇"];
+export const POKLICI: Record<string, string> = {
+  "⊙": "vid", "⟡": "prerok", "∴": "sledenje", "∵": "vzrok", "λ": "alkimist",
+  "π": "geometer", "∑": "analitik", "∆": "menjavač", "⊕": "vezalec", "∇": "iskalec",
+};
 
 export interface CelicaStanje {
   celica: string;
@@ -31,6 +37,7 @@ export interface CelicaStanje {
   v: number;
   c: number;
   nadgradnje: number;
+  simboli: string[];
 }
 
 export interface SimulacijaStanje {
@@ -39,7 +46,7 @@ export interface SimulacijaStanje {
 }
 
 function novaCelica(ime: string): CelicaStanje {
-  return { celica: ime, h: H_MAX, z: 0, s: 0, v: 0, c: 0, nadgradnje: 0 };
+  return { celica: ime, h: H_MAX, z: 0, s: 0, v: 0, c: 0, nadgradnje: 0, simboli: [] };
 }
 
 /** Stanje iz replaya verige: zadnji korak zmaga; nahrani/simbol/nadgradi/premik se seštevajo.
@@ -81,7 +88,14 @@ export function stanjeIzVerige(root: string): SimulacijaStanje {
     }
     m = /^simbol:\s*(.+?)\s+(.+?)\s*$/.exec(pr);
     if (m) {
-      vzami(m[1]!.trim()).s += 1;
+      const c = vzami(m[1]!.trim());
+      c.s += 1;
+      c.simboli.push(m[2]!.trim());
+      continue;
+    }
+    m = /^nova celica:\s*(.+?)\s*$/.exec(pr);
+    if (m) {
+      vzami(m[1]!.trim());
       continue;
     }
     m = /^nadgradi:\s*(.+?)\s+del=(\d+)/.exec(pr);
@@ -223,7 +237,9 @@ export function preveriCheckpointe(root: string): { stevilo: number; napake: str
     m = /^nahrani:\s*(.+?)\s+(.+?)\s*$/.exec(pr);
     if (m) { vzami(m[1]!.trim()).h = Math.min(H_MAX, vzami(m[1]!.trim()).h + 2); continue; }
     m = /^simbol:\s*(.+?)\s+(.+?)\s*$/.exec(pr);
-    if (m) { vzami(m[1]!.trim()).s += 1; continue; }
+    if (m) { const c = vzami(m[1]!.trim()); c.s += 1; c.simboli.push(m[2]!.trim()); continue; }
+    m = /^nova celica:\s*(.+?)\s*$/.exec(pr);
+    if (m) { vzami(m[1]!.trim()); continue; }
     m = /^nadgradi:\s*(.+?)\s+del=(\d+)/.exec(pr);
     if (m) { vzami(m[1]!.trim()).nadgradnje = Number(m[2]); continue; }
     m = /^premik:\s*(.+?)\s+na\s*\((\d+)\s*,\s*(\d+)\)\s*$/.exec(pr);
@@ -257,6 +273,24 @@ export async function korakSimulacije(root: string, seed: string): Promise<{ pot
       dodajPotezoSim(root, `nadgradi: ${ime} del=${del}${sha ? ` sha256=${sha.slice(0, 16)}` : ""}`);
       poteze += 1;
       dogodki.push(`${ime}: simbol ${simbol}, nadgradnja ${del}`);
+      // samodejno rojevanje: ob dvojnem pragu (s >= 2) celica "rodi" novo celico iz svoje najpogostejše sovpadajoče besede
+      const steviloCelic = new Set([...Object.keys(st.celice), ...(await celiceSimulacije(root))]).size;
+      if (s >= 2 && steviloCelic < MAX_CELIC) {
+        const p = await slovarPregled(root, ime);
+        const kandidat = p.sovpadljive[0]?.[0];
+        if (kandidat && !(kandidat in st.celice)) {
+          try {
+            normalizirajBesedo(kandidat);
+            dodajPotezoSim(root, `nova celica: ${kandidat}`);
+            poteze += 1;
+            const pk = await slovarPregled(root, kandidat);
+            if (!pk.shranjeno) await slovarShrani(root, kandidat, ` rojena iz '${ime}' (znak ${p.znak ?? "?"})`);
+            dogodki.push(`${ime} rodi novo celico: ${kandidat}`);
+          } catch {
+            // neveljavna beseda za ime celice - preskoči
+          }
+        }
+      }
     }
     dodajPotezoSim(root, `korak: ${ime} h=${h} z=${z} s=${s}`);
     poteze += 1;
@@ -287,6 +321,75 @@ export async function simuliraj(root: string, seed: string, n: number): Promise<
 export function nahrani(root: string, celica: string, vir: string): IgraPoteza {
   normalizirajBesedo(celica);
   return dodajPotezoSim(root, `nahrani: ${normalizirajBesedo(celica)} ${vir}`.slice(0, 500));
+}
+
+/** Avtomatska gradnja celic: iz pogostih besed korpusa (>= minZadetkov), največ limit; obstoječe preskoči. */
+export async function ustvariAvto(
+  root: string,
+  limit = 50,
+  minZadetkov = 3,
+): Promise<{ ustvarjene: string[]; preskocene: number; obravnavane: number }> {
+  if (!Number.isInteger(limit) || limit < 1 || limit > 200) throw new Error("limit mora biti 1..200");
+  if (!Number.isInteger(minZadetkov) || minZadetkov < 1) throw new Error("minZadetkov mora biti >= 1");
+  const b = await besedePregled(root);
+  const kandidati = b.top.filter(([, n]) => n >= minZadetkov).slice(0, limit);
+  const ustvarjene: string[] = [];
+  let preskocene = 0;
+  for (const [w] of kandidati) {
+    try {
+      normalizirajBesedo(w);
+    } catch {
+      continue;
+    }
+    const p = await slovarPregled(root, w);
+    if (p.shranjeno) {
+      preskocene += 1;
+      continue;
+    }
+    await slovarShrani(root, w, `avtomatsko ustvarjena celica (pojavitev v korpusu: ${p.steviloZadetrov}×)`);
+    ustvarjene.push(w);
+  }
+  return { ustvarjene, preskocene, obravnavane: kandidati.length };
+}
+
+export interface Karakter {
+  ime: string;
+  titula: string | null;
+  rod: string;
+  poklic: string;
+  starost: number;
+  simboli: string[];
+}
+
+/** Karakterji celic: ime = original, titula/rod iz znaka (implikacije), poklic iz prvega simbola, starost = koraki. */
+export function karakterji(stanje: SimulacijaStanje, znaki: Record<string, string | null>): Karakter[] {
+  return Object.values(stanje.celice)
+    .map((c) => {
+      const titula = znaki[c.celica] ?? null;
+      return {
+        ime: c.celica,
+        titula,
+        rod: titula ? `rod ${titula}` : "brez roda",
+        poklic: c.simboli[0] ? (POKLICI[c.simboli[0]] ?? "učenjak") : "učenjak",
+        starost: stanje.steviloKorakov,
+        simboli: [...c.simboli],
+      };
+    })
+    .sort((a, b) => b.starost - a.starost || (a.ime < b.ime ? -1 : 1));
+}
+
+/** Znak za vsako besedo iz implikacij (slovar). */
+export async function znakiZaCelice(root: string, celice: string[]): Promise<Record<string, string | null>> {
+  const out: Record<string, string | null> = {};
+  for (const c of celice) {
+    try {
+      const p = await slovarPregled(root, c);
+      out[c] = znakIzImplikacij(p.sovpadljive);
+    } catch {
+      out[c] = null;
+    }
+  }
+  return out;
 }
 
 /** Ustvari več shrambe naenkrat (slovar/<beseda>.md za vsako besedo); obstoječe preskoči. */
