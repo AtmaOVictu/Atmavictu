@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-import { korakSimulacije, nahrani, pozri, simuliraj, stanjeIzVerige, preveriCheckpointe, iniciativa, ustvariCelice, ustvariAvto, karakterji, PRAG_ZNANJA, H_MAX, CHECKPOINT_K } from "./simulacija.js";
+import { korakSimulacije, nahrani, pozri, simuliraj, stanjeIzVerige, preveriCheckpointe, iniciativa, ustvariCelice, ustvariAvto, karakterji, vzdevekCelice, hMax, PRAG_ZNANJA, H_MAX, CHECKPOINT_K, SIMBOLI } from "./simulacija.js";
 import { slovarShrani } from "./slovar.js";
 import { verifyIgraChain } from "./igraChain.js";
 
@@ -361,6 +361,85 @@ test("iniciativa: deterministična in padajoče urejena", async () => {
       assert.ok(i1[i - 1]![1] >= i1[i]![1], "iniciativa mora biti padajoča");
     }
     assert.ok(i1.some(([ime]) => ime === "energija"));
+  } finally {
+    await rm(root, { force: true, recursive: true });
+  }
+});
+
+test("konstitucija: dvigne H_MAX (h se omeji na H_MAX + konstitucija)", async () => {
+  const root = await pripraviProjekt();
+  try {
+    await ustvariCelice(root, ["energija"], "");
+    // nagradi konstitucija+3 prek quest poti (nagrada-ucinek poteza)
+    const { ustvariUganko, odgovoriNaUganko } = await import("./uganke.js");
+    ustvariUganko(root, "q-konst", "Povecaj konstitucijo?", "da", "konstitucija+3");
+    const r = await odgovoriNaUganko(root, "q-konst", "da", "energija");
+    assert.equal(r.pravilno, true);
+    const st0 = stanjeIzVerige(root);
+    assert.equal(st0.celice["energija"]!.atributi["konstitucija"], 3);
+    assert.equal(hMax(st0.celice["energija"]!), H_MAX + 3);
+    // nahrani čez H_MAX: omejeno na H_MAX+3
+    for (let i = 0; i < 8; i++) nahrani(root, "energija", "vir");
+    const st = stanjeIzVerige(root);
+    assert.equal(st.celice["energija"]!.h, H_MAX + 3);
+    assert.equal(verifyIgraChain(root).status, "PASS");
+  } finally {
+    await rm(root, { force: true, recursive: true });
+  }
+});
+
+test("prekletstvo znanja: večji z -> hitrejši padec h (decay = 1 + floor(z/10))", async () => {
+  const root = await pripraviProjekt();
+  try {
+    await ustvariCelice(root, ["energija"], "");
+    const { ustvariUganko, odgovoriNaUganko } = await import("./uganke.js");
+    ustvariUganko(root, "q-z", "Znanje?", "da", "z+10");
+    await odgovoriNaUganko(root, "q-z", "da", "energija");
+    const st0 = stanjeIzVerige(root);
+    assert.equal(st0.celice["energija"]!.z, 10);
+    await korakSimulacije(root, "curse");
+    const st = stanjeIzVerige(root);
+    // decay = 1 + floor(10/10) = 2; z naraste na 11, nato prag znanja (>=5) da simbol in z -= 5
+    assert.equal(st.celice["energija"]!.h, H_MAX - 2);
+    assert.equal(st.celice["energija"]!.z, 6);
+    assert.equal(st.celice["energija"]!.s, 1);
+    assert.equal(verifyIgraChain(root).status, "PASS");
+  } finally {
+    await rm(root, { force: true, recursive: true });
+  }
+});
+
+test("vzdevek: poteza v verigi, karakterji ime = vzdevek", async () => {
+  const root = await pripraviProjekt();
+  try {
+    await ustvariCelice(root, ["energija"], "");
+    vzdevekCelice(root, "energija", "iskra");
+    const st = stanjeIzVerige(root);
+    assert.equal(st.celice["energija"]!.vzdevek, "iskra");
+    const k = karakterji(st, {});
+    assert.equal(k.find((x) => x.ime === "iskra")?.vzdevek, "iskra");
+    assert.equal(verifyIgraChain(root).status, "PASS");
+  } finally {
+    await rm(root, { force: true, recursive: true });
+  }
+});
+
+test("zmaga: ko celica zbere vse simbole, se zapiše poteza zmaga", async () => {
+  const root = await pripraviProjekt();
+  try {
+    await ustvariCelice(root, ["energija"], "");
+    // vsak cikel: nahrani do polnega, nato PRAG_ZNANJA korakov -> en simbol
+    for (let i = 0; i < SIMBOLI.length + 2; i++) {
+      for (let j = 0; j < 5; j++) nahrani(root, "energija", "vir");
+      await simuliraj(root, `zmaga-${i}`, PRAG_ZNANJA);
+    }
+    const { preberiPoteze } = await import("./igraChain.js");
+    const zmaga = preberiPoteze(root).filter((p) => String(p.pravilo ?? "").startsWith("zmaga: "));
+    assert.ok(zmaga.length >= 1, "pričakovana poteza zmaga");
+    assert.match(String(zmaga[0]!.pravilo), /vsi simboli/);
+    const st = stanjeIzVerige(root);
+    assert.ok(st.celice["energija"]!.s >= SIMBOLI.length);
+    assert.equal(verifyIgraChain(root).status, "PASS");
   } finally {
     await rm(root, { force: true, recursive: true });
   }

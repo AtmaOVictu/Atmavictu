@@ -54,6 +54,7 @@ export interface CelicaStanje {
   nadgradnje: number;
   simboli: string[];
   atributi: Record<string, number>;
+  vzdevek: string | null;
 }
 
 export interface SimulacijaStanje {
@@ -62,12 +63,17 @@ export interface SimulacijaStanje {
 }
 
 function novaCelica(ime: string): CelicaStanje {
-  return { celica: ime, h: H_MAX, z: 0, s: 0, v: 0, c: 0, nadgradnje: 0, simboli: [], atributi: {} };
+  return { celica: ime, h: H_MAX, z: 0, s: 0, v: 0, c: 0, nadgradnje: 0, simboli: [], atributi: {}, vzdevek: null };
+}
+
+/** Efektivni H_MAX celice: konstitucija dvigne zgornjo mejo hrane (H_MAX + konstitucija). */
+export function hMax(c: CelicaStanje): number {
+  return H_MAX + (c.atributi["konstitucija"] ?? 0);
 }
 
 /** Uporabi učinek nagrade na celico: h/z/s ali katerikoli atribut (npr. modrost+2). */
 export function uporabiUcinke(c: CelicaStanje, kaj: string, koliko: number): void {
-  if (kaj === "h") c.h = Math.min(H_MAX, c.h + koliko);
+  if (kaj === "h") c.h = Math.min(hMax(c), c.h + koliko);
   else if (kaj === "z") c.z += koliko;
   else if (kaj === "s") c.s += koliko;
   else c.atributi[kaj] = (c.atributi[kaj] ?? 0) + koliko;
@@ -107,14 +113,14 @@ export function stanjeIzVerige(root: string): SimulacijaStanje {
     m = /^nahrani:\s*(.+?)\s+(.+?)\s*$/.exec(pr);
     if (m) {
       const c = vzami(m[1]!.trim());
-      c.h = Math.min(H_MAX, c.h + 2);
+      c.h = Math.min(hMax(c), c.h + 2);
       continue;
     }
     m = /^pozri:\s*(.+?)\s+požre\s+(.+?)\s*$/.exec(pr);
     if (m) {
       const a = vzami(m[1]!.trim());
       const b = vzami(m[2]!.trim());
-      a.h = Math.min(H_MAX, a.h + 3);
+      a.h = Math.min(hMax(a), a.h + 3);
       b.h = Math.max(0, b.h - 4);
       b.z = Math.max(-99, b.z - 2);
       continue;
@@ -129,6 +135,11 @@ export function stanjeIzVerige(root: string): SimulacijaStanje {
     m = /^nova celica:\s*(.+?)\s*$/.exec(pr);
     if (m) {
       vzami(m[1]!.trim());
+      continue;
+    }
+    m = /^vzdevek:\s*(.+?)\s+(.+?)\s*$/.exec(pr);
+    if (m) {
+      vzami(m[1]!.trim()).vzdevek = m[2]!.trim();
       continue;
     }
     m = /^nadgradi:\s*(.+?)\s+del=(\d+)/.exec(pr);
@@ -273,12 +284,12 @@ export function preveriCheckpointe(root: string): { stevilo: number; napake: str
       continue;
     }
     m = /^nahrani:\s*(.+?)\s+(.+?)\s*$/.exec(pr);
-    if (m) { vzami(m[1]!.trim()).h = Math.min(H_MAX, vzami(m[1]!.trim()).h + 2); continue; }
+    if (m) { const c = vzami(m[1]!.trim()); c.h = Math.min(hMax(c), c.h + 2); continue; }
     m = /^pozri:\s*(.+?)\s+požre\s+(.+?)\s*$/.exec(pr);
     if (m) {
       const a = vzami(m[1]!.trim());
       const b = vzami(m[2]!.trim());
-      a.h = Math.min(H_MAX, a.h + 3);
+      a.h = Math.min(hMax(a), a.h + 3);
       b.h = Math.max(0, b.h - 4);
       b.z = Math.max(-99, b.z - 2);
       continue;
@@ -287,6 +298,8 @@ export function preveriCheckpointe(root: string): { stevilo: number; napake: str
     if (m) { const c = vzami(m[1]!.trim()); c.s += 1; c.simboli.push(m[2]!.trim()); continue; }
     m = /^nova celica:\s*(.+?)\s*$/.exec(pr);
     if (m) { vzami(m[1]!.trim()); continue; }
+    m = /^vzdevek:\s*(.+?)\s+(.+?)\s*$/.exec(pr);
+    if (m) { vzami(m[1]!.trim()).vzdevek = m[2]!.trim(); continue; }
     m = /^nadgradi:\s*(.+?)\s+del=(\d+)/.exec(pr);
     if (m) { vzami(m[1]!.trim()).nadgradnje = Number(m[2]); continue; }
     m = /^premik:\s*(.+?)\s+na\s*\((\d+)\s*,\s*(\d+)\)\s*$/.exec(pr);
@@ -310,7 +323,8 @@ export async function korakSimulacije(root: string, seed: string): Promise<{ pot
   let poteze = 0;
   for (const ime of urejene) {
     const c = st.celice[ime] ?? novaCelica(ime);
-    const h = Math.max(0, c.h - 1);
+    const decay = 1 + Math.floor(Math.max(0, c.z) / 10); // prekletstvo znanja: več z -> hitrejši padec h
+    const h = Math.max(0, c.h - decay);
     let z = h > 0 ? c.z + 1 : c.z - 1;
     let s = c.s;
     if (z >= PRAG_ZNANJA) {
@@ -324,6 +338,11 @@ export async function korakSimulacije(root: string, seed: string): Promise<{ pot
       dodajPotezoSim(root, `nadgradi: ${ime} del=${del}${sha ? ` sha256=${sha.slice(0, 16)}` : ""}`);
       poteze += 1;
       dogodki.push(`${ime}: simbol ${simbol}, nadgradnja ${del}`);
+      if (s >= SIMBOLI.length) {
+        dodajPotezoSim(root, `zmaga: ${ime} (vsi simboli ${SIMBOLI.join("")})`);
+        poteze += 1;
+        dogodki.push(`ZMAGA: ${ime} je zbrala vse simbole (kroglje)`);
+      }
       // samodejno rojevanje: ob dvojnem pragu (s >= 2) celica "rodi" novo celico iz svoje najpogostejše sovpadajoče besede
       const steviloCelic = new Set([...Object.keys(st.celice), ...(await celiceSimulacije(root))]).size;
       if (s >= 2 && steviloCelic < MAX_CELIC) {
@@ -389,12 +408,20 @@ export function pozri(root: string, a: string, b: string): IgraPoteza {
   const A = st.celice[wa];
   const B = st.celice[wb];
   if (!A || !B) throw new Error(`obe celici morata obstajati v verigi (manjka: ${!A ? wa : wb})`);
-  if (A.h > H_MAX - 3) throw new Error(`pogoj ni izpolnjen: ${wa} je prepolna (h=${A.h} > ${H_MAX - 3}) - počakaj, da se izprazni`);
+  if (A.h > hMax(A) - 3) throw new Error(`pogoj ni izpolnjen: ${wa} je prepolna (h=${A.h} > ${hMax(A) - 3}) - počakaj, da se izprazni`);
   const mocA = A.atributi["moc"] ?? 0;
   const mocB = B.atributi["moc"] ?? 0;
   if (A.z < B.z && mocA < mocB + 3) throw new Error(`pogoj ni izpolnjen: ${wa} ima manj znanja (z=${A.z}) kot ${wb} (z=${B.z}) in premalo moči (${mocA} < ${mocB + 3}) - šibkejši ne požre močnejšega`);
   if (B.h < 4) throw new Error(`pogoj ni izpolnjen: ${wb} nima kaj izgubiti (h=${B.h} < 4)`);
   return dodajPotezoSim(root, `pozri: ${wa} požre ${wb}`);
+}
+
+/** Celici damo vzdevek (ime je njen original, vzdevek pa iz zgodovine). Zapisano kot poteza v verigi. */
+export function vzdevekCelice(root: string, celica: string, ime: string): IgraPoteza {
+  const c = normalizirajBesedo(celica);
+  const v = normalizirajBesedo(ime);
+  if (!v) throw new Error("vzdevek ne sme biti prazen.");
+  return dodajPotezoSim(root, `vzdevek: ${c} ${v}`.slice(0, 500));
 }
 
 /** Avtomatska gradnja celic: iz pogostih besed korpusa (>= minZadetkov), največ limit; obstoječe preskoči. */
@@ -434,6 +461,8 @@ export interface Karakter {
   starost: number;
   simboli: string[];
   atributi: Record<string, number>;
+  vzdevek: string | null;
+  lvl: number;
 }
 
 /** Karakterji celic: ime = original, titula/rod iz znaka (implikacije), poklic iz prvega simbola, starost = koraki. */
@@ -442,13 +471,15 @@ export function karakterji(stanje: SimulacijaStanje, znaki: Record<string, strin
     .map((c) => {
       const titula = znaki[c.celica] ?? null;
       return {
-        ime: c.celica,
+        ime: c.vzdevek ?? c.celica,
+        vzdevek: c.vzdevek,
         titula,
         rod: titula ? `rod ${titula}` : "brez roda",
         poklic: c.simboli[0] ? (POKLICI[c.simboli[0]] ?? "učenjak") : "učenjak",
         starost: stanje.steviloKorakov,
         simboli: [...c.simboli],
         atributi: { ...c.atributi },
+        lvl: stanje.steviloKorakov,
       };
     })
     .sort((a, b) => b.starost - a.starost || (a.ime < b.ime ? -1 : 1));
