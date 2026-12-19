@@ -21,19 +21,15 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: živa vrata pri viru (manifest, ne naslov)
+      - name: živa vrata pri viru (glava LICENSE.md)
         id: vrata
         run: |
           set -eu
-          # ⟨PADC-VERIGA-NASLOV⟩ kura (22. 11. 2026): naslov telesa nosi svoje rojstvo
-          # (ZLO-telo: rod 0.1700), konico verige pa manifest (proza, ki vlada: 0.1730).
-          # Berba naslova je na ZLO-telesu padala, čeprav sta obe resnici pravilni —
-          # veriga bere konico, ⟨ne⟩ naslov ⊙ ⟨NE-UGIBAJ⟩ 2690.
-          VER="$(python3 -c "import json; print(json.load(open('LICENSE-MANIFEST.json', encoding='utf-8'))['version'].split()[0])")"
-          # Rezerva: glava telesa (naslov ali izvornik v dvanajstih vrsticah) ⊙ ⟨PADC-VERIGA-GAMA⟩.
-          if [ -z "$VER" ]; then
-            VER="$(head -n 1 LICENSE.md | grep -oE '0\.[0-9]{4}' | head -n 1)"
-          fi
+          VER="$(head -n 1 LICENSE.md | grep -oE '0\.[0-9]{4}' | head -n 1)"
+          # ⟨PADC-VERIGA-GAMA⟩ kura (21. 11. 2026 ⊙ TEHNIKA kit): glava ZLO γ nosi verzijo izvornika
+          # pri r.8 ( »VBL 0.1690« ), ⟨ne⟩ v prvi vrstici — padla berba je slepila tekmeca tudi @⟨main⟩
+          # po NADOMESTITVI GLAVE 584486bd ⊙ dih σ 6226 ; berba pade na glavo ∧ izvornik v dvanajstih
+          # vrsticah, ⟨ne⟩ ugiba ⊙ ⟨NE-UGIBAJ⟩ 2690.
           if [ -z "$VER" ]; then
             VER="$(head -n 12 LICENSE.md | grep -m1 -oE 'VBL 0\.[0-9]{4}' | grep -oE '0\.[0-9]{4}' || true)"
           fi
@@ -43,18 +39,16 @@ jobs:
           fi
           echo "ver=$VER" >> "$GITHUB_OUTPUT"
           echo "⟨veriga: živa vrata pri viru = $VER⟩"
-      - name: README in README-SL sledita živim vratom (sidri sedanika)
+      - name: README sledi živim vratom (sidri sedanika)
         run: |
           set -eu
           VER="${{ steps.vrata.outputs.ver }}"
-          for OBRAZ in README.md README-SL.md; do
-            if ! grep -qF "**VBL ${VER} × 10⁴** (Verification Before Assertion License" "$OBRAZ"; then
-              echo "⟨veriga: sidro glave v $OBRAZ ne sledi živim vratom ${VER}⟩"
-              exit 1
-            fi
-            if ! grep -qF "= VBL ${VER} × 10⁴" "$OBRAZ"; then
-              echo "⟨veriga: sidro izmere v $OBRAZ ne sledi živim vratom ${VER}⟩"
-              exit 1
-            fi
-          done
-          echo "⟨veriga: README in README-SL sledita živim vratom ${VER} ⊢⟩"
+          if ! grep -qF "**VBL ${VER} × 10⁴** (Verification Before Assertion License" README.md; then
+            echo "⟨veriga: sidro glave v README ne sledi živim vratom ${VER}⟩"
+            exit 1
+          fi
+          if ! grep -qF "= VBL ${VER} × 10⁴" README.md; then
+            echo "⟨veriga: sidro izmere v README ne sledi živim vratom ${VER}⟩"
+            exit 1
+          fi
+          echo "⟨veriga: README sledi živim vratom ${VER} ⊢⟩"

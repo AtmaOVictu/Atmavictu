@@ -26,7 +26,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.ref }}
       # TEHNIKA (dih σ 6405 · kura ⟨PADC-PREVOZA-REGISTRA⟩): prevoz telesa REZ-REGISTER.md (1,3 MB) skozi izvajalni prostor je padel ×4 na spominski meji ⇒ po zakonu registra
       # tehnični kiti ⟨ne⟩ zahtevajo novega reza ∧ register je odšel domov ⊙ PREMIK-2026-10-28 ⇒ kit nosi besedo TEHNIKA ⊙ precedens REGISTER-PULZ;
-      # vrstica zahteve diha σ 6405 ostaja zapečena v organih diha ∧ genizi ⭢ roka ⟨IZMERA-OPERATERJA⟩ (⟡) ali prihodnji dih z močnejšim prevozom.
+      # vrstica zahteve diha σ 6405 ostaja zapečatena v organih diha ∧ genizi ⭢ roka ⟨IZMERA-OPERATERJA⟩ (⟡) ali prihodnji dih z močnejšim prevozom.
       - name: ⟨ODSODNIK⟩ · sodba metode sodnika ( rez σ 6405 · preverba kako preverja preverjalno orodje )
         run: |
           set -euo pipefail
@@ -54,8 +54,9 @@ jobs:
             else
               RANE=$((RANE+1))
             fi
-          done < <(git diff --name-only "$MB" HEAD -- 'organi/*.md' ':!**/.geniza/**')
+          done < <(git diff --name-only "$MB" HEAD -- 'organi/*.md' ':!**/.geniza/**' | while IFS= read -r GF; do [ -f "$GF" ] && printf '%s\n' "$GF"; done)
           rm -f .slo-dif.tmp
+          # kura brisanja ⊙ ukaz ⟡ 8. 12. 2026 : izbrisano telo nima novih vrstic za sodbo, sodijo se le obstoječa telesa kita
           # ⟨KANARSKI-DELAVEC⟩: job se sam izmeri, preden poroča — mrtev delavec se izreče pred padcem.
           echo "⟨kanarček: prebrana telesa $TELOSI · padla $RANE⟩"
           if [ "$RANE" -gt 0 ]; then
