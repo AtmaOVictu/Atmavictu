@@ -15,11 +15,12 @@ import fs from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 
-import { GENESIS_HASH, hashPoteza, preberiPoteze, type IgraPoteza } from "./igraChain.js";
+import { GENESIS_HASH, canonicalJson, hashPoteza, preberiPoteze, type IgraPoteza } from "./igraChain.js";
 import { normalizirajBesedo, slovarSeznam } from "./slovar.js";
 
 export const PRAG_ZNANJA = 5;
 export const H_MAX = 10;
+export const CHECKPOINT_K = 25;
 export const SIMBOLI = ["⊙", "⟡", "∴", "∵", "λ", "π", "∑", "∆", "⊕", "∇"];
 
 export interface CelicaStanje {
@@ -41,13 +42,30 @@ function novaCelica(ime: string): CelicaStanje {
   return { celica: ime, h: H_MAX, z: 0, s: 0, v: 0, c: 0, nadgradnje: 0 };
 }
 
-/** Stanje iz replaya verige: zadnji korak zmaga; nahrani/simbol/nadgradi/premik se seštevajo. */
+/** Stanje iz replaya verige: zadnji korak zmaga; nahrani/simbol/nadgradi/premik se seštevajo.
+ *  Hitra pot: če obstaja checkpoint, začnemo iz njega (stanje je shranjeno v potezi) in
+ *  predvajamo samo poteze po njem - O(K) namesto O(n) pri tisočih korakih. */
 export function stanjeIzVerige(root: string): SimulacijaStanje {
-  const st: Record<string, CelicaStanje> = {};
+  const poteze = preberiPoteze(root);
+  let zacetek = 0;
+  let st: Record<string, CelicaStanje> = {};
   let korakov = 0;
+  for (let i = poteze.length - 1; i >= 0; i--) {
+    const p = poteze[i]!;
+    if (String(p.pravilo ?? "").startsWith("checkpoint:")) {
+      const shranjeno = (p as unknown as { stanje?: { celice?: Record<string, CelicaStanje>; steviloKorakov?: number } }).stanje;
+      if (shranjeno && shranjeno.celice) {
+        st = JSON.parse(JSON.stringify(shranjeno.celice)) as Record<string, CelicaStanje>;
+        korakov = shranjeno.steviloKorakov ?? 0;
+        zacetek = i + 1;
+      }
+      break;
+    }
+  }
   const vzami = (ime: string): CelicaStanje => (st[ime] ??= novaCelica(ime));
-  for (const p of preberiPoteze(root)) {
+  for (const p of poteze.slice(zacetek)) {
     const pr = String(p.pravilo ?? "");
+    if (pr.startsWith("checkpoint:")) continue;
     let m = /^korak:\s*(.+?)\s+h=(\d+)\s+z=(-?\d+)\s+s=(\d+)\s*$/.exec(pr);
     if (m) {
       const c = vzami(m[1]!.trim());
@@ -147,14 +165,83 @@ async function nadgradiShrambo(root: string, celica: string, del: number, tick: 
   return createHash("sha256").update(vsebina, "utf8").digest("hex");
 }
 
-/** En korak simulacije za vse celice; vrne število zapisanih potez. */
+/** Potezni red (initiative) za celice: z + h + razbitje iz semena; deterministično, padajoče. */
+export function iniciativa(stanje: SimulacijaStanje, seed: string): Array<[string, number]> {
+  return Object.values(stanje.celice)
+    .map((c) => {
+      const razbitje = createHash("sha256").update(`${seed}:${c.celica}`).digest().readUInt8(0) % 6;
+      return [c.celica, c.z + c.h + razbitje] as [string, number];
+    })
+    .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+}
+
+/** Checkpoint: vsakih CHECKPOINT_K korakov zapišemo celotno stanje v verigo (hitra pot nazaj). */
+function dodajCheckpoint(root: string, tick: number, stanje: SimulacijaStanje): IgraPoteza {
+  const poteze = preberiPoteze(root);
+  const prev = poteze.length > 0 ? poteze[poteze.length - 1]!.hash : GENESIS_HASH;
+  const seq = poteze.length + 1;
+  const stanjeHash = createHash("sha256").update(canonicalJson(stanje)).digest("hex");
+  const payload: Record<string, unknown> = {
+    seq,
+    celice: ["pogoj", "posledica"],
+    pravilo: `checkpoint: tick=${tick} stanjeHash=${stanjeHash.slice(0, 16)}`,
+    occurredAt: `tick:${seq}`,
+    previousHash: prev,
+    stanje,
+    stanjeHash,
+  };
+  const hash = hashPoteza(prev, payload);
+  const entry = { ...payload, hash } as IgraPoteza;
+  fs.appendFileSync(join(root, "igra.jsonl"), JSON.stringify(entry) + "\n", "utf8");
+  return entry;
+}
+
+/** Preveri checkpointe: en prehod čez verigo, ob vsakem checkpointu primerja stanjeHash z replayem. */
+export function preveriCheckpointe(root: string): { stevilo: number; napake: string[] } {
+  const poteze = preberiPoteze(root);
+  let st: Record<string, CelicaStanje> = {};
+  let korakov = 0;
+  const vzami = (ime: string): CelicaStanje => (st[ime] ??= novaCelica(ime));
+  const napake: string[] = [];
+  let stevilo = 0;
+  for (const p of poteze) {
+    const pr = String(p.pravilo ?? "");
+    if (pr.startsWith("checkpoint:")) {
+      stevilo += 1;
+      const sh = (p as unknown as { stanjeHash?: string }).stanjeHash;
+      const dejanski = createHash("sha256").update(canonicalJson({ celice: st, steviloKorakov: korakov })).digest("hex");
+      if (sh && sh !== dejanski) napake.push(`checkpoint ${pr}: stanjeHash se ne ujema`);
+      continue;
+    }
+    let m = /^korak:\s*(.+?)\s+h=(\d+)\s+z=(-?\d+)\s+s=(\d+)\s*$/.exec(pr);
+    if (m) {
+      const c = vzami(m[1]!.trim());
+      c.h = Number(m[2]); c.z = Number(m[3]); c.s = Number(m[4]);
+      korakov += 1;
+      continue;
+    }
+    m = /^nahrani:\s*(.+?)\s+(.+?)\s*$/.exec(pr);
+    if (m) { vzami(m[1]!.trim()).h = Math.min(H_MAX, vzami(m[1]!.trim()).h + 2); continue; }
+    m = /^simbol:\s*(.+?)\s+(.+?)\s*$/.exec(pr);
+    if (m) { vzami(m[1]!.trim()).s += 1; continue; }
+    m = /^nadgradi:\s*(.+?)\s+del=(\d+)/.exec(pr);
+    if (m) { vzami(m[1]!.trim()).nadgradnje = Number(m[2]); continue; }
+    m = /^premik:\s*(.+?)\s+na\s*\((\d+)\s*,\s*(\d+)\)\s*$/.exec(pr);
+    if (m) { const c = vzami(m[1]!.trim()); c.v = Number(m[2]); c.c = Number(m[3]); }
+  }
+  return { stevilo, napake };
+}
+
+/** En korak simulacije za vse celice (v poteznem redu initiative); vrne število zapisanih potez. */
 export async function korakSimulacije(root: string, seed: string): Promise<{ poteze: number; dogodki: string[] }> {
   const rng = mulberry32(createHash("sha256").update(`korak:${seed}`).digest().readUInt32BE(0));
   const st = stanjeIzVerige(root);
+  const vrstniRed = iniciativa(st, seed).map(([ime]) => ime);
   const celice = await celiceSimulacije(root);
+  const urejene = [...celice].sort((a, b) => vrstniRed.indexOf(a) - vrstniRed.indexOf(b));
   const dogodki: string[] = [];
   let poteze = 0;
-  for (const ime of celice) {
+  for (const ime of urejene) {
     const c = st.celice[ime] ?? novaCelica(ime);
     const h = Math.max(0, c.h - 1);
     let z = h > 0 ? c.z + 1 : c.z - 1;
@@ -173,6 +260,12 @@ export async function korakSimulacije(root: string, seed: string): Promise<{ pot
     }
     dodajPotezoSim(root, `korak: ${ime} h=${h} z=${z} s=${s}`);
     poteze += 1;
+  }
+  const noviKoraki = st.steviloKorakov + 1;
+  if (noviKoraki % CHECKPOINT_K === 0) {
+    dodajCheckpoint(root, noviKoraki, stanjeIzVerige(root));
+    poteze += 1;
+    dogodki.push(`checkpoint @ tick ${noviKoraki}`);
   }
   return { poteze, dogodki };
 }
