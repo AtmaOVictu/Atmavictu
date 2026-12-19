@@ -140,6 +140,20 @@ node build/src/atmaCli.js igra stanje <root>
 # IGRA VERIGA: PASS (potez: 19)   ZADNJI HASH: 502beb95...
 ```
 
+Dogodek na polju (seeded, vsak korak verjetnost 25 % na celico) - resni izhod `simulacija scenarij <root> pot-skozi-svet 12` (2 celici, 12 korakov, 33 potez, veriga PASS):
+
+```
+"delo @(0,0): uganka na polju -> quest 'polje-0-0-t1'"
+"delo: simbol π, nadgradnja 1"
+"delo @(0,0): del razbitega stekla (+steklo 1)"
+"energija @(0,0): uganka na polju -> quest 'polje-0-0-t6'"
+...
+ugankeNaPolju: [{ id: "polje-0-0-t1", vprasanje: "Kaj nosi znanje naprej?", nagrada: "z+2", ... }]
+IGRA VERIGA: PASS (potez: 33)
+```
+
+Scenarij je torej samo **zaporedje korakov z dogodki**, ki ga določa seed; ker je vsak dogodek poteza, je celotna "pot skozi svet" preverljiva nazaj kot zgodba (kronika).
+
 Formule atributov na konkretnem primeru (celica z z=10, modrost=5, spretnost=3, steklo=3):
 
 ```

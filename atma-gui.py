@@ -1781,11 +1781,15 @@ class SimulacijaOkno(tk.Frame):
         if self.stanje_igre == "končana":
             return
         self._nastavi_stanje("teče")
+        dg: list = []
         try:
-            cli_json("simulacija", "korak", self.project_root, self._seed_var.get())
+            r = cli_json("simulacija", "korak", self.project_root, self._seed_var.get())
+            dg = list(r.get("dogodki") or [])
         except Exception as e:
             self.opis_lbl.configure(text=f"korak napaka: {e}")
         self.osvezi()
+        if dg:
+            self.opis_lbl.configure(text="dogodki na polju: " + " | ".join(dg[-3:]))
 
     def simuliraj10(self) -> None:
         try:
@@ -1977,6 +1981,9 @@ KAKO UPORABLJATI (korak za korakom)
      Interakcija: izberi celici A in B + učinek (npr. z+1) -> OBE celici dobijta nagrado (poteza v verigi);
      Vzdevek: celici A daš ime iz zgodovine (karakter list: ime = vzdevek). Atributi celic spreminjajo
      pravila (konstitucija dvigne hMax, inteligenca zniža prag znanja, karizma daje bonus nagradam, ...).
+     Dogodki na polju: ob koraku se lahko zgodi zlata kaplja (h+3), del stekla (steklo+1) ali uganka
+     na polju (quest 'polje-v-s-tN') - vsak dogodek je poteza v verigi; CLI: simulacija scenarij <root> <seed> <n>
+     vrne celotno zgodbo poti skozi svet.
   13. "Nastavitve" -> tema, pisava, globina drevesa, samodejna preverba, privzeti projekt.
 
 ZAKAJ TA APLIKACIJA
