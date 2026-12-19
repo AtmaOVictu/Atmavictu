@@ -1539,6 +1539,10 @@ class SimulacijaOkno(tk.Toplevel):
         ttk.Button(top, text="Preveri verigo (sprejmi)", command=self.preveri).pack(side="left", padx=4)
         ttk.Label(top, text="seed:").pack(side="left", padx=(10, 2))
         ttk.Entry(top, textvariable=self._seed_var, width=10).pack(side="left")
+        ttk.Label(top, text="nove celice (vejica):").pack(side="left", padx=(10, 2))
+        self.nove_var = tk.StringVar()
+        ttk.Entry(top, textvariable=self.nove_var, width=18).pack(side="left")
+        ttk.Button(top, text="Ustvari shrambe", command=self.ustvari).pack(side="left", padx=4)
         self.veriga_lbl = ttk.Label(top, text="veriga: ?")
         self.veriga_lbl.pack(side="left", padx=8)
         self.sprejem_lbl = ttk.Label(top, text="")
@@ -1592,6 +1596,17 @@ class SimulacijaOkno(tk.Toplevel):
             text=f"celic: {len(celice)}, korakov: {self.stanje.get('steviloKorakov', 0)}, checkpointi: {cp.get('stevilo', 0)} "
                  f"| potezni red: {red} | zeleno = hrana h, rumeno = znanje z, s = simboli"
         )
+
+    def ustvari(self) -> None:
+        w = self.nove_var.get().strip()
+        if not w:
+            return
+        try:
+            r = cli_json("simulacija", "ustvari", self.project_root, w, "ustvarjeno iz simulacije")
+            self.opis_lbl.configure(text=f"ustvarjene: {', '.join(r['ustvarjene']) or '-'} | preskočene: {', '.join(r['preskocene']) or '-'}")
+        except Exception as e:
+            self.opis_lbl.configure(text=f"ustvari napaka: {e}")
+        self.osvezi()
 
     def korak(self) -> None:
         try:

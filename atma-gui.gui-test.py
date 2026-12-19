@@ -183,15 +183,22 @@ def main() -> int:
     bo.destroy()
     print("slovar: značajni list + znak + shranjeno v slovar/energija.md + ločeno okno OK", flush=True)
 
-    # simulacija: 5 korakov -> celica "energija" prečka prag znanja, dobi simbol in nadgradnjo; veriga PASS
+    # simulacija: ustvari še 2 celici naenkrat, nato 5 korakov -> vse celice prečkajo prag; veriga PASS
     sim = next(w for w in odprti if type(w).__name__ == "SimulacijaOkno")
+    sim.nove_var.set("delo,masa")
+    sim.ustvari()
+    gui.update()
+    assert os.path.exists(os.path.join(tmp, "slovar", "delo.md"))
+    assert os.path.exists(os.path.join(tmp, "slovar", "masa.md"))
     for _ in range(5):
         sim.korak()
     gui.update()
-    st = sim.stanje.get("celice", {}).get("energija")
-    assert st is not None, "celica energija manjka v stanju simulacije"
-    assert st["s"] >= 1, f"po 5 korakih mora celica imeti simbol, s={st['s']}"
-    assert st["nadgradnje"] >= 1, "shramba mora biti nadgrajena"
+    celice_st = sim.stanje.get("celice", {})
+    assert set(["energija", "delo", "masa"]).issubset(set(celice_st)), f"v stanju manjkajo celice: {sorted(celice_st)}"
+    for ime in ("energija", "delo", "masa"):
+        st = celice_st[ime]
+        assert st["s"] >= 1, f"po 5 korakih mora {ime} imeti simbol, s={st['s']}"
+        assert st["nadgradnje"] >= 1, f"shramba {ime} mora biti nadgrajena"
     assert "PASS" in sim.veriga_lbl.cget("text"), sim.veriga_lbl.cget("text")
     with open(os.path.join(tmp, "slovar", "energija.md"), encoding="utf-8") as f:
         assert "## Nadgradnja 1" in f.read(), "shramba nima nadgradnje"
