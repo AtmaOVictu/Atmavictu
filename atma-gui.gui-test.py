@@ -49,7 +49,7 @@ def main() -> int:
     gui = m.AtmaGui(tmp)
     gui.withdraw()
     gui.update()
-    assert stevilo_gumbov(gui) >= 16, "manjkajo gumbi"
+    assert stevilo_gumbov(gui) >= 17, "manjkajo gumbi"
     print("glavno okno: gumbov =", stevilo_gumbov(gui), flush=True)
 
     odprti = []
@@ -64,6 +64,7 @@ def main() -> int:
         (gui.on_bojisce, "BojisceOkno"),
         (gui.on_kronika, "KronikaOkno"),
         (gui.on_slovar, "SlovarOkno"),
+        (gui.on_simulacija, "SimulacijaOkno"),
         (gui.on_nastavitve, "NastavitveOkno"),
     ]:
         before = {str(x) for x in gui.winfo_children()}
@@ -181,6 +182,23 @@ def main() -> int:
     assert "formula" in bo.formula_lbl.cget("text")
     bo.destroy()
     print("slovar: značajni list + znak + shranjeno v slovar/energija.md + ločeno okno OK", flush=True)
+
+    # simulacija: 5 korakov -> celica "energija" prečka prag znanja, dobi simbol in nadgradnjo; veriga PASS
+    sim = next(w for w in odprti if type(w).__name__ == "SimulacijaOkno")
+    for _ in range(5):
+        sim.korak()
+    gui.update()
+    st = sim.stanje.get("celice", {}).get("energija")
+    assert st is not None, "celica energija manjka v stanju simulacije"
+    assert st["s"] >= 1, f"po 5 korakih mora celica imeti simbol, s={st['s']}"
+    assert st["nadgradnje"] >= 1, "shramba mora biti nadgrajena"
+    assert "PASS" in sim.veriga_lbl.cget("text"), sim.veriga_lbl.cget("text")
+    with open(os.path.join(tmp, "slovar", "energija.md"), encoding="utf-8") as f:
+        assert "## Nadgradnja 1" in f.read(), "shramba nima nadgradnje"
+    sim.preveri()
+    gui.update()
+    assert "SPREJETO" in sim.sprejem_lbl.cget("text"), sim.sprejem_lbl.cget("text")
+    print("simulacija: 5 korakov -> simbol + nadgradnja + SPREJETO OK", flush=True)
 
     for w in odprti:
         w.destroy()
