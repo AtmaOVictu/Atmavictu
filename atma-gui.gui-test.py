@@ -67,13 +67,23 @@ def main() -> int:
         (gui.on_simulacija, "SimulacijaOkno"),
         (gui.on_nastavitve, "NastavitveOkno"),
     ]:
-        before = {str(x) for x in gui.winfo_children()}
         handler()
         gui.update()
-        novo = [x for x in gui.winfo_children() if str(x) not in before]
-        assert novo and type(novo[0]).__name__ == ime, f"{ime} se ni odprl"
-        odprti.append(novo[0])
+        assert ime in gui._odprta, f"{ime} se ni odprl"
+        w = gui._odprta[ime]
+        assert type(w).__name__ == ime, f"{ime}: napačen razred {type(w).__name__}"
+        odprti.append(w)
         print(f"odprto: {ime}", flush=True)
+
+    # nacinOdpiranja=zavihek: _odpri odpre zavihtek v notebooku namesto Toplevel
+    gui.nastavitve["nacinOdpiranja"] = "zavihek"
+    tabs_pred = len(gui.notebook.tabs())
+    gui._odpri("MapaZavihek", m.MapaOkno)
+    gui.update()
+    assert len(gui.notebook.tabs()) == tabs_pred + 1, "zavihek se ni dodal"
+    assert type(gui._odprta["MapaZavihek"]).__name__ == "MapaOkno"
+    gui.nastavitve["nacinOdpiranja"] = "okno"
+    print("nacinOdpiranja: okno/zavihek OK", flush=True)
 
     # igra: ustvari urok in ga pokliči (celoten krog v verigi)
     igra = next(w for w in odprti if type(w).__name__ == "IgraOkno")
