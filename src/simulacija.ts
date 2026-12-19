@@ -24,6 +24,18 @@ export const H_MAX = 10;
 export const CHECKPOINT_K = 25;
 export const MAX_CELIC = 50;
 export const SIMBOLI = ["⊙", "⟡", "∴", "∵", "λ", "π", "∑", "∆", "⊕", "∇"];
+/** Vidno polje: Chebyshev razdalja, na kateri celici še vidijo/požrejo/interagirajo (prostorsko pravilo). */
+export const VIDNO_POLJE = 3;
+
+/** Chebyshev razdalja med pozicijama dveh celic na polju (max(|Δv|, |Δs|)). */
+export function chebyshev(a: CelicaStanje, b: CelicaStanje): number {
+  return Math.max(Math.abs(a.v - b.v), Math.abs(a.c - b.c));
+}
+
+/** Ali se celici vidita (sta znotraj vidnega polja)? */
+export function vidno(a: CelicaStanje, b: CelicaStanje): boolean {
+  return chebyshev(a, b) <= VIDNO_POLJE;
+}
 export const POKLICI: Record<string, string> = {
   "⊙": "vid", "⟡": "prerok", "∴": "sledenje", "∵": "vzrok", "λ": "alkimist",
   "π": "geometer", "∑": "analitik", "∆": "menjavač", "⊕": "vezalec", "∇": "iskalec",
@@ -471,9 +483,10 @@ export function nahrani(root: string, celica: string, vir: string): IgraPoteza {
 
 /** Celica A požre celico B - samo če so pogoji izpolnjeni (logično, koherentno):
  *   1. A in B obstajata v verigi
- *   2. A ima prostor: A.h <= H_MAX - 3 (polna celica ne more požreti)
- *   3. A je močnejša: A.z >= B.z ALI A.moč >= B.moč + 3 (moč omogoči požiranja močnejšega)
- *   4. B ima kaj izgubiti: B.h >= 4
+ *   2. sta v vidnem polju: Chebyshev(A,B) <= VIDNO_POLJE (prostorsko pravilo)
+ *   3. A ima prostor: A.h <= H_MAX - 3 (polna celica ne more požreti)
+ *   4. A je močnejša: A.z >= B.z ALI A.moč >= B.moč + 3 (moč omogoči požiranja močnejšega)
+ *   5. B ima kaj izgubiti: B.h >= 4
  * Če pogoj ni izpolnjen, poteza NE nastane (veriga ostane nespremenjena).
  * Učinek: A.h += 3, B.h -= 4, B.z -= 2 (skupaj -1: požiranje izgublja energijo). */
 export function pozri(root: string, a: string, b: string): IgraPoteza {
@@ -484,6 +497,7 @@ export function pozri(root: string, a: string, b: string): IgraPoteza {
   const A = st.celice[wa];
   const B = st.celice[wb];
   if (!A || !B) throw new Error(`obe celici morata obstajati v verigi (manjka: ${!A ? wa : wb})`);
+  if (!vidno(A, B)) throw new Error(`pogoj ni izpolnjen: ${wa} in ${wb} sta predaleč narazen (Chebyshev ${chebyshev(A, B)} > ${VIDNO_POLJE}) - najprej se premakni bližje`);
   if (A.h > hMax(A) - 3) throw new Error(`pogoj ni izpolnjen: ${wa} je prepolna (h=${A.h} > ${hMax(A) - 3}) - počakaj, da se izprazni`);
   const mocA = A.atributi["moc"] ?? 0;
   const mocB = B.atributi["moc"] ?? 0;
@@ -500,6 +514,13 @@ export function vzdevekCelice(root: string, celica: string, ime: string): IgraPo
   return dodajPotezoSim(root, `vzdevek: ${c} ${v}`.slice(0, 500));
 }
 
+/** Premakni celico na polje (v, s) - poteza v verigi (uporablja Bojišče ob kliku). */
+export function premikCelice(root: string, celica: string, v: number, s: number): IgraPoteza {
+  const c = normalizirajBesedo(celica);
+  if (!Number.isInteger(v) || !Number.isInteger(s) || v < 0 || s < 0) throw new Error("premik: (v,s) morata biti nenegativni celi števili");
+  return dodajPotezoSim(root, `premik: ${c} na (${v}, ${s})`.slice(0, 500));
+}
+
 /** Interakcija dveh celic: OBE celici dobijta nagrado (učinek se zapiše na obe, npr. "z+1 h+1").
  *  Pogoji: obe celici obstajata v verigi, različni sta, učinek je seznam atribut+N.
  *  Če pogoj ni izpolnjen, poteza NE nastane (veriga ostane nespremenjena). */
@@ -510,6 +531,9 @@ export function interakcija(root: string, a: string, b: string, ucinek = "z+1"):
   const st = stanjeIzVerige(root);
   if (!st.celice[wa]) throw new Error(`celica '${wa}' ne obstaja v verigi`);
   if (!st.celice[wb]) throw new Error(`celica '${wb}' ne obstaja v verigi`);
+  const A = st.celice[wa]!;
+  const B = st.celice[wb]!;
+  if (!vidno(A, B)) throw new Error(`pogoj ni izpolnjen: ${wa} in ${wb} sta predaleč narazen (Chebyshev ${chebyshev(A, B)} > ${VIDNO_POLJE}) - najprej se premakni bližje`);
   const deli = ucinek.trim().split(/\s+/).filter(Boolean);
   if (deli.length === 0) throw new Error("učinek ne sme biti prazen (npr. z+1)");
   for (const d of deli) {

@@ -95,13 +95,17 @@ ki vsebujejo celice). Znanje je hkrati blagoslov in prekletstvo: vsak korak h pa
 |---|---|---|---|---|
 | Korak | h-1, z±1 vsem celicam; prag/rojevanje/checkpoint | - | `simulacija korak <root> [seed]` | Simulacija: Korak / Simuliraj 10 / Samodejno |
 | Nahrani | h += 2 (max H_MAX + konstitucija) | celica obstaja | `simulacija nahrani <root> <celica> <vir>` | (prek CLI; vir je beseda) |
-| Požri | A.h+3, B.h-4, B.z-2 | A.h<=7, A.z>=B.z, B.h>=4, A!=B | `simulacija pozri <root> <A> <B>` | Simulacija: izberi žrtev + gumb |
+| Požri | A.h+3, B.h-4, B.z-2 (vera>=3: -1) | A.h<=hMax-3, A.z>=B.z (ali moč+3), B.h>=4, A!=B, **Chebyshev(A,B)<=3** | `simulacija pozri <root> <A> <B>` | Simulacija: izberi žrtev + gumb |
 | Premik | pozicija na polju | celica obstaja | `igra poteza <root> "premik: X na (v,s)" pogoj,posledica` | Bojišče: klik žeton, klik polje |
 | Met kocke | determinističen met (seed) v verigo | - | `igra met <root> <NdK> <seed>` | Igra: vnos met + gumb |
 | Urok | gumb s funkcijo (klic sešteje učinek) | - | `igra poteza <root> "urok: ime \| učinek" pogoj,posledica` | Igra: ustvari urok, klik gumba |
 | Nova celica | razširi igro od znotraj (meta) | max 50 celic | `igra poteza <root> "nova celica: X" pogoj,posledica` | samodejno ob rojevanju |
 | Vzdevek | celici damo ime iz zgodovine (karakter: ime = vzdevek, original ostane) | celica obstaja | `simulacija vzdevek <root> <celica> <ime>` | Simulacija: karakterji (prikaz imena) |
-| Interakcija | OBE celici dobijta nagrado (npr. z+1 h+1) | obe obstajata, A!=B | `simulacija interakcija <root> <A> <B> [ucinek]` | (prek CLI; učinek je atribut+N) |
+| Interakcija | OBE celici dobijta nagrado (npr. z+1 h+1) | obe obstajata, A!=B, **Chebyshev(A,B)<=3** | `simulacija interakcija <root> <A> <B> [ucinek]` | Simulacija: izbirnika A/B + učinek + gumb |
+| Premik | pozicija na polju (v,s) | celi nenegativni koordinati | `simulacija premik <root> <celica> <v> <s>` | Bojišče: klik žeton, klik polje |
+
+**Prostorsko pravilo**: celici vidita/požreta/interagirajo samo, če je Chebyshev razdalja
+`max(|Δv|, |Δs|) <= VIDNO_POLJE (3)`. Premakni se bližje, če je poteza zavrnjena.
 | Ustvari celice | shrambe za besede | beseda veljavna | `simulacija ustvari <root> b1,b2` / `ustvari-avto <root> [limit] [min]` | Simulacija: vnos + Ustvari / Avto |
 | Vnos vsebine | manifest + incoming/ | - | `capture <root> <naslov> <besedilo>` | Vnos kode: prilepi + Knjiži |
 | Izvedi lokalno | zažene kodo (30 s, brez omrežja) | python: AST-vrata | (brez CLI - varno izvajanje) | Vnos kode: Izvedi lokalno |

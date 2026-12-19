@@ -230,6 +230,11 @@ def main() -> int:
     inici = sim.stanje.get("iniciativa") or []
     a = inici[0][0]
     b = next(ime for ime in sim.stanje["celice"] if ime != a)
+    # prostorsko pravilo: bojišče je žeton že premaknilo - oba premaknemo na isto polje (0,0)
+    m.cli_raw("simulacija", "premik", tmp, a, "0", "0")
+    m.cli_raw("simulacija", "premik", tmp, b, "0", "0")
+    sim.osvezi()
+    gui.update()
     h_a = sim.stanje["celice"][a]["h"]
     h_b = sim.stanje["celice"][b]["h"]
     sim.zrtev_var.set(b)
