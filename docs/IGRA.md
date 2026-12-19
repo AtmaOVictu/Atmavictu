@@ -102,6 +102,16 @@ Igra nima konca - teče, dokler teče; "zmaga" je rast znanja/symbolov/rojevanje
 | Poglavje -> datoteka | knjiga/<pot>.md | pot znotraj projekta | `materializiraj <root> <chapterPath>` | prek CLI |
 | Preveri (sprejmi) | verify: manifest + verige + pečat | - | `verify <root>` | katerikoli gumb Preveri verigo |
 
+## Zanka igre, vhod in percepcija (po gamedev okvirju: events -> update -> draw)
+
+- **Zanka**: `after()` periodično kliče `_tick` = update (CLI korak, poteza v verigo) + draw (Canvas). Enkratni kliki so dogodki (events).
+- **Vhod (odjemanje)**: Bojišče - puscice premikajo izbranega žetona (poteza `premik`), Enter = preveri.
+  Simulacija - Space = korak, S = simuliraj 10, A = samodejno, Enter = preveri, K = konec seje.
+- **Percepcija (dojemanje)**: izbrani žeton "vidi" celice znotraj Chebyshev razdalje 3 (zlati obris na polju);
+  `vidno_polje(razdalja)` vrne seznam vidnih celic.
+- **Stanja igre**: pripravljena -> teče (korak/samodejno) -> premor (izklopljeno samodejno) -> končana (gumb Konec seje,
+  poteza `konec seje: seed=...` v verigi + povzetek: celice, koraki, simboli, nadgradnje).
+
 ## Pravila koherence
 
 - Vsaka poteza je hash-vezana v verigo ob zapisu; zavrnjena poteza (npr. požri brez pogojev) NE pusti sledi.

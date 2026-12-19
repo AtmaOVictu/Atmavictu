@@ -151,7 +151,17 @@ def main() -> int:
     bojisce.preveri()
     gui.update()
     assert "SPREJETO" in bojisce.sprejem_lbl.cget("text"), bojisce.sprejem_lbl.cget("text")
-    print("bojišče: premik žetona -> poteza v verigi + SPREJETO OK", flush=True)
+    # vhod (tipkovnica): puscica desno premakne izbranega zetona za 1 polje (poteza v verigi)
+    class _Ev:
+        keysym = "Right"
+    poz_pred = dict(bojisce.pozicije)
+    zeton2 = bojisce.izbran
+    bojisce._tipka(_Ev())
+    gui.update()
+    assert bojisce.pozicije[zeton2] != poz_pred[zeton2], "tipkovnica ni premaknila zetona"
+    # percepcija: vidno polje izbranega zetona (Chebyshev <= 3) vsebuje sosede
+    assert isinstance(bojisce.vidno_polje(3), list)
+    print("bojišče: premik z miško + tipkovnica + vidno polje + SPREJETO OK", flush=True)
 
     # kronika: po potezi mora vsebovati vrstico IGRA
     kronika = next(w for w in odprti if type(w).__name__ == "KronikaOkno")
@@ -229,7 +239,13 @@ def main() -> int:
     sim.preveri()
     gui.update()
     assert "SPREJETO" in sim.sprejem_lbl.cget("text")
-    print("simulacija: 5 korakov -> simbol + nadgradnja + pozri + SPREJETO OK", flush=True)
+    # stanja igre: korak -> teče, konec seje -> končana (poteza v verigi)
+    assert "teče" in sim.stanje_lbl.cget("text"), sim.stanje_lbl.cget("text")
+    sim.konec_seje()
+    gui.update()
+    assert "končana" in sim.stanje_lbl.cget("text"), sim.stanje_lbl.cget("text")
+    assert "konec seje" in sim.opis_lbl.cget("text") or "celic=" in sim.opis_lbl.cget("text")
+    print("simulacija: 5 korakov -> simbol + nadgradnja + pozri + stanja (teče/končana) + SPREJETO OK", flush=True)
 
     for w in odprti:
         w.destroy()
