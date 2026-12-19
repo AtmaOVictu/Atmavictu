@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-import { korakSimulacije, nahrani, pozri, simuliraj, stanjeIzVerige, preveriCheckpointe, iniciativa, ustvariCelice, ustvariAvto, karakterji, vzdevekCelice, interakcija, premikCelice, chebyshev, hMax, decayH, pragZnanja, checkpointInterval, VIDNO_POLJE, PRAG_ZNANJA, H_MAX, CHECKPOINT_K, SIMBOLI } from "./simulacija.js";
+import { korakSimulacije, nahrani, pozri, simuliraj, stanjeIzVerige, preveriCheckpointe, iniciativa, ustvariCelice, ustvariAvto, karakterji, vzdevekCelice, interakcija, premikCelice, chebyshev, jeSenca, hMax, decayH, pragZnanja, checkpointInterval, VIDNO_POLJE, PRAG_ZNANJA, H_MAX, CHECKPOINT_K, SIMBOLI } from "./simulacija.js";
 import { slovarShrani } from "./slovar.js";
 import { verifyIgraChain } from "./igraChain.js";
 
@@ -578,6 +578,53 @@ test("dogodki na polju: seeded in deterministični, poteze v verigi, replay jih 
     assert.deepEqual(r2.dogodki, r.dogodki);
     await rm(root2, { force: true, recursive: true });
     assert.equal(verifyIgraChain(root).status, "PASS");
+  } finally {
+    await rm(root, { force: true, recursive: true });
+  }
+});
+
+test("senca: celica s steklom>=3 (ali z<0) sesa h sosednjih v vidnem polju vsak korak (poteza v verigi)", async () => {
+  const root = await pripraviProjekt();
+  try {
+    await ustvariCelice(root, ["energija", "delo"], "");
+    await simuliraj(root, "senca-init", 1); // obe na (0,0) -> vidno
+    const ug = await import("./uganke.js");
+    ug.ustvariUganko(root, "q-steklo", "v?", "da", "steklo+3");
+    await ug.odgovoriNaUganko(root, "q-steklo", "da", "energija");
+    const st0 = stanjeIzVerige(root);
+    assert.ok(jeSenca(st0.celice["energija"]!), "energija mora biti senca (steklo 3)");
+    assert.ok(!jeSenca(st0.celice["delo"]!));
+    const hA = st0.celice["energija"]!.h;
+    const hB = st0.celice["delo"]!.h;
+    await korakSimulacije(root, "senca-1");
+    const { preberiPoteze } = await import("./igraChain.js");
+    const sencaP = preberiPoteze(root).filter((p) => String(p.pravilo ?? "").startsWith("senca: energija -> delo"));
+    assert.ok(sencaP.length >= 1, "manjka poteza senca");
+    const st = stanjeIzVerige(root);
+    // korak: h pade za decayH (steklo=3 -> decay 2 za senco), potem senca: energija +1, delo -1
+    const decA = decayH(st0.celice["energija"]!);
+    assert.equal(st.celice["delo"]!.h, Math.max(0, hB - decayH(st0.celice["delo"]!) - 1));
+    assert.equal(st.celice["energija"]!.h, Math.min(hMax(st.celice["energija"]!), hA - decA + 1));
+    // izven vidnega polja senca ne deluje: premakni delo na (9,9)
+    premikCelice(root, "delo", 9, 9);
+    const hB2 = stanjeIzVerige(root).celice["delo"]!.h;
+    await korakSimulacije(root, "senca-2");
+    const st2 = stanjeIzVerige(root);
+    const sencaP2 = preberiPoteze(root).filter((p) => String(p.pravilo ?? "") === "senca: energija -> delo");
+    assert.equal(sencaP2.length, sencaP.length, "izven vidnega polja senca ne sme delovati");
+    assert.equal(st2.celice["delo"]!.h, Math.max(0, hB2 - 1)); // samo še decay
+    // negativen z je tudi senca: brez hrane h pade na 0 in z začne padati pod 0
+    const root2 = await pripraviProjekt();
+    await ustvariCelice(root2, ["energija", "delo"], "");
+    let sencaZ = false;
+    for (let i = 0; i < 20 && !sencaZ; i++) {
+      await korakSimulacije(root2, `senca-z-${i}`);
+      sencaZ = jeSenca(stanjeIzVerige(root2).celice["delo"]!);
+    }
+    assert.ok(sencaZ, "delo mora postati senca z negativnim z (h=0 -> z pada)");
+    assert.equal(verifyIgraChain(root).status, "PASS");
+    assert.equal(verifyIgraChain(root2).status, "PASS");
+    await rm(root2, { force: true, recursive: true });
   } finally {
     await rm(root, { force: true, recursive: true });
   }

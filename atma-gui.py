@@ -2042,6 +2042,7 @@ KAKO UPORABLJATI (korak za korakom)
      vrne celotno zgodbo poti skozi svet.
      Desno je KARAKTER LIST (ime/vzdevek, titula, rod, poklic, starost, lvl, simboli, atributi) - klik na vrstico
      izbere celico A za interakcijo/vzdevek; gumb Scenarij požene pot skozi svet in izpiše zgodbo dogodkov.
+     SENCE: celica s steklom>=3 ali negativnim z vsak korak sesa h sosednjim v vidnem polju (poteza 'senca: A -> B').
   13. "Nastavitve" -> tema, pisava, globina drevesa, samodejna preverba, privzeti projekt.
 
 ZAKAJ TA APLIKACIJA

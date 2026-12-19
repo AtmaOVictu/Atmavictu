@@ -118,6 +118,8 @@ zato determinističen za isti seed). Vsak dogodek je poteza v verigi:
 | del razbitega stekla | `dogodek: <celica> steklo steklo+1` | atribut steklo + 1 |
 | uganka na polju | `uganke: polje-<v>-<s>-t<tick> | Kaj nosi znanje naprej? | znanje | z+2 | polje=<v>,<s>` | nova quest, vezana na pozicijo |
 
+**Sence**: celica z `steklo >= 3` (krhkost) ali negativnim `z` je senca — vsak korak sesa `h - 1` vsaki sosednji celici znotraj vidnega polja (Chebyshev ≤ 3) in sama dobi `h + 1`. Vsaka sesanja je poteza `senca: A -> B` v verigi; izven vidnega polja senca ne deluje.
+
 **Scenarij** = pot skozi svet: `simulacija scenarij <root> <seed> <n>` požene n korakov in vrne
 `{koraki, poteze, dogodki, ugankeNaPolju, zgodba}` - berljivo kroniko poti, preverljivo v verigi.
 V GUI (Simulacija): gumb **Scenarij (pot skozi svet, 12 korakov)** + desno **karakter list** (ime/vzdevek,
