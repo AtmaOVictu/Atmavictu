@@ -118,6 +118,15 @@ export function stanjeIzVerige(root: string): SimulacijaStanje {
       c.v = Number(m[2]); c.c = Number(m[3]);
       continue;
     }
+    m = /^nagrada-ucinek:\s*(.+?)\s+([hzs])\+(\d+)\s*$/.exec(pr);
+    if (m) {
+      const c = vzami(m[1]!.trim());
+      const n = Number(m[3]);
+      if (m[2] === "h") c.h = Math.min(H_MAX, c.h + n);
+      else if (m[2] === "z") c.z += n;
+      else c.s += n;
+      continue;
+    }
   }
   return { celice: st, steviloKorakov: korakov };
 }
@@ -261,7 +270,15 @@ export function preveriCheckpointe(root: string): { stevilo: number; napake: str
     m = /^nadgradi:\s*(.+?)\s+del=(\d+)/.exec(pr);
     if (m) { vzami(m[1]!.trim()).nadgradnje = Number(m[2]); continue; }
     m = /^premik:\s*(.+?)\s+na\s*\((\d+)\s*,\s*(\d+)\)\s*$/.exec(pr);
-    if (m) { const c = vzami(m[1]!.trim()); c.v = Number(m[2]); c.c = Number(m[3]); }
+    if (m) { const c = vzami(m[1]!.trim()); c.v = Number(m[2]); c.c = Number(m[3]); continue; }
+    m = /^nagrada-ucinek:\s*(.+?)\s+([hzs])\+(\d+)\s*$/.exec(pr);
+    if (m) {
+      const c = vzami(m[1]!.trim());
+      const n = Number(m[3]);
+      if (m[2] === "h") c.h = Math.min(H_MAX, c.h + n);
+      else if (m[2] === "z") c.z += n;
+      else c.s += n;
+    }
   }
   return { stevilo, napake };
 }
