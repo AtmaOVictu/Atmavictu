@@ -1687,7 +1687,10 @@ class SimulacijaOkno(tk.Frame):
         kar = self.stanje.get("karakterji") or []
         self.zrtev_cb["values"] = sorted(self.stanje.get("celice", {}).keys())
         red = ", ".join(f"{ime}:{v}" for ime, v in inici[:6])
-        kar_txt = " | ".join(f"{k['ime']} ({k['titula'] or '?'}, {k['rod']}, {k['poklic']}, starost {k['starost']})" for k in kar[:4])
+        def _atr(k):
+            a = k.get("atributi") or {}
+            return ",".join(f"{ime}:{v}" for ime, v in sorted(a.items(), key=lambda x: -x[1])[:4]) or "-"
+        kar_txt = " | ".join(f"{k['ime']} ({k['titula'] or '?'}, {k['rod']}, {k['poklic']}, starost {k['starost']}, točke: {_atr(k)})" for k in kar[:4])
         self.opis_lbl.configure(
             text=f"celic: {len(celice)}, korakov: {self.stanje.get('steviloKorakov', 0)}, checkpointi: {cp.get('stevilo', 0)} "
                  f"| potezni red: {red}\nkarakterji: {kar_txt}\nzeleno = hrana h, rumeno = znanje z, s = simboli"

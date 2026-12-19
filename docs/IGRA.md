@@ -124,6 +124,27 @@ Uganka je poteza v verigi: `uganke: <id> | <vprasanje> | <pravilenOdgovor> | <na
 - Avto-uganke iz konstantnih canon formul: `quest iz-canon` (npr. `1+2 = ?`).
 - CLI: `quest seznam|ustvari|iz-canon|odgovori <root> ...`
 
+## Atribute na karakter listu (točke, ki se zbirajo)
+
+Vsaka celica ima `atributi` (slovar točk). Nagrade ugank lahko krijejo katerikoli atribut
+(`nagrada-ucinek: <celica> <atribut>+N`), ne samo h/z/s. Privzeti seznam (SLO = EN):
+
+| SLO | EN | Kaj zbira |
+|---|---|---|
+| moč | strength (STR) | fizična moč |
+| spretnost | dexterity (DEX) | fleksibilnost, hitrost |
+| konstitucija | constitution (CON) | vzdržljivost, zdravje |
+| inteligenca | intelligence (INT) | razumevanje, analiza |
+| modrost | wisdom (WIS) | izkušnje, presoja |
+| karizma | charisma (CHA) | vpliv, pogovor |
+| sreča | luck | naključni dogodki |
+| vera | faith | prepričanje |
+| spomin | memory | spomin na zgodovino (verigo) |
+| kaplja | paint drop | kaplje tekoče barve (ustvarjalnost) |
+| steklo | glass shard | deli razbitega stekla (krhkost/spomini) |
+
+Katerikoli atribut se da zbirati - seznam je odprt (nov atribut nastane ob prvi nagradi).
+
 ## Pravila koherence
 
 - Vsaka poteza je hash-vezana v verigo ob zapisu; zavrnjena poteza (npr. požri brez pogojev) NE pusti sledi.
