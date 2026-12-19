@@ -478,7 +478,7 @@ export async function korakSimulacije(root: string, seed: string): Promise<{ pot
         dogodki.push(`${ime} @(${c.v},${c.c}): del razbitega stekla (+steklo 1)`);
       } else {
         const id = `polje-${c.v}-${c.c}-t${st.steviloKorakov + poteze}`;
-        dodajPotezoSim(root, `uganke: ${id} | Kaj nosi znanje naprej? | znanje | z+2`.slice(0, 500));
+        dodajPotezoSim(root, `uganke: ${id} | Kaj nosi znanje naprej? | znanje | z+2 | polje=${c.v},${c.c}`.slice(0, 500));
         poteze += 1;
         dogodki.push(`${ime} @(${c.v},${c.c}): uganka na polju -> quest '${id}'`);
       }

@@ -77,7 +77,7 @@ export type AtmaCliCommand =
   | { name: "slovar-seznam"; projectRoot: string }
   | { name: "slovar-shrani"; projectRoot: string; beseda: string; opis: string }
   | { name: "simulacija"; subcommand: "stanje" | "korak" | "simuliraj" | "scenarij" | "nahrani" | "ustvari" | "ustvari-avto" | "pozri" | "vzdevek" | "interakcija" | "premik"; projectRoot: string; seed: string; n: number; celica: string; vir: string; ucinek: string }
-  | { name: "quest"; subcommand: "seznam" | "ustvari" | "iz-canon" | "odgovori"; projectRoot: string; id: string; vprasanje: string; odgovor: string; nagrada: string; cilj: string; minLvl: number; potrebno: string };
+  | { name: "quest"; subcommand: "seznam" | "ustvari" | "iz-canon" | "odgovori"; projectRoot: string; id: string; vprasanje: string; odgovor: string; nagrada: string; cilj: string; minLvl: number; potrebno: string; polje: string };
 
 export function parseAtmaCliArgs(argv: readonly string[]): AtmaCliCommand {
   const [commandName, ...rest] = argv;
@@ -200,6 +200,7 @@ export function parseAtmaCliArgs(argv: readonly string[]): AtmaCliCommand {
         cilj: (deli.find((d) => d.startsWith("cilj=")) ?? "").replace(/^cilj=/, ""),
         minLvl: Number((deli.find((d) => d.startsWith("minLvl=")) ?? "").replace(/^minLvl=/, "")) || 0,
         potrebno: (deli.find((d) => d.startsWith("potrebno=")) ?? "").replace(/^potrebno=/, ""),
+        polje: (deli.find((d) => d.startsWith("polje=")) ?? "").replace(/^polje=/, ""),
       };
     }
     case "simulacija": {
@@ -343,7 +344,12 @@ export async function runAtmaCliCommand(command: AtmaCliCommand): Promise<string
         return JSON.stringify(await ugankeIzCanon(command.projectRoot));
       }
       if (command.subcommand === "ustvari") {
-        const p = ustvariUganko(command.projectRoot, command.id, command.vprasanje, command.odgovor, command.nagrada, command.cilj || undefined, { minLvl: command.minLvl, potrebno: command.potrebno || undefined });
+        const pm = /^(\d+),(\d+)$/.exec(command.polje ?? "");
+        const p = ustvariUganko(command.projectRoot, command.id, command.vprasanje, command.odgovor, command.nagrada, command.cilj || undefined, {
+          minLvl: command.minLvl,
+          potrebno: command.potrebno || undefined,
+          polje: pm ? { v: Number(pm[1]), s: Number(pm[2]) } : undefined,
+        });
         return JSON.stringify({ poteza: p.hash, pravilo: p.pravilo });
       }
       // odgovori: quest odgovori <root> <id> <odgovor> [celica]  ->  parse: id, vprasanje=odgovor, odgovor=celica

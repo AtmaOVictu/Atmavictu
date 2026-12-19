@@ -116,7 +116,7 @@ zato determinističen za isti seed). Vsak dogodek je poteza v verigi:
 |---|---|---|
 | zlata kaplja | `dogodek: <celica> kaplja h+3` | h + 3 |
 | del razbitega stekla | `dogodek: <celica> steklo steklo+1` | atribut steklo + 1 |
-| uganka na polju | `uganke: polje-<v>-<s>-t<tick> | Kaj nosi znanje naprej? | znanje | z+2` | nova quest poteza |
+| uganka na polju | `uganke: polje-<v>-<s>-t<tick> | Kaj nosi znanje naprej? | znanje | z+2 | polje=<v>,<s>` | nova quest, vezana na pozicijo |
 
 **Scenarij** = pot skozi svet: `simulacija scenarij <root> <seed> <n>` požene n korakov in vrne
 `{koraki, poteze, dogodki, ugankeNaPolju, zgodba}` - berljivo kroniko poti, preverljivo v verigi.
@@ -195,9 +195,10 @@ Uganka lahko zahteva pogoje, zato je vsak dogodek odvisen od predhodnih dejanj:
 
 - `minLvl=N`: odgovor je mogoč šele po N korakih simulacije (lvl = število korakov).
 - `potrebno=<id>`: najprej mora biti odgovorjena druga uganka (zaporedje dialogov).
+- `polje=v,s`: **uganaka na poziciji** — odgovor je mogoč, samo če izbrana celica stoji na polju `(v,s)` (premakni se tja prek `simulacija premik`). Avtougnanke iz dogodkov na polju imajo ta pogoj samodejno.
 - `cilj=<znak>`: če znak celice ustreza cilju, se nagrada podvoji.
 
-CLI: `quest ustvari <root> <id> | <vprasanje> | <odgovor> | <nagrada> [cilj=znak] [minLvl=N] [potrebno=id]`.
+CLI: `quest ustvari <root> <id> | <vprasanje> | <odgovor> | <nagrada> [cilj=znak] [minLvl=N] [potrebno=id] [polje=v,s]`.
 Če pogoj ni izpolnjen, odgovor zavrne BREZ poteze (veriga ostane cela).
 
 ## Pravila koherence

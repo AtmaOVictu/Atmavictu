@@ -180,3 +180,29 @@ test("potrebno: uganka zavrne odgovor, dokler ni odgovorjena zahtevana prejšnja
     await rm(root, { force: true, recursive: true });
   }
 });
+
+test("uganaka na poziciji: polje=v,s zahteva, da izbrana celica stoji na tem polju", async () => {
+  const root = await pripraviProjekt();
+  try {
+    const { ustvariCelice, simuliraj, stanjeIzVerige, premikCelice } = await import("./simulacija.js");
+    await ustvariCelice(root, ["energija"], "");
+    await simuliraj(root, "pz", 1); // energija na (0,0)
+    ustvariUganko(root, "qp", "Uganka na polju (2,2)?", "da", "z+2", undefined, { polje: { v: 2, s: 2 } });
+    // na (0,0) -> zavrnjeno
+    const r0 = await odgovoriNaUganko(root, "qp", "da", "energija");
+    assert.equal(r0.pravilno, false);
+    assert.match(r0.sporocilo, /polje \(2,2\)/);
+    // brez izbrane celice -> zavrnjeno
+    const rBrez = await odgovoriNaUganko(root, "qp", "da");
+    assert.equal(rBrez.pravilno, false);
+    // premaknemo na (2,2) -> odgovor uspe
+    premikCelice(root, "energija", 2, 2);
+    assert.equal(stanjeIzVerige(root).celice["energija"]!.v, 2);
+    const r1 = await odgovoriNaUganko(root, "qp", "da", "energija");
+    assert.equal(r1.pravilno, true);
+    assert.equal(stanjeIzVerige(root).celice["energija"]!.z, 1 + 2); // korak z=1 + nagrada z+2
+    assert.equal(verifyIgraChain(root).status, "PASS");
+  } finally {
+    await rm(root, { force: true, recursive: true });
+  }
+});
