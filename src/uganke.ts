@@ -18,17 +18,33 @@ import { GENESIS_HASH, hashPoteza, preberiPoteze, type IgraPoteza } from "./igra
 import { celicePregled } from "./canonPregled.js";
 import { evaluirajFormulo } from "./formule.js";
 import { normalizirajBesedo, slovarPregled, znakIzImplikacij } from "./slovar.js";
+import { nagradaBonus, stanjeIzVerige } from "./simulacija.js";
 
 export interface Uganka {
   id: string;
   vprasanje: string;
   nagrada: string;
   cilj: string | null;
+  minLvl: number;
+  potrebno: string | null;
   odgovorjena: boolean;
   izCanon: boolean;
 }
 
-const RE_UGANKA = /^uganke:\s*(.+?)\s*\|\s*(.+?)\s*\|\s*(.+?)\s*\|\s*(.+?)(?:\s*\|\s*cilj=(.+))?\s*$/;
+const RE_UGANKA = /^uganke:\s*(.+?)\s*\|\s*(.+?)\s*\|\s*(.+?)\s*\|\s*(.+?)((?:\s*\|\s*[^|]+)*)\s*$/;
+function dodatnaPolja(rep: string): { cilj: string | null; minLvl: number; potrebno: string | null } {
+  let cilj: string | null = null;
+  let minLvl = 0;
+  let potrebno: string | null = null;
+  for (const del of rep.split("|")) {
+    const m = /^\s*(cilj|minLvl|potrebno)=(.*?)\s*$/.exec(del);
+    if (!m) continue;
+    if (m[1] === "cilj") cilj = m[2] || null;
+    else if (m[1] === "minLvl") minLvl = Number(m[2]) || 0;
+    else if (m[1] === "potrebno") potrebno = m[2] || null;
+  }
+  return { cilj, minLvl, potrebno };
+}
 
 export function seznamUgank(root: string): Uganka[] {
   const izVerige = new Map<string, Uganka>();
@@ -37,11 +53,14 @@ export function seznamUgank(root: string): Uganka[] {
     const pr = String(p.pravilo ?? "");
     const m = RE_UGANKA.exec(pr);
     if (m) {
+      const dod = dodatnaPolja(m[5] ?? "");
       izVerige.set(m[1]!.trim(), {
         id: m[1]!.trim(),
         vprasanje: m[2]!.trim(),
         nagrada: m[4]!.trim(),
-        cilj: m[5]?.trim() ?? null,
+        cilj: dod.cilj,
+        minLvl: dod.minLvl,
+        potrebno: dod.potrebno,
         odgovorjena: false,
         izCanon: false,
       });
@@ -67,6 +86,8 @@ export async function ugankeIzCanon(root: string): Promise<Uganka[]> {
         vprasanje: `${c.formula} = ?`,
         nagrada: "z+2",
         cilj: null,
+        minLvl: 0,
+        potrebno: null,
         odgovorjena: false,
         izCanon: true,
       });
@@ -95,11 +116,15 @@ function dodajPotezo(root: string, pravilo: string): IgraPoteza {
   return entry;
 }
 
-/** Ustvari uganko (poteza v verigi). */
-export function ustvariUganko(root: string, id: string, vprasanje: string, odgovor: string, nagrada: string, cilj?: string): IgraPoteza {
+/** Ustvari uganko (poteza v verigi). Pogoji dogodka: minLvl (najmanjše število korakov), potrebno (id prejšnje uganke, ki mora biti odgovorjena). */
+export function ustvariUganko(root: string, id: string, vprasanje: string, odgovor: string, nagrada: string, cilj?: string, pogoji?: { minLvl?: number; potrebno?: string | undefined }): IgraPoteza {
   normalizirajBesedo(id.replace(/[^\p{L}\p{N}_-]/gu, "-"));
   if (!vprasanje.trim() || !odgovor.trim() || !nagrada.trim()) throw new Error("uganke: vprasanje, odgovor in nagrada morajo biti neprazni");
-  const pravilo = `uganke: ${id} | ${vprasanje} | ${odgovor} | ${nagrada}${cilj ? ` | cilj=${cilj}` : ""}`;
+  let rep = "";
+  if (cilj) rep += ` | cilj=${cilj}`;
+  if (pogoji?.minLvl) rep += ` | minLvl=${pogoji.minLvl}`;
+  if (pogoji?.potrebno) rep += ` | potrebno=${pogoji.potrebno}`;
+  const pravilo = `uganke: ${id} | ${vprasanje} | ${odgovor} | ${nagrada}${rep}`;
   if ([...pravilo].length > 500) throw new Error("pravilo uganke presega 500 znakov");
   return dodajPotezo(root, pravilo);
 }
@@ -115,6 +140,14 @@ export async function odgovoriNaUganko(
   const u = uganke.find((x) => x.id === id);
   if (!u) return { pravilno: false, sporocilo: `uganke '${id}' ni na seznamu`, nagrada: null };
   if (u.odgovorjena) return { pravilno: false, sporocilo: `uganke '${id}' je že odgovorjena`, nagrada: null };
+  // dogodek odvisen od predhodnih zahtev: potrebno (mora biti odgovorjena prejšnja) in minLvl (starost/koraki)
+  const st = stanjeIzVerige(root);
+  if (u.potrebno && !uganke.find((x) => x.id === u.potrebno)?.odgovorjena) {
+    return { pravilno: false, sporocilo: `pogoj ni izpolnjen: najprej odgovori na '${u.potrebno}'`, nagrada: null };
+  }
+  if (u.minLvl > 0 && st.steviloKorakov < u.minLvl) {
+    return { pravilno: false, sporocilo: `pogoj ni izpolnjen: potreben lvl ${u.minLvl} (trenutno ${st.steviloKorakov})`, nagrada: null };
+  }
   const pravilen = odgovor.trim().toLowerCase();
   // pravilen odgovor najdemo iz verige (uganke poteza vsebuje odgovor)
   const poteze = preberiPoteze(root);
@@ -126,6 +159,15 @@ export async function odgovoriNaUganko(
   }
   // nagrada, po potrebi podvojena glede na osebno identifikacijo (znak celice == cilj)
   let nagrada = u.nagrada;
+  if (celica) {
+    const stC = st.celice[normalizirajBesedo(celica)];
+    if (stC) {
+      const bonus = nagradaBonus(stC); // karizma: +floor(karizma/3) na vsako nagrado
+      if (bonus > 0) {
+        nagrada = nagrada.replace(/(\p{L}+)\+(\d+)/gu, (_m, k: string, n: string) => `${k}+${Number(n) + bonus}`);
+      }
+    }
+  }
   if (celica && u.cilj) {
     try {
       const p = await slovarPregled(root, celica);

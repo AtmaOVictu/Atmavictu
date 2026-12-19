@@ -124,3 +124,59 @@ test("ugankeIzCanon: konstantne formule postanejo uganke", async () => {
     await rm(root, { force: true, recursive: true });
   }
 });
+
+test("karizma: karizma >= 3 poviša nagrado za +1 (z+2 postane z+3)", async () => {
+  const root = await pripraviProjekt();
+  try {
+    const { ustvariCelice } = await import("./simulacija.js");
+    await ustvariCelice(root, ["energija"], "");
+    ustvariUganko(root, "q-kar", "Karizma?", "da", "karizma+3");
+    await odgovoriNaUganko(root, "q-kar", "da", "energija");
+    ustvariUganko(root, "q-nag", "Nagrada?", "ja", "z+2");
+    const r = await odgovoriNaUganko(root, "q-nag", "ja", "energija");
+    assert.equal(r.pravilno, true);
+    assert.equal(r.nagrada, "z+3");
+    const { stanjeIzVerige } = await import("./simulacija.js");
+    assert.equal(stanjeIzVerige(root).celice["energija"]!.z, 3);
+    assert.equal(verifyIgraChain(root).status, "PASS");
+  } finally {
+    await rm(root, { force: true, recursive: true });
+  }
+});
+
+test("minLvl: uganka z zahtevo po lvl zavrne odgovor, dokler ni dovolj korakov", async () => {
+  const root = await pripraviProjekt();
+  try {
+    const { ustvariCelice, simuliraj } = await import("./simulacija.js");
+    await ustvariCelice(root, ["energija"], "");
+    ustvariUganko(root, "q-lvl", "Lvl?", "da", "z+2", undefined, { minLvl: 3 });
+    const r0 = await odgovoriNaUganko(root, "q-lvl", "da", "energija");
+    assert.equal(r0.pravilno, false);
+    assert.match(r0.sporocilo, /potreben lvl 3/);
+    await simuliraj(root, "lvl", 3);
+    const r1 = await odgovoriNaUganko(root, "q-lvl", "da", "energija");
+    assert.equal(r1.pravilno, true);
+    assert.equal(verifyIgraChain(root).status, "PASS");
+  } finally {
+    await rm(root, { force: true, recursive: true });
+  }
+});
+
+test("potrebno: uganka zavrne odgovor, dokler ni odgovorjena zahtevana prejšnja", async () => {
+  const root = await pripraviProjekt();
+  try {
+    const { ustvariCelice } = await import("./simulacija.js");
+    await ustvariCelice(root, ["energija"], "");
+    ustvariUganko(root, "q1", "Prva?", "ena", "z+1");
+    ustvariUganko(root, "q2", "Druga?", "dva", "z+2", undefined, { potrebno: "q1" });
+    const r0 = await odgovoriNaUganko(root, "q2", "dva", "energija");
+    assert.equal(r0.pravilno, false);
+    assert.match(r0.sporocilo, /q1/);
+    await odgovoriNaUganko(root, "q1", "ena", "energija");
+    const r1 = await odgovoriNaUganko(root, "q2", "dva", "energija");
+    assert.equal(r1.pravilno, true);
+    assert.equal(verifyIgraChain(root).status, "PASS");
+  } finally {
+    await rm(root, { force: true, recursive: true });
+  }
+});
