@@ -11,6 +11,7 @@ import {
   canonicalJson,
   hashPoteza,
   loadOsnova,
+  metaCelice,
   verifyIgra,
   verifyIgraChain,
   verifyOsnovaSeal,
@@ -209,6 +210,20 @@ test("simulirajPotezo: veljavna/neveljavna brez zapisa v verigo", async () => {
     assert.equal(s2.veljavna, false);
     assert.match(s2.napaka ?? "", /pogoj/);
     assert.equal(verifyIgraChain(root).steviloPotez, 0);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("meta-celice: poteza 'nova celica: X' razširi igro od znotraj, nova celica je potem dovoljena", async () => {
+  const root = await makeRoot();
+  try {
+    dodajPotezo(root, ["pogoj", "posledica"], "nova celica: energijaMoc");
+    assert.deepEqual(metaCelice(root), ["energijaMoc"]);
+    const p = dodajPotezo(root, ["pogoj", "posledica", "energijaMoc"], "ce energijaMoc, potem vecja moc");
+    assert.equal(p.celice.length, 3);
+    assert.equal(verifyIgraChain(root).status, "PASS");
+    assert.throws(() => dodajPotezo(root, ["pogoj", "posledica", "neznanaX"], "x"), /neznana celica/);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

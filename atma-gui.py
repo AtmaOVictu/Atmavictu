@@ -169,8 +169,10 @@ class IgraOkno(tk.Toplevel):
         top.pack(fill="x", padx=8, pady=6)
         self.stanje_lbl = ttk.Label(top, text="veriga: nalagam…")
         self.stanje_lbl.pack(side="left")
+        self.sprejem_lbl = ttk.Label(top, text="sprejem: -")
+        self.sprejem_lbl.pack(side="left", padx=10)
         ttk.Button(top, text="Osveži", command=self.osvezi).pack(side="right", padx=4)
-        ttk.Button(top, text="Preveri verigo", command=self.preveri).pack(side="right", padx=4)
+        ttk.Button(top, text="Preveri verigo (sprejmi)", command=self.preveri).pack(side="right", padx=4)
 
         sredina = ttk.Frame(self)
         sredina.pack(fill="both", expand=True, padx=8)
@@ -195,6 +197,12 @@ class IgraOkno(tk.Toplevel):
         gumbi.grid(row=2, column=0, columnspan=2, sticky="w", padx=4, pady=4)
         ttk.Button(gumbi, text="Simuliraj (brez zapisa)", command=self.simuliraj).pack(side="left", padx=4)
         ttk.Button(gumbi, text="Zapiši potezo v verigo", command=self.zapisi).pack(side="left", padx=4)
+        meta = ttk.Frame(vnos)
+        meta.grid(row=3, column=0, columnspan=2, sticky="w", padx=4, pady=4)
+        ttk.Label(meta, text="Nova celica (igra se gradi od znotraj):").pack(side="left")
+        self.nova_celica_var = tk.StringVar()
+        ttk.Entry(meta, textvariable=self.nova_celica_var, width=24).pack(side="left", padx=4)
+        ttk.Button(meta, text="Dodaj kot potezo v verigo", command=self.zapisi_meta).pack(side="left", padx=4)
 
         self.log_txt = tk.Text(self, height=9, font=("Consolas", 9), state="disabled")
         self.log_txt.pack(fill="x", padx=8, pady=6)
@@ -220,8 +228,21 @@ class IgraOkno(tk.Toplevel):
             var = tk.BooleanVar(value=False)
             self._celice_var[c] = var
             ttk.Checkbutton(self.celice_box, text=c, variable=var).pack(anchor="w")
+        # meta-celice iz verige: poteze "nova celica: X" igro razširijo (igramo jo od znotraj)
+        poteze = igra_poteze_seznam(self.project_root)
+        nove = []
+        for p in poteze:
+            pr = str(p.get("pravilo", ""))
+            if pr.startswith("nova celica:"):
+                ime = pr.split(":", 1)[1].strip()
+                if ime and ime not in self._celice_var and ime not in nove:
+                    nove.append(ime)
+        for ime in nove:
+            var = tk.BooleanVar(value=False)
+            self._celice_var[ime] = var
+            ttk.Checkbutton(self.celice_box, text=f"{ime} (nova)", variable=var).pack(anchor="w")
         self.poteze_lst.delete(0, "end")
-        for p in igra_poteze_seznam(self.project_root):
+        for p in poteze:
             h = str(p.get("hash", ""))[:12]
             self.poteze_lst.insert("end", f"#{p.get('seq')} [{h}] {', '.join(p.get('celice', []))}: {str(p.get('pravilo', ''))[:60]}")
 
@@ -236,13 +257,36 @@ class IgraOkno(tk.Toplevel):
         self.log(("OK\n" if ok else " zavrnjeno:\n") + out)
         self.osvezi()
 
+    def zapisi_meta(self) -> None:
+        """Meta-poteza: 'nova celica: X' razširi igro od znotraj; zapisana je v verigi kot vsaka poteza."""
+        ime = self.nova_celica_var.get().strip()
+        if not ime:
+            self.log("Nova celica: najprej vpiši ime.")
+            return
+        pravilo = f"nova celica: {ime}"
+        # pravilo OSNOVE: poteza mora vsebovati pogoj+posledica - ju sam označimo
+        if "pogoj" in self._celice_var:
+            self._celice_var["pogoj"].set(True)
+        if "posledica" in self._celice_var:
+            self._celice_var["posledica"].set(True)
+        ok, out = igra_cli(self.project_root, "poteza", pravilo, self._izbrane_celice(), self.dokaz_var.get().strip())
+        self.log(("OK\n" if ok else " zavrnjeno:\n") + out)
+        self.osvezi()
+
     def simuliraj(self) -> None:
         ok, out = igra_cli(self.project_root, "simuliraj", self.pravilo_var.get().strip(), self._izbrane_celice(), self.dokaz_var.get().strip())
         self.log(("SIMULACIJA:\n" if ok else "simulacija zavrnjena:\n") + out)
 
     def preveri(self) -> None:
+        """Sprejem poteze: sprejeto = veriga potez PASS (pečat OSNOVE se izpiše ločeno)."""
         ok, out = igra_cli(self.project_root, "preveri")
-        self.log(("PREVERI:\n" if ok else "PREVERI FAIL:\n") + out)
+        sprejeto = "IGRA VERIGA: PASS" in out
+        pecat = next((l for l in out.splitlines() if l.startswith("OSNOVA PECAT:")), "")
+        self.sprejem_lbl.configure(
+            text=("SPREJETO - veriga PASS" if sprejeto else "ZAVRNJENO - veriga FAIL") + (f"  ({pecat})" if pecat else ""),
+            foreground=("#1a7a1a" if sprejeto else "#b00020"),
+        )
+        self.log(("PREVERI (sprejem):\n" if ok else "PREVERI FAIL:\n") + out)
         self.osvezi()
 
 
@@ -842,8 +886,10 @@ GUMBI KONTROLNEGA OKNA (kaj kateri zares naredi)
   Drevo (python okno)     -> projekt kot drevo; klik na datoteko prebere vsebino (varno, znotraj projekta)
   Oblak (python okno)     -> oblak ključnih besed iz canon; klik na besedo filtrira celice,
                              dvojni klik na celico odpre okno celice
-  Igra (python okno)      -> gojišče (ward): celice iz LICENSE-OSNOVA.md v poteze;
-                             zapis/simuliraj/preveri, vsaka poteza hash-vezana v igra.jsonl
+  Igra (python okno)      -> gojišče (ward), ki se gradi od znotraj: poteza "nova celica: X"
+                             igro razširi (nova celica se pojavi med celicami, zapisano v verigi);
+                             zapis/simuliraj/preveri; PREVERI = sprejem (PASS = sprejeto);
+                             vsaka poteza hash-vezana v igra.jsonl
   Preveri verigo          -> node atmaCli.js verify (veriga + pečat OSNOVE); brez manifesta = projekt še ni začet
   Osveži podatke         -> bistvo projekta (manifest, register, canon) v vrstici stanja
   Izberi projekt…        -> izbereš projektno mapo; veriga se preveri takoj
@@ -872,7 +918,8 @@ KAKO UPORABLJATI (korak za korakom)
   4. "Vnos kode" -> prilepiš tekst/kodo, klik "Knjiži v manifest" -> zajeto v incoming/ + manifest.
   5. "Drevo" -> klikni na katerokoli datoteko projekta -> prebereš vsebino (varno, znotraj projekta).
   6. "Oblak" -> klikni besedo -> vidiš, katere celice jo vsebujejo; dvojni klik odpre celico.
-  7. "Igra" -> sestavi potezo iz celic (pogoj+posledica), klik "Zapiši potezo" -> hash-vezano v igra.jsonl.
+  7. "Igra" -> sestavi potezo iz celic (pogoj+posledica), klik "Zapiši potezo" -> hash-vezano v igra.jsonl;
+     poteza "nova celica: X" igro razširi od znotraj; "Preveri verigo (sprejmi)" = sprejem poteze (PASS).
   8. "Nastavitve" -> tema, pisava, globina drevesa, samodejna preverba, privzeti projekt.
 
 ZAKAJ TA APLIKACIJA
@@ -913,26 +960,30 @@ class AtmaGui(tk.Tk):
         tk.Label(self, text="Atmavictu - lokalna aplikacija", font=("TkDefaultFont", 15, "bold"), bg=self.barve["bg"], fg=self.barve["accent"]).pack(pady=(10, 2))
         tk.Label(self, text=f"projekt: {project_root}", wraplength=560, bg=self.barve["bg"], fg=self.barve["muted"]).pack(pady=2)
 
-        bar = ttk.Frame(self)
-        bar.pack(pady=6)
-        gumb(bar, "Zaženi aplikacijo (exe)", self.on_start, "exe").grid(row=0, column=0, padx=4)
-        gumb(bar, "Struktura (python okno)", self.on_structure, "struktura").grid(row=0, column=1, padx=4)
-        gumb(bar, "Vnos kode (python okno)", self.on_vnos, "vnos").grid(row=0, column=2, padx=4)
-        gumb(bar, "Mapa (python okno)", self.on_mapa, "mapa").grid(row=0, column=3, padx=4)
-        gumb(bar, "Preveri verigo", self.on_verify, "veriga").grid(row=0, column=4, padx=4)
-        gumb(bar, "Osveži podatke", self.on_refresh, "osvezi").grid(row=0, column=5, padx=4)
-        gumb(bar, "Izberi projekt…", self.on_pick, "izberi").grid(row=0, column=6, padx=4)
-        gumb(bar, "Odpri mapo", self.on_open_dir, "izberi").grid(row=0, column=7, padx=4)
-        gumb(bar, "Odpri register", self.on_open_register, "izberi").grid(row=0, column=8, padx=4)
-        gumb(bar, "Igra - gojišče (python okno)", self.on_igra, "igra").grid(row=0, column=9, padx=4)
-        gumb(bar, "Drevo (python okno)", self.on_drevo, "drevo").grid(row=0, column=10, padx=4)
-        gumb(bar, "Oblak (python okno)", self.on_oblak, "oblak").grid(row=0, column=11, padx=4)
-        gumb(bar, "Nastavitve", self.on_nastavitve, "nastavitve").grid(row=0, column=12, padx=4)
+        glavni = ttk.Frame(self)
+        glavni.pack(fill="both", expand=True, padx=8, pady=6)
+        bar = ttk.Frame(glavni)
+        bar.pack(side="left", fill="y", padx=(0, 8))
+        gumb(bar, "Zaženi aplikacijo (exe)", self.on_start, "exe").pack(fill="x", pady=2)
+        gumb(bar, "Struktura (python okno)", self.on_structure, "struktura").pack(fill="x", pady=2)
+        gumb(bar, "Vnos kode (python okno)", self.on_vnos, "vnos").pack(fill="x", pady=2)
+        gumb(bar, "Mapa (python okno)", self.on_mapa, "mapa").pack(fill="x", pady=2)
+        gumb(bar, "Preveri verigo", self.on_verify, "veriga").pack(fill="x", pady=2)
+        gumb(bar, "Osveži podatke", self.on_refresh, "osvezi").pack(fill="x", pady=2)
+        gumb(bar, "Izberi projekt…", self.on_pick, "izberi").pack(fill="x", pady=2)
+        gumb(bar, "Odpri mapo", self.on_open_dir, "izberi").pack(fill="x", pady=2)
+        gumb(bar, "Odpri register", self.on_open_register, "izberi").pack(fill="x", pady=2)
+        gumb(bar, "Igra - gojišče (python okno)", self.on_igra, "igra").pack(fill="x", pady=2)
+        gumb(bar, "Drevo (python okno)", self.on_drevo, "drevo").pack(fill="x", pady=2)
+        gumb(bar, "Oblak (python okno)", self.on_oblak, "oblak").pack(fill="x", pady=2)
+        gumb(bar, "Nastavitve", self.on_nastavitve, "nastavitve").pack(fill="x", pady=2)
 
-        self.stats = tk.Text(self, height=8, width=76, state="disabled", bg=self.barve["panel"], fg=self.barve["fg"], font=("Consolas", pisava))
-        self.stats.pack(padx=10, pady=4, fill="x")
-        self.status = tk.Text(self, height=10, width=76, state="disabled", bg=self.barve["bg"], fg=self.barve["fg"], font=("Consolas", pisava))
-        self.status.pack(padx=10, pady=4, fill="both", expand=True)
+        desno = ttk.Frame(glavni)
+        desno.pack(side="left", fill="both", expand=True)
+        self.stats = tk.Text(desno, height=8, width=76, state="disabled", bg=self.barve["panel"], fg=self.barve["fg"], font=("Consolas", pisava))
+        self.stats.pack(pady=4, fill="x")
+        self.status = tk.Text(desno, height=10, width=76, state="disabled", bg=self.barve["bg"], fg=self.barve["fg"], font=("Consolas", pisava))
+        self.status.pack(pady=4, fill="both", expand=True)
 
         self.log("Pripravljen.")
         if self.nastavitve.get("samodejnoPreveri", True):
