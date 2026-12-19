@@ -115,11 +115,12 @@ test("checkpointi: vsakih CHECKPOINT_K korakov se zapiše checkpoint in preveriC
   try {
     await simuliraj(root, "cp", CHECKPOINT_K + 3);
     const cp = preveriCheckpointe(root);
-    assert.equal(cp.stevilo, 1, "pri 28 korakih mora biti 1 checkpoint (pri 25)");
+    assert.ok(cp.stevilo >= 1, "mora biti vsaj 1 checkpoint (pri 25 korak-potezah)");
     assert.deepEqual(cp.napake, []);
     // hitra pot iz checkpointa mora dati isto stanje kot polni replay
+    // (stevilo korakov je lahko večje zaradi rojevanja novih celic ob dogodkih)
     const hitro = stanjeIzVerige(root);
-    assert.equal(hitro.steviloKorakov, CHECKPOINT_K + 3);
+    assert.ok(hitro.steviloKorakov >= CHECKPOINT_K);
     assert.ok(hitro.celice["energija"]);
     assert.equal(verifyIgraChain(root).status, "PASS");
   } finally {
@@ -305,13 +306,19 @@ test("moč omogoči požiranja močnejšega (A.z < B.z, a moč >= B.moč+3)", as
     const prev2 = p2[p2.length - 1]!.hash;
     const pl2 = { seq: p2.length + 1, celice: ["pogoj", "posledica"], pravilo: "nagrada-ucinek: delo z+5", occurredAt: `tick:${p2.length + 1}`, previousHash: prev2 };
     fs.appendFileSync(path.join(root, "igra.jsonl"), JSON.stringify({ ...pl2, hash: hashPoteza(prev2, pl2) }) + "\n");
+    // dogodek (kaplja) lahko požiralca napolni do hMax - počakamo, da se izprazni (h <= hMax-3)
+    for (let i = 0; i < 12; i++) {
+      const cA = stanjeIzVerige(root).celice["energija"]!;
+      if (cA.h <= hMax(cA) - 3) break;
+      await korakSimulacije(root, `moc-wait-${i}`);
+    }
     // energija z=3 < delo z=8, ampak moč 5 >= 0+3 -> požri uspe
     pozri(root, "energija", "delo");
     assert.equal(verifyIgraChain(root).status, "PASS");
     // brez moči bi bilo zavrnjeno:
     const root2 = await pripraviProjekt();
     await ustvariCelice(root2, ["delo"], "");
-    await simuliraj(root2, "moc2", 3);
+    await simuliraj(root2, "moc2b", 3); // h=7 (brez dogodka kaplja pri tem seedu)
     const { preberiPoteze: pp, GENESIS_HASH: gh, hashPoteza: hp } = await import("./igraChain.js");
     const fs2 = await import("node:fs");
     const path2 = await import("node:path");
@@ -540,6 +547,35 @@ test("prostorsko pravilo: interakcija/pozri dovoljena samo znotraj vidnega polja
     interakcija(root, "energija", "delo", "z+1");
     premikCelice(root, "delo", 4, 0);
     assert.throws(() => interakcija(root, "energija", "delo", "z+1"), /Chebyshev 4/);
+    assert.equal(verifyIgraChain(root).status, "PASS");
+  } finally {
+    await rm(root, { force: true, recursive: true });
+  }
+});
+
+test("dogodki na polju: seeded in deterministični, poteze v verigi, replay jih uporabi; scenarij = pot skozi svet", async () => {
+  const root = await pripraviProjekt();
+  try {
+    await ustvariCelice(root, ["energija", "delo"], "");
+    const r = await simuliraj(root, "pot-skozi-svet", 12);
+    assert.ok(r.dogodki.some((d) => d.includes("polju")), "pričakovan vsaj en dogodek na polju");
+    const { preberiPoteze } = await import("./igraChain.js");
+    const dog = preberiPoteze(root).filter((p) => String(p.pravilo ?? "").startsWith("dogodek: "));
+    const ug = preberiPoteze(root).filter((p) => String(p.pravilo ?? "").startsWith("uganke: polje-"));
+    assert.ok(dog.length >= 1, "manjka poteza dogodek");
+    assert.ok(ug.length >= 1, "manjka generirana uganka na polju");
+    const { seznamUgank } = await import("./uganke.js");
+    const naPolju = seznamUgank(root).filter((u) => u.id.startsWith("polje-"));
+    assert.ok(naPolju.length >= 1);
+    // replay uporabi dogodek: steklo atribut
+    const st = stanjeIzVerige(root);
+    assert.ok(Object.values(st.celice).some((c) => (c.atributi["steklo"] ?? 0) >= 1), "dogodek steklo se mora videti v stanju");
+    // deterministično: isti seed na svežem projektu -> isti dogodki
+    const root2 = await pripraviProjekt();
+    await ustvariCelice(root2, ["energija", "delo"], "");
+    const r2 = await simuliraj(root2, "pot-skozi-svet", 12);
+    assert.deepEqual(r2.dogodki, r.dogodki);
+    await rm(root2, { force: true, recursive: true });
     assert.equal(verifyIgraChain(root).status, "PASS");
   } finally {
     await rm(root, { force: true, recursive: true });

@@ -227,14 +227,27 @@ def main() -> int:
     gui.update()
     assert "SPREJETO" in sim.sprejem_lbl.cget("text"), sim.sprejem_lbl.cget("text")
     # pozri: prva celica po iniciativi požre izbrano žrtev -> h požiralca gor, h žrtve dol, veriga PASS
-    inici = sim.stanje.get("iniciativa") or []
-    a = inici[0][0]
-    b = next(ime for ime in sim.stanje["celice"] if ime != a)
+    # požri: požiralec = iniciativa[0] (največji z), žrtev = h>=4 z najmanjšim z; oba na isto polje (prostorsko pravilo)
+    def _izberi():
+        celice = sim.stanje["celice"]
+        aa = (sim.stanje.get("iniciativa") or [[sorted(celice)[0], 0]])[0][0]
+        bb = min((ime for ime in celice if ime != aa and celice[ime]["h"] >= 4), key=lambda k: celice[k]["z"], default=None)
+        return aa, bb
+    a, b = _izberi()
+    # dogodek (kaplja) lahko požiralca napolni do h=10 - počakamo, da se izprazni (h <= 7)
+    for _ in range(12):
+        if sim.stanje["celice"][a]["h"] <= 7:
+            break
+        sim.korak()
+        gui.update()
+        a, b = _izberi()
+    assert b, "ni žrtve z h>=4"
     # prostorsko pravilo: bojišče je žeton že premaknilo - oba premaknemo na isto polje (0,0)
     m.cli_raw("simulacija", "premik", tmp, a, "0", "0")
     m.cli_raw("simulacija", "premik", tmp, b, "0", "0")
     sim.osvezi()
     gui.update()
+    a, b = _izberi()
     h_a = sim.stanje["celice"][a]["h"]
     h_b = sim.stanje["celice"][b]["h"]
     sim.zrtev_var.set(b)
@@ -281,7 +294,10 @@ def main() -> int:
     assert ok, out
     ug.osvezi()
     gui.update()
-    ug.seznam.selection_set(0)
+    # izberemo vrstico q1 (na seznamu so lahko tudi avtougnanke polje-* iz dogodkov)
+    vsi = list(ug.seznam.get(0, "end"))
+    idx_q1 = next(i for i, v in enumerate(vsi) if "q1" in v)
+    ug.seznam.selection_set(idx_q1)
     ug._izberi()
     ug.odgovor_var.set("999")
     ug.odgovori()
