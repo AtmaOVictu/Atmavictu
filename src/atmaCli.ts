@@ -15,6 +15,7 @@ import { formulaIzDatoteke, parseSpremenljivke } from "./formule.js";
 import { materializirajPoglavje } from "./knjigaIzvoz.js";
 import { slovarPregled, slovarSeznam, slovarShrani } from "./slovar.js";
 import { celiceSimulacije, iniciativa, karakterji, korakSimulacije, nahrani, pozri, preveriCheckpointe, simuliraj, stanjeIzVerige, ustvariAvto, ustvariCelice, znakiZaCelice } from "./simulacija.js";
+import { hashSeje, odgovoriNaUganko, seznamUgank, steviloNagrad, ugankeIzCanon, ustvariUganko } from "./uganke.js";
 import { besedePregled, beriDatoteko, celicePregled, drevoOtroci, drevoProjekta, poisciVse } from "./canonPregled.js";
 
 export type AtmaCliCommand =
@@ -75,14 +76,15 @@ export type AtmaCliCommand =
   | { name: "slovar"; projectRoot: string; beseda: string }
   | { name: "slovar-seznam"; projectRoot: string }
   | { name: "slovar-shrani"; projectRoot: string; beseda: string; opis: string }
-  | { name: "simulacija"; subcommand: "stanje" | "korak" | "simuliraj" | "nahrani" | "ustvari" | "ustvari-avto" | "pozri"; projectRoot: string; seed: string; n: number; celica: string; vir: string };
+  | { name: "simulacija"; subcommand: "stanje" | "korak" | "simuliraj" | "nahrani" | "ustvari" | "ustvari-avto" | "pozri"; projectRoot: string; seed: string; n: number; celica: string; vir: string }
+  | { name: "quest"; subcommand: "seznam" | "ustvari" | "iz-canon" | "odgovori"; projectRoot: string; id: string; vprasanje: string; odgovor: string; nagrada: string; cilj: string };
 
 export function parseAtmaCliArgs(argv: readonly string[]): AtmaCliCommand {
   const [commandName, ...rest] = argv;
 
   if (commandName === undefined || commandName.trim().length === 0) {
     throw new Error(
-      "Usage: node build/src/atmaCli.js <capture|show|verify|leksikon|najdi|wreath|svc|igra|besede|celice|poisci|drevo|drevo-otroci|beri|materializiraj|formula> <projectRoot> [...]\n       svc <projectRoot> <GET|POST|PATCH|PUT|DELETE> </api/...> [jsonBody] [extraLibraryRoot]\n       igra <stanje|poteza|simuliraj|preveri|met> <projectRoot> [pravilo] [celica1,celica2,...] [dokazHash1,...]\n       igra met <projectRoot> <NdK> <seed>   (verifiable met kocke, zapisano v verigo)\n       besede <projectRoot> [query] [limit]   celice <projectRoot>   poisci <projectRoot> <query>\n       drevo <projectRoot> [maxGlobina]   drevo-otroci <projectRoot> <potMape>   beri <projectRoot> <relPot>   (vsi izpišejo JSON)\n       materializiraj <projectRoot> <chapterPath>   formula <projectRoot> <relPot> [ime=vrednost ...]   (izpišeta JSON)\n       slovar <projectRoot> <beseda>   slovar-seznam <projectRoot>   slovar-shrani <projectRoot> <beseda> [opis]   (izpišejo JSON)\n       simulacija <stanje|korak|simuliraj|nahrani> <projectRoot> [seed] [n] [celica] [vir]   (stanje izpiše JSON)",
+      "Usage: node build/src/atmaCli.js <capture|show|verify|leksikon|najdi|wreath|svc|igra|besede|celice|poisci|drevo|drevo-otroci|beri|materializiraj|formula> <projectRoot> [...]\n       svc <projectRoot> <GET|POST|PATCH|PUT|DELETE> </api/...> [jsonBody] [extraLibraryRoot]\n       igra <stanje|poteza|simuliraj|preveri|met> <projectRoot> [pravilo] [celica1,celica2,...] [dokazHash1,...]\n       igra met <projectRoot> <NdK> <seed>   (verifiable met kocke, zapisano v verigo)\n       besede <projectRoot> [query] [limit]   celice <projectRoot>   poisci <projectRoot> <query>\n       drevo <projectRoot> [maxGlobina]   drevo-otroci <projectRoot> <potMape>   beri <projectRoot> <relPot>   (vsi izpišejo JSON)\n       materializiraj <projectRoot> <chapterPath>   formula <projectRoot> <relPot> [ime=vrednost ...]   (izpišeta JSON)\n       slovar <projectRoot> <beseda>   slovar-seznam <projectRoot>   slovar-shrani <projectRoot> <beseda> [opis]   (izpišejo JSON)\n       simulacija <stanje|korak|simuliraj|nahrani> <projectRoot> [seed] [n] [celica] [vir]   (stanje izpiše JSON)\n       quest <seznam|ustvari|iz-canon|odgovori> <projectRoot> [...]   (seznam/iz-canon izpišeta JSON)",
     );
   }
 
@@ -176,6 +178,28 @@ export function parseAtmaCliArgs(argv: readonly string[]): AtmaCliCommand {
         beseda: requireCliValue("slovar-shrani requires <beseda>.", rest[1]),
         opis: rest.slice(2).join(" ") ?? "",
       };
+    case "quest": {
+      const [sub, root, ...restArgs] = rest;
+      const s = requireCliValue("quest requires <seznam|ustvari|iz-canon|odgovori>.", sub);
+      if (!["seznam", "ustvari", "iz-canon", "odgovori"].includes(s)) {
+        throw new Error(`Unknown quest subcommand: ${s}. Expected: seznam, ustvari, iz-canon, odgovori.`);
+      }
+      // ustvari: quest ustvari <root> <id> | <vprasanje> | <odgovor> | <nagrada> [cilj=znak]  ( Argumenti so lahko ločeni z | v enem nizu ali posebej)
+      // odgovori: quest odgovori <root> <id> <odgovor> [celica]
+      const deli = restArgs.length === 1 && restArgs[0]!.includes("|")
+        ? restArgs[0]!.split("|").map((x) => x.trim())
+        : restArgs;
+      return {
+        name: "quest",
+        subcommand: s as "seznam" | "ustvari" | "iz-canon" | "odgovori",
+        projectRoot: requireCliValue("quest requires <projectRoot>.", root),
+        id: deli[0] ?? "",
+        vprasanje: deli[1] ?? "",
+        odgovor: deli[2] ?? "",
+        nagrada: deli[3] ?? "",
+        cilj: (deli[4] ?? "").replace(/^cilj=/, ""),
+      };
+    }
     case "simulacija": {
       const [sub, root, seed, nRaw, celica, vir] = rest;
       const s = requireCliValue("simulacija requires <stanje|korak|simuliraj|nahrani|ustvari|ustvari-avto>.", sub);
@@ -286,6 +310,20 @@ export async function runAtmaCliCommand(command: AtmaCliCommand): Promise<string
       const besede = command.celica.split(",").map((x) => x.trim()).filter(Boolean);
       if (besede.length === 0) throw new Error("simulacija ustvari requires <beseda1,beseda2,...>.");
       return JSON.stringify(await ustvariCelice(command.projectRoot, besede, command.vir));
+    }
+    case "quest": {
+      if (command.subcommand === "seznam") {
+        return JSON.stringify({ uganke: seznamUgank(command.projectRoot), izCanon: await ugankeIzCanon(command.projectRoot), nagrade: steviloNagrad(command.projectRoot), hashSeje: hashSeje(command.projectRoot) });
+      }
+      if (command.subcommand === "iz-canon") {
+        return JSON.stringify(await ugankeIzCanon(command.projectRoot));
+      }
+      if (command.subcommand === "ustvari") {
+        const p = ustvariUganko(command.projectRoot, command.id, command.vprasanje, command.odgovor, command.nagrada, command.cilj || undefined);
+        return JSON.stringify({ poteza: p.hash, pravilo: p.pravilo });
+      }
+      // odgovori: quest odgovori <root> <id> <odgovor> [celica]  ->  parse: id, vprasanje=odgovor, odgovor=celica
+      return JSON.stringify(await odgovoriNaUganko(command.projectRoot, command.id, command.vprasanje, command.odgovor || undefined));
     }
     case "svc":
       return runSvcCommand(command);

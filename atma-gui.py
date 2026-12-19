@@ -1760,6 +1760,87 @@ class SimulacijaOkno(tk.Frame):
         self.sprejem_lbl.configure(text="SPREJETO - veriga PASS" if ok and "PASS" in out else "zavrnjeno - glej verigo")
 
 
+class UgankeOkno(tk.Frame):
+    """Uganke (quest): igra je pot do cilja; dialog glede na odgovor da nagrado.
+    Nagrada je odvisna od osebne identifikacije (znak celice == cilj uganke -> podvojena)."""
+
+    def __init__(self, master, project_root, *args, parent=None) -> None:
+        super().__init__(parent if parent is not None else master)
+        self.configure(bg=barve_od_mastera(master)["bg"])
+        self.project_root = project_root
+        self.NASLOV = "Atmavictu · uganke (pot do cilja, dialog da nagrado)"
+        self.GEOMETRIJA = "900x640"
+        self.uganke: list = []
+        top = ttk.Frame(self)
+        top.pack(fill="x", padx=8, pady=4)
+        ttk.Button(top, text="Osveži", command=self.osvezi).pack(side="left")
+        ttk.Button(top, text="Uganke iz canon formul", command=self.iz_canon).pack(side="left", padx=6)
+        self.rezultat_lbl = ttk.Label(top, text="")
+        self.rezultat_lbl.pack(side="left", padx=10)
+        glavni = ttk.Frame(self)
+        glavni.pack(fill="both", expand=True, padx=8, pady=4)
+        self.seznam = tk.Listbox(glavni, width=34, font=("Consolas", 9))
+        self.seznam.pack(side="left", fill="y")
+        self.seznam.bind("<Button-1>", lambda _e: self._izberi())
+        self._izbrana_id: str | None = None
+        desno = ttk.Frame(glavni)
+        desno.pack(side="left", fill="both", expand=True, padx=6)
+        self.vprasanje_lbl = ttk.Label(desno, text="(izberi uganko)", wraplength=520)
+        self.vprasanje_lbl.pack(anchor="w")
+        ttk.Label(desno, text="Odgovor:").pack(anchor="w", pady=(8, 0))
+        self.odgovor_var = tk.StringVar()
+        ttk.Entry(desno, textvariable=self.odgovor_var, width=40).pack(anchor="w")
+        ttk.Label(desno, text="Celica (za nagrado glede na znak, opcijsko):").pack(anchor="w", pady=(8, 0))
+        self.celica_var = tk.StringVar()
+        ttk.Entry(desno, textvariable=self.celica_var, width=40).pack(anchor="w")
+        ttk.Button(desno, text="Odgovori", command=self.odgovori).pack(anchor="w", pady=8)
+        self.osvezi()
+
+    def osvezi(self) -> None:
+        self.seznam.delete(0, "end")
+        try:
+            r = cli_json("quest", "seznam", self.project_root)
+            self.uganke = r.get("uganke", []) + r.get("izCanon", [])
+            self.rezultat_lbl.configure(text=f"nagrade doslej: {r.get('nagrade', 0)}, hash seje: {str(r.get('hashSeje', ''))[:12]}")
+            for u in self.uganke:
+                oznaka = " [odgovorjena]" if u.get("odgovorjena") else ""
+                self.seznam.insert("end", f"{u['id']}: {u['vprasanje'][:40]}{oznaka}")
+        except Exception as e:
+            self.rezultat_lbl.configure(text=f"napaka: {e}")
+
+    def iz_canon(self) -> None:
+        try:
+            r = cli_json("quest", "iz-canon", self.project_root)
+            self.rezultat_lbl.configure(text=f"iz canon: {len(r)} konstantnih formul (odgovori prek quest odgovori)")
+        except Exception as e:
+            self.rezultat_lbl.configure(text=f"napaka: {e}")
+        self.osvezi()
+
+    def _izberi(self) -> None:
+        sel = self.seznam.curselection()
+        if not sel:
+            return
+        u = self.uganke[sel[0]]
+        self._izbrana_id = u["id"]
+        self.vprasanje_lbl.configure(text=f"{u['vprasanje']}  (nagrada: {u['nagrada']}, cilj: {u.get('cilj') or '-'})")
+
+    def odgovori(self) -> None:
+        u = next((x for x in self.uganke if x["id"] == self._izbrana_id), None)
+        if u is None:
+            sel = self.seznam.curselection()
+            if not sel:
+                return
+            u = self.uganke[sel[0]]
+            self._izbrana_id = u["id"]
+        try:
+            r = cli_json("quest", "odgovori", self.project_root, u["id"], self.odgovor_var.get(), self.celica_var.get())
+            sporocilo = ("PRAVILNO - " if r.get("pravilno") else "NAPACNO - ") + str(r.get("sporocilo"))
+        except Exception as e:
+            sporocilo = f"napaka: {e}"
+        self.osvezi()
+        self.rezultat_lbl.configure(text=sporocilo)
+
+
 MAPA_BESEDILO = """Mapa aplikacije - kaj počne Atmavictu in kako (vse lokalno, brez strežnika, strošek 0)
 
 ZAGON (edina datoteka za dvoklik)
@@ -1901,6 +1982,7 @@ class AtmaGui(tk.Tk):
         gumb(bar, "Oblak (python okno)", self.on_oblak, "oblak").pack(fill="x", pady=2)
         gumb(bar, "Slovar - beseda kot celica (python okno)", self.on_slovar, "oblak").pack(fill="x", pady=2)
         gumb(bar, "Simulacija - žive celice (python okno)", self.on_simulacija, "igra").pack(fill="x", pady=2)
+        gumb(bar, "Uganke - pot do cilja (python okno)", self.on_uganke, "veriga").pack(fill="x", pady=2)
         gumb(bar, "Nastavitve", self.on_nastavitve, "nastavitve").pack(fill="x", pady=2)
 
         desno = ttk.Frame(glavni)
@@ -2054,6 +2136,10 @@ class AtmaGui(tk.Tk):
     def on_slovar(self) -> None:
         self._odpri("SlovarOkno", SlovarOkno)
         self.log("Odprto PYTHON okno SLOVAR - vsaka beseda ima svojo celico (značajni list: kaj implicira, sovpadljive besede, povezane celice); shranjeno prek CLI v slovar/<beseda>.md. Brez strežnika, strošek 0.")
+
+    def on_uganke(self) -> None:
+        self._odpri("UgankeOkno", UgankeOkno)
+        self.log("Odprto okno UGANKE - pot do cilja: dialog vpraša, pravilen odgovor da nagrado (poteza v verigi); nagrada podvojena, če znak celice ustreza cilju. Brez strežnika, strošek 0.")
 
     def on_simulacija(self) -> None:
         self._odpri("SimulacijaOkno", SimulacijaOkno)
