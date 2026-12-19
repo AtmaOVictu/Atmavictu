@@ -1255,7 +1255,30 @@ class BojisceOkno(tk.Frame):
         self.canvas.pack(padx=8, pady=4)
         self.canvas.bind("<Button-1>", self._klik)
         self.canvas.bind("<Motion>", self._miska)
+        # vhod (odjemanje): tipkovnica - puscice premikajo izbranega zetona, enter = preveri
+        self.canvas.bind("<KeyPress>", self._tipka)
+        self.canvas.focus_set()
         self.osvezi()
+
+    def _tipka(self, ev) -> None:
+        """Vhod dogodkov (tipkovnica): puscice = premik izbranega zetona (poteza), enter = preveri verigo."""
+        if not self.izbran:
+            return
+        v, s = self.pozicije.get(self.izbran, (0, 0))
+        premiki = {"Up": (v - 1, s), "Down": (v + 1, s), "Left": (v, s - 1), "Right": (v, s + 1)}
+        if ev.keysym in premiki:
+            nv, ns = premiki[ev.keysym]
+            self._klik_na(nv, ns)
+        elif ev.keysym == "Return":
+            self.preveri()
+
+    def vidno_polje(self, razdalja: int = 3) -> list[str]:
+        """Percepcija: katere celice izbrani zeton 'vidi' (Chebyshev <= razdalja)."""
+        if not self.izbran or self.izbran not in self.pozicije:
+            return []
+        zv, zs = self.pozicije[self.izbran]
+        return [ime for ime, (v, s) in self.pozicije.items()
+                if ime != self.izbran and max(abs(v - zv), abs(s - zs)) <= razdalja]
 
     def _celice_igre(self) -> list[str]:
         try:
@@ -1298,11 +1321,13 @@ class BojisceOkno(tk.Frame):
             c.create_line(0, v * self.CELICA, self.STOLPCEV * self.CELICA, v * self.CELICA, fill="#2a2f3a")
         for s in range(self.STOLPCEV + 1):
             c.create_line(s * self.CELICA, 0, s * self.CELICA, self.VRSTIC * self.CELICA, fill="#2a2f3a")
+        vidno = set(self.vidno_polje(3)) | ({self.izbran} if self.izbran else set())
         for ime, (v, s) in self.pozicije.items():
             x0, y0 = s * self.CELICA + 4, v * self.CELICA + 4
             x1, y1 = (s + 1) * self.CELICA - 4, (v + 1) * self.CELICA - 4
-            barva = "#4f9cf9" if ime == self.izbran else "#8a6d00"
-            c.create_oval(x0, y0, x1, y1, fill=barva, outline="#ffffff" if ime == self.izbran else "")
+            barva = "#4f9cf9" if ime == self.izbran else ("#8a6d00" if ime in vidno else "#3a3f2a")
+            obris = "#ffffff" if ime == self.izbran else ("#e6c200" if ime in vidno else "")
+            c.create_oval(x0, y0, x1, y1, fill=barva, outline=obris)
             c.create_text((x0 + x1) // 2, (y0 + y1) // 2, text=ime[:8], fill="#ffffff", font=("Consolas", 8, "bold"))
 
     def _klik(self, ev) -> None:
@@ -1563,8 +1588,11 @@ class SimulacijaOkno(tk.Frame):
         self.zrtev_cb = ttk.Combobox(top, textvariable=self.zrtev_var, width=12, state="readonly")
         self.zrtev_cb.pack(side="left", padx=(10, 2))
         ttk.Button(top, text="Izbrana celica požre žrtev", command=self.pozri_izbiro).pack(side="left", padx=4)
+        ttk.Button(top, text="Konec seje", command=self.konec_seje).pack(side="left", padx=4)
         self.veriga_lbl = ttk.Label(top, text="veriga: ?")
         self.veriga_lbl.pack(side="left", padx=8)
+        self.stanje_lbl = ttk.Label(top, text="stanje: pripravljena")
+        self.stanje_lbl.pack(side="left", padx=8)
         self.sprejem_lbl = ttk.Label(top, text="")
         self.sprejem_lbl.pack(side="left", padx=8)
         self.canvas = tk.Canvas(self, width=self.STOLPCEV * self.CELICA, height=self.VRSTIC * self.CELICA,
@@ -1573,7 +1601,34 @@ class SimulacijaOkno(tk.Frame):
         self.opis_lbl = ttk.Label(self, text="")
         self.opis_lbl.pack(anchor="w", padx=8)
         self._seedano = False
+        self.stanje_igre = "pripravljena"
+        # vhod (odjemanje): space = korak, s = simuliraj 10, a = samodejno, enter = preveri, k = konec seje
+        self.bind("<space>", lambda _e: self.korak())
+        self.bind("<KeyPress-s>", lambda _e: self.simuliraj10())
+        self.bind("<KeyPress-a>", lambda _e: self._preklapli_auto())
+        self.bind("<Return>", lambda _e: self.preveri())
+        self.bind("<KeyPress-k>", lambda _e: self.konec_seje())
         self.osvezi()
+
+    def _nastavi_stanje(self, stanje: str) -> None:
+        self.stanje_igre = stanje
+        self.stanje_lbl.configure(text=f"stanje: {stanje}")
+
+    def konec_seje(self) -> None:
+        """Konec seje: poteza v verigi + povzetek; stanje igre = končana."""
+        try:
+            ok, out = igra_cli(self.project_root, "poteza", f"konec seje: seed={self._seed_var.get()}", "pogoj,posledica")
+            self._nastavi_stanje("končana" if ok else "napaka")
+            self.osvezi()
+            celice = self.stanje.get("celice", {})
+            simbole = sum(int(c.get("s", 0)) for c in celice.values())
+            self.opis_lbl.configure(
+                text=f"konec seje: celic={len(celice)}, korakov={self.stanje.get('steviloKorakov', 0)}, "
+                     f"simbolov={simbole}, nadgradenj={sum(int(c.get('nadgradnje', 0)) for c in celice.values())}"
+            )
+        except Exception as e:
+            self.opis_lbl.configure(text=f"konec seje napaka: {e}")
+            self.osvezi()
 
     def _preveri_seed(self) -> None:
         """Ob prvem odprtju, če ni še nobene celice: samodejno ustvari celice iz pogostih besed korpusa."""
@@ -1671,6 +1726,9 @@ class SimulacijaOkno(tk.Frame):
         self.osvezi()
 
     def korak(self) -> None:
+        if self.stanje_igre == "končana":
+            return
+        self._nastavi_stanje("teče")
         try:
             cli_json("simulacija", "korak", self.project_root, self._seed_var.get())
         except Exception as e:
@@ -1687,6 +1745,7 @@ class SimulacijaOkno(tk.Frame):
     def _preklapli_auto(self) -> None:
         self._samodejno = not self._samodejno
         self.auto_btn.configure(text="Samodejno: VKLOPLJENO" if self._samodejno else "Samodejno: izklopljeno")
+        self._nastavi_stanje("teče" if self._samodejno else "premor")
         if self._samodejno:
             self._auto_korak()
 
