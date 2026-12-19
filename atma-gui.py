@@ -1385,8 +1385,27 @@ class KronikaOkno(tk.Frame):
         self.filter_var = tk.StringVar()
         ttk.Entry(top, textvariable=self.filter_var, width=30).pack(side="left")
         ttk.Button(top, text="Filtriraj", command=self.osvezi).pack(side="left", padx=4)
+        ttk.Label(top, text="poglavje:").pack(side="left", padx=(12, 4))
+        self.poglavje_var = tk.StringVar(value="knjiga/kronika.md")
+        ttk.Entry(top, textvariable=self.poglavje_var, width=22).pack(side="left")
+        ttk.Button(top, text="Izvozi zgodbo v poglavje", command=self.izvozi_v_poglavje).pack(side="left", padx=4)
+        self.izvoz_lbl = ttk.Label(top, text="")
+        self.izvoz_lbl.pack(side="left", padx=8)
         self.txt = tk.Text(self, wrap="word", font=("Consolas", 9))
         self.txt.pack(fill="both", expand=True, padx=8, pady=4)
+        self.osvezi()
+
+    def izvozi_v_poglavje(self) -> None:
+        """Izvozi verigo igra.jsonl v poglavje (manifest + materializirana .md datoteka)."""
+        pot = self.poglavje_var.get().strip() or "knjiga/kronika.md"
+        try:
+            r = cli_json("kronika-izvoz", self.project_root, pot)
+            self.izvoz_lbl.configure(
+                text=f"izvoženo: {r['materializacija']['datoteka']} "
+                     f"({r['poteze']} potez, sha256 {r['materializacija']['sha256'][:12]}...)"
+            )
+        except Exception as e:
+            self.izvoz_lbl.configure(text=f"izvoz napaka: {e}")
         self.osvezi()
 
     def osvezi(self) -> None:
@@ -2029,7 +2048,8 @@ KAKO UPORABLJATI (korak za korakom)
      poteza "nova celica: X" igro razširi od znotraj; "Preveri verigo (sprejmi)" = sprejem poteze (PASS);
      v igri je tudi met kocke (npr. 4d6 s semenom) - determinističen in zapisan v verigo.
   9. "Bojišče" -> klikni žeton (celico), nato prazno polje: premik se zapiše kot poteza v verigo.
-  10. "Kronika" -> berljiv dnevnik dogodkov (register + igra), s filtrom.
+  10. "Kronika" -> berljiv dnevnik dogodkov (register + igra), s filtrom; "Izvozi zgodbo v poglavje"
+     (kronika-izvoz <root> <poglavje.md>) zapiše verigo v manifest + materializira poglavje (npr. knjiga/kronika.md).
   11. "Slovar" -> vpišeš besedo -> značajni list (implikacije, znak, lastnosti, povezane celice);
      "Shrani kot celico" ustvari slovar/<beseda>.md; dvojni klik na shranjeno besedo odpre njeno okno.
   12. "Simulacija" -> Korak/Simuliraj/Samodejno: celice živijo (hrana pada, znanje raste), prag znanja
