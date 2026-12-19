@@ -216,16 +216,16 @@ def resursi_iz_potez(poteze: list[dict]) -> dict:
     return res
 
 
-class IgraOkno(tk.Toplevel):
+class IgraOkno(tk.Frame):
     """Igra 'gojišče' kot python (tkinter) okno: celice iz osnove, pravilo, dokaz;
     poteze se zapisujejo prek TS jedra v igra.jsonl (hash-vezano). Brez exe, brez HTML."""
 
-    def __init__(self, master: tk.Tk, project_root: str) -> None:
-        super().__init__(master)
+    def __init__(self, master, project_root, *args, parent=None) -> None:
+        super().__init__(parent if parent is not None else master)
         self.configure(bg=barve_od_mastera(master)["bg"])
         self.project_root = project_root
-        self.title("Atmavictu · igra (gojišče: ward) - python okno")
-        self.geometry("780x600")
+        self.NASLOV = "Atmavictu · igra (gojišče: ward) - python okno"
+        self.GEOMETRIJA = "780x600"
         self._celice_var: dict[str, tk.BooleanVar] = {}
 
         top = ttk.Frame(self)
@@ -595,7 +595,7 @@ def ast_gate(koda: str) -> tuple[bool, str]:
 NASTAVITVE_POT = os.path.join(APP_DIR, "atma-nastavitve.json")
 
 def privzete_nastavitve() -> dict:
-    return {"tema": "temna", "pisava": 10, "globinaDrevesa": 12, "samodejnoPreveri": True, "projekt": None}
+    return {"tema": "temna", "pisava": 10, "globinaDrevesa": 12, "samodejnoPreveri": True, "projekt": None, "nacinOdpiranja": "okno"}
 
 
 def nalozi_nastavitve() -> dict:
@@ -637,12 +637,16 @@ def validiraj_nastavitve(n: dict) -> dict:
     globina = int(n.get("globinaDrevesa", 12))
     if not 4 <= globina <= 20:
         raise ValueError("globinaDrevesa mora biti med 4 in 20")
+    nacin = n.get("nacinOdpiranja", "okno")
+    if nacin not in ("okno", "zavihek"):
+        raise ValueError("nacinOdpiranja mora biti 'okno' ali 'zavihek'")
     return {
         "tema": tema,
         "pisava": pisava,
         "globinaDrevesa": globina,
         "samodejnoPreveri": bool(n.get("samodejnoPreveri", True)),
         "projekt": str(n["projekt"]) if n.get("projekt") else None,
+        "nacinOdpiranja": nacin,
     }
 
 # Igralni slog gumbov: vsako okno ima svojo barvo (clam tema omogoča barve)
@@ -691,16 +695,27 @@ def barve_od_mastera(master) -> dict:
     return getattr(master, "barve", None) or TEME["temna"]
 
 
-class CelicaOkno(tk.Toplevel):
+def odpri_ločeno(master, ime: str, razred, project_root: str, *args):
+    """Vedno ločeno okno (Toplevel) - za gnezdene odprtine (npr. dvojni klik na celico/besedo).
+    Klic: odpri_ločeno(self, "CelicaOkno", CelicaOkno, self.project_root, pot)"""
+    tl = tk.Toplevel(master)
+    w = razred(master, project_root, *args, parent=tl)
+    w.pack(fill="both", expand=True)
+    tl.title(getattr(w, "NASLOV", ime))
+    tl.geometry(getattr(w, "GEOMETRIJA", "900x640"))
+    return w
+
+
+class CelicaOkno(tk.Frame):
     """Okno ene celice znanja: naslov, opis, formula, ključne besede in celotna vsebina."""
 
-    def __init__(self, master: tk.Tk, project_root: str, pot: str) -> None:
-        super().__init__(master)
+    def __init__(self, master, project_root, *args, parent=None) -> None:
+        super().__init__(parent if parent is not None else master)
         self.configure(bg=barve_od_mastera(master)["bg"])
         self.project_root = project_root
-        self.pot = pot
-        self.title(f"Atmavictu · celica: {pot}")
-        self.geometry("820x640")
+        self.pot = args[0]
+        self.NASLOV = f"Atmavictu · celica: {self.pot}"
+        self.GEOMETRIJA = "820x640"
         vrh = ttk.Frame(self)
         vrh.pack(fill="x", padx=8, pady=(8, 0))
         ttk.Button(vrh, text="Izračunaj formulo (varni eval)", command=self.izracunaj_formulo).pack(side="left")
@@ -753,17 +768,17 @@ class CelicaOkno(tk.Toplevel):
         self.txt.insert("end", vsebina.get("vsebina") or "(prazna datoteka)")
 
 
-class DrevoOkno(tk.Toplevel):
+class DrevoOkno(tk.Frame):
     """Drevo projekta (kot na GitHubu) + branje dokumentov: klik na datoteko odpre vsebino."""
 
     BINARNE_PRIPONE = (".png", ".ico", ".jpg", ".exe", ".bin", ".zip", ".dll", ".pdb", ".woff", ".ttf")
 
-    def __init__(self, master: tk.Tk, project_root: str) -> None:
-        super().__init__(master)
+    def __init__(self, master, project_root, *args, parent=None) -> None:
+        super().__init__(parent if parent is not None else master)
         self.configure(bg=barve_od_mastera(master)["bg"])
         self.project_root = project_root
-        self.title("Atmavictu · drevo projekta (branje dokumentov)")
-        self.geometry("1150x720")
+        self.NASLOV = "Atmavictu · drevo projekta (branje dokumentov)"
+        self.GEOMETRIJA = "1150x720"
         vrh = ttk.Frame(self)
         vrh.pack(fill="x", padx=8, pady=(6, 0))
         self.info_lbl = ttk.Label(vrh, text=f"projekt: {project_root}")
@@ -814,7 +829,7 @@ class DrevoOkno(tk.Toplevel):
         for o in d["drevo"].get("otroci", []):
             self._vstavi("", o)
         naslov = f"drevo (lenobno nalaganje, globina do {self._globina_nastavitev()})"
-        self.title(f"Atmavictu · drevo projekta - {naslov}")
+        self.NASLOV = f"Atmavictu · drevo projekta - {naslov}"
         self.info_lbl.configure(text=f"projekt: {self.project_root}  ·  {naslov}  ·  klik na mapo = nalaganje, klik na datoteko = branje")
 
     def _vstavi(self, parent: str, vozlisce: dict) -> None:
@@ -904,15 +919,15 @@ class DrevoOkno(tk.Toplevel):
             self.vsebina_hdr.configure(text=f"{pot} · {self._fmt_velikost(v['velikost'])}", foreground="#1a7a1a")
             self.vsebina.insert("end", v.get("vsebina") or "(prazna datoteka)")
 
-class OblakOkno(tk.Toplevel):
+class OblakOkno(tk.Frame):
     """Oblak ključnih besed iz celic znanja; klik na besedo filtrira celice, klik na celico odpre okno."""
 
-    def __init__(self, master: tk.Tk, project_root: str) -> None:
-        super().__init__(master)
+    def __init__(self, master, project_root, *args, parent=None) -> None:
+        super().__init__(parent if parent is not None else master)
         self.configure(bg=barve_od_mastera(master)["bg"])
         self.project_root = project_root
-        self.title("Atmavictu · oblak besed (celice znanja)")
-        self.geometry("1000x720")
+        self.NASLOV = "Atmavictu · oblak besed (celice znanja)"
+        self.GEOMETRIJA = "1000x720"
         self.izbrana: str | None = None
         top = ttk.Frame(self)
         top.pack(fill="x", padx=8, pady=4)
@@ -981,18 +996,18 @@ class OblakOkno(tk.Toplevel):
             return
         vrstica = self.celice_lst.get(sel[0])
         datoteka = vrstica.split(" — ")[0]
-        CelicaOkno(self, self.project_root, f"canon/{datoteka}")
+        odpri_ločeno(self, "CelicaOkno", CelicaOkno, self.project_root, f"canon/{datoteka}")
 
 
-class StrukturaOkno(tk.Toplevel):
+class StrukturaOkno(tk.Frame):
     """Struktura (mreža): veriga, bistvo projekta, register, canon, besede, celice, igra - vse na enem mestu."""
 
-    def __init__(self, master: tk.Tk, project_root: str) -> None:
-        super().__init__(master)
+    def __init__(self, master, project_root, *args, parent=None) -> None:
+        super().__init__(parent if parent is not None else master)
         self.configure(bg=barve_od_mastera(master)["bg"])
         self.project_root = project_root
-        self.title("Atmavictu · struktura (mreža)")
-        self.geometry("1000x720")
+        self.NASLOV = "Atmavictu · struktura (mreža)"
+        self.GEOMETRIJA = "1000x720"
         top = ttk.Frame(self)
         top.pack(fill="x", padx=8, pady=4)
         ttk.Button(top, text="Osveži", command=self.osvezi).pack(side="left")
@@ -1067,18 +1082,18 @@ class StrukturaOkno(tk.Toplevel):
         if not sel:
             return
         datoteka = self.celice_lst.get(sel[0]).split(" — ")[0]
-        CelicaOkno(self, self.project_root, f"canon/{datoteka}")
+        odpri_ločeno(self, "CelicaOkno", CelicaOkno, self.project_root, f"canon/{datoteka}")
 
 
-class VnosKodeOkno(tk.Toplevel):
+class VnosKodeOkno(tk.Frame):
     """Vnos kode/teksta: lokalna izvedba (python/bash/txt) + knjiženje v manifest (capture)."""
 
-    def __init__(self, master: tk.Tk, project_root: str) -> None:
-        super().__init__(master)
+    def __init__(self, master, project_root, *args, parent=None) -> None:
+        super().__init__(parent if parent is not None else master)
         self.configure(bg=barve_od_mastera(master)["bg"])
         self.project_root = project_root
-        self.title("Atmavictu · vnos kode / teksta (izvedi lokalno + knjiži v manifest)")
-        self.geometry("900x680")
+        self.NASLOV = "Atmavictu · vnos kode / teksta (izvedi lokalno + knjiži v manifest)"
+        self.GEOMETRIJA = "900x680"
         ttk.Label(self, text="Naslov vnosa:").pack(anchor="w", padx=8, pady=(8, 0))
         self.naslov_var = tk.StringVar()
         ttk.Entry(self, textvariable=self.naslov_var, width=80).pack(fill="x", padx=8)
@@ -1155,18 +1170,18 @@ class VnosKodeOkno(tk.Toplevel):
             self.log(f"manifest napaka: {e}")
 
 
-class PovezaveOkno(tk.Toplevel):
+class PovezaveOkno(tk.Frame):
     """Povezave projekta: git (branch, remote, zadnji commiti, status) + GitHub (odprti PR-ji prek gh) + lokalna veriga.
 
     Lokalni del (git log/status/branch, drevo, verify) deluje brez omrežja; samo 'gh pr list' potrebuje omrežje in prijavo.
     """
 
-    def __init__(self, master: tk.Tk, project_root: str) -> None:
-        super().__init__(master)
+    def __init__(self, master, project_root, *args, parent=None) -> None:
+        super().__init__(parent if parent is not None else master)
         self.configure(bg=barve_od_mastera(master)["bg"])
         self.project_root = project_root
-        self.title("Atmavictu · povezave (git + GitHub)")
-        self.geometry("980x640")
+        self.NASLOV = "Atmavictu · povezave (git + GitHub)"
+        self.GEOMETRIJA = "980x640"
         top = ttk.Frame(self)
         top.pack(fill="x", padx=8, pady=4)
         ttk.Button(top, text="Osveži", command=self.osvezi).pack(side="left")
@@ -1208,7 +1223,7 @@ class PovezaveOkno(tk.Toplevel):
         self._izpisi(f"register: {reg['vrstic']} dogodkov")
 
 
-class BojisceOkno(tk.Toplevel):
+class BojisceOkno(tk.Frame):
     """Bojišče: 2D mreža na tk.Canvas. Žetoni so celice (osnova + meta-celice iz verige).
     Klik na žeton = izberi; klik na prazno polje = premik (poteza 'premik: X na (v,s)' v igra.jsonl).
     Razdalja do izbranega žetona (Chebyshev) se kaže ob premiku miške. Vse hash-vezano."""
@@ -1217,12 +1232,12 @@ class BojisceOkno(tk.Toplevel):
     STOLPCEV = 12
     CELICA = 46
 
-    def __init__(self, master: tk.Tk, project_root: str) -> None:
-        super().__init__(master)
+    def __init__(self, master, project_root, *args, parent=None) -> None:
+        super().__init__(parent if parent is not None else master)
         self.configure(bg=barve_od_mastera(master)["bg"])
         self.project_root = project_root
-        self.title("Atmavictu · bojišče (mreža 2D, žetoni = celice)")
-        self.geometry(f"{self.STOLPCEV * self.CELICA + 20}x{self.VRSTIC * self.CELICA + 150}")
+        self.NASLOV = "Atmavictu · bojišče (mreža 2D, žetoni = celice)"
+        self.GEOMETRIJA = f"{self.STOLPCEV * self.CELICA + 20}x{self.VRSTIC * self.CELICA + 150}"
         self.izbran: str | None = None
         self.pozicije: dict[str, tuple[int, int]] = {}
         top = ttk.Frame(self)
@@ -1329,15 +1344,15 @@ class BojisceOkno(tk.Toplevel):
         self.sprejem_lbl.configure(text="SPREJETO - veriga PASS" if ok and "PASS" in out else "zavrnjeno - glej verigo")
 
 
-class KronikaOkno(tk.Toplevel):
+class KronikaOkno(tk.Frame):
     """Kronika: register preverjanj + igra.jsonl v človeško berljivih vrsticah (samo branje)."""
 
-    def __init__(self, master: tk.Tk, project_root: str) -> None:
-        super().__init__(master)
+    def __init__(self, master, project_root, *args, parent=None) -> None:
+        super().__init__(parent if parent is not None else master)
         self.configure(bg=barve_od_mastera(master)["bg"])
         self.project_root = project_root
-        self.title("Atmavictu · kronika (register + igra, berljivo)")
-        self.geometry("980x640")
+        self.NASLOV = "Atmavictu · kronika (register + igra, berljivo)"
+        self.GEOMETRIJA = "980x640"
         top = ttk.Frame(self)
         top.pack(fill="x", padx=8, pady=4)
         ttk.Button(top, text="Osveži", command=self.osvezi).pack(side="left")
@@ -1360,16 +1375,16 @@ class KronikaOkno(tk.Toplevel):
             self.txt.insert("end", v + "\n")
 
 
-class BesedaOkno(tk.Toplevel):
+class BesedaOkno(tk.Frame):
     """Ločeno okno ene shranjene besede (slovar/<beseda>.md): značajni list + varni eval formule."""
 
-    def __init__(self, master: tk.Tk, project_root: str, pot: str) -> None:
-        super().__init__(master)
+    def __init__(self, master, project_root, *args, parent=None) -> None:
+        super().__init__(parent if parent is not None else master)
         self.configure(bg=barve_od_mastera(master)["bg"])
         self.project_root = project_root
-        self.pot = pot
-        self.title(f"Atmavictu · beseda: {pot}")
-        self.geometry("820x640")
+        self.pot = args[0]
+        self.NASLOV = f"Atmavictu · beseda: {self.pot}"
+        self.GEOMETRIJA = "820x640"
         vrh = ttk.Frame(self)
         vrh.pack(fill="x", padx=8, pady=(8, 0))
         ttk.Button(vrh, text="Izračunaj formulo (varni eval)", command=self.izracunaj_formulo).pack(side="left")
@@ -1401,16 +1416,16 @@ class BesedaOkno(tk.Toplevel):
             self.formula_lbl.configure(text="beseda nima math formule")
 
 
-class SlovarOkno(tk.Toplevel):
+class SlovarOkno(tk.Frame):
     """Slovar: vsaka beseda ima svojo celico (značajni list). Iščeš besedo -> analiza, kaj implicira
     (zadetki, sovpadljive besede, povezane canon celice); 'Shrani kot celico' zapiše slovar/<beseda>.md prek CLI."""
 
-    def __init__(self, master: tk.Tk, project_root: str) -> None:
-        super().__init__(master)
+    def __init__(self, master, project_root, *args, parent=None) -> None:
+        super().__init__(parent if parent is not None else master)
         self.configure(bg=barve_od_mastera(master)["bg"])
         self.project_root = project_root
-        self.title("Atmavictu · slovar (beseda = celica z značajnim listom)")
-        self.geometry("1100x680")
+        self.NASLOV = "Atmavictu · slovar (beseda = celica z značajnim listom)"
+        self.GEOMETRIJA = "1100x680"
         top = ttk.Frame(self)
         top.pack(fill="x", padx=8, pady=4)
         ttk.Label(top, text="Beseda:").pack(side="left")
@@ -1461,7 +1476,7 @@ class SlovarOkno(tk.Toplevel):
     def _dbl_shranjena(self, _ev) -> None:
         sel = self.shranjene_lst.curselection()
         if sel:
-            BesedaOkno(self, self.project_root, f"slovar/{self.shranjene_lst.get(sel[0])}")
+            odpri_ločeno(self, "BesedaOkno", BesedaOkno, self.project_root, f"slovar/{self.shranjene_lst.get(sel[0])}")
 
     def osvezi_top(self) -> None:
         self.seznam_lst.delete(0, "end")
@@ -1512,7 +1527,7 @@ class SlovarOkno(tk.Toplevel):
         self.osvezi_seznam()
 
 
-class SimulacijaOkno(tk.Toplevel):
+class SimulacijaOkno(tk.Frame):
     """Simulacija živih celic: vsaka beseda-celica ima shrambo (slovar/<beseda>.md), ime je njen original,
     zgodovina je hash-veriga (koraki z logično uro tick:n). Polje se spreminja: h pada, z raste če site,
     prag znanja -> simbol + nadgradnja shrambe. Vsak korak je poteza v verigi -> preverljivo."""
@@ -1521,12 +1536,12 @@ class SimulacijaOkno(tk.Toplevel):
     STOLPCEV = 12
     CELICA = 52
 
-    def __init__(self, master: tk.Tk, project_root: str) -> None:
-        super().__init__(master)
+    def __init__(self, master, project_root, *args, parent=None) -> None:
+        super().__init__(parent if parent is not None else master)
         self.configure(bg=barve_od_mastera(master)["bg"])
         self.project_root = project_root
-        self.title("Atmavictu · simulacija (celice pridobivajo znanje, veriga gradi zgodovino)")
-        self.geometry(f"{self.STOLPCEV * self.CELICA + 20}x{self.VRSTIC * self.CELICA + 190}")
+        self.NASLOV = "Atmavictu · simulacija (celice pridobivajo znanje, veriga gradi zgodovino)"
+        self.GEOMETRIJA = f"{self.STOLPCEV * self.CELICA + 20}x{self.VRSTIC * self.CELICA + 190}"
         self.stanje: dict = {}
         self._samodejno = False
         self._seed_var = tk.StringVar(value="seed-1")
@@ -1742,14 +1757,14 @@ ZAKAJ TA APLIKACIJA
 """
 
 
-class MapaOkno(tk.Toplevel):
+class MapaOkno(tk.Frame):
     """Mapa aplikacije: kaj je kaj, kam gre kaj, katera pravila veljajo (statična razlaga)."""
 
-    def __init__(self, master: tk.Tk, project_root: str) -> None:
-        super().__init__(master)
+    def __init__(self, master, project_root, *args, parent=None) -> None:
+        super().__init__(parent if parent is not None else master)
         self.configure(bg=barve_od_mastera(master)["bg"])
-        self.title("Atmavictu · mapa aplikacije")
-        self.geometry("900x640")
+        self.NASLOV = "Atmavictu · mapa aplikacije"
+        self.GEOMETRIJA = "900x640"
         txt = tk.Text(self, wrap="word", font=("Consolas", 10))
         txt.pack(fill="both", expand=True, padx=8, pady=8)
         txt.insert("end", MAPA_BESEDILO)
@@ -1795,6 +1810,10 @@ class AtmaGui(tk.Tk):
 
         desno = ttk.Frame(glavni)
         desno.pack(side="left", fill="both", expand=True)
+        self._odprta: dict = {}
+        self.notebook = ttk.Notebook(desno)
+        if self.nastavitve.get("nacinOdpiranja", "okno") == "zavihek":
+            self.notebook.pack(fill="both", expand=True, pady=4)
         self.stats = tk.Text(desno, height=8, width=76, state="disabled", bg=self.barve["panel"], fg=self.barve["fg"], font=("Consolas", pisava))
         self.stats.pack(pady=4, fill="x")
         self.status = tk.Text(desno, height=10, width=76, state="disabled", bg=self.barve["bg"], fg=self.barve["fg"], font=("Consolas", pisava))
@@ -1812,6 +1831,36 @@ class AtmaGui(tk.Tk):
         if self.nastavitve.get("samodejnoPreveri", True):
             self.on_verify()
         self.on_refresh()
+
+    def _odpri(self, ime: str, razred, *args):
+        """Odpre orodje glede na nastavitve: 'okno' = ločen Toplevel, 'zavihek' = zavihtek v Notebooku.
+        V obeh načinih enkratno na orodje (ponovni klik samo aktivira)."""
+        if ime in self._odprta:
+            w = self._odprta[ime]
+            try:
+                if isinstance(w.master, tk.Toplevel):
+                    w.master.deiconify()
+                    w.master.lift()
+                else:
+                    self.notebook.select(w.master)
+            except tk.TclError:
+                pass
+            return w
+        if self.nastavitve.get("nacinOdpiranja", "okno") == "zavihek":
+            page = ttk.Frame(self.notebook)
+            self.notebook.add(page, text=ime)
+            self.notebook.pack(fill="both", expand=True, pady=4)
+            w = razred(self, self.project_root, *args, parent=page)
+            w.pack(fill="both", expand=True)
+            self.notebook.select(page)
+        else:
+            tl = tk.Toplevel(self)
+            w = razred(self, self.project_root, *args, parent=tl)
+            w.pack(fill="both", expand=True)
+            tl.title(getattr(w, "NASLOV", ime))
+            tl.geometry(getattr(w, "GEOMETRIJA", "1000x700"))
+        self._odprta[ime] = w
+        return w
 
     def _gui_log(self, line: str) -> None:
         """log iz katerekoli niti varno preusmeri v glavno nit (tkinter ni niten)."""
@@ -1892,64 +1941,64 @@ class AtmaGui(tk.Tk):
             self.log(f"Register še ne obstaja ({REGISTER}) - ustvari se ob prvem vnosu (VBL).")
 
     def on_mapa(self) -> None:
-        MapaOkno(self, self.project_root)
+        self._odpri("MapaOkno", MapaOkno)
         self.log("Odprto PYTHON okno MAPA - kaj aplikacija počne, mapirano in razloženo na enem mestu. Brez strežnika, strošek 0.")
 
     def on_povezave(self) -> None:
-        PovezaveOkno(self, self.project_root)
+        self._odpri("PovezaveOkno", PovezaveOkno)
         self.log("Odprto PYTHON okno POVEZAVE - kaj je na git/GitHubu (branch, remote, commiti, odprti PR-ji prek gh) in kakšna je lokalna veriga. Lokalni del brez omrežja, strošek 0.")
 
     def on_vnos(self) -> None:
-        VnosKodeOkno(self, self.project_root)
+        self._odpri("VnosKodeOkno", VnosKodeOkno)
         self.log("Odprto PYTHON okno VNOS KODE - prilepiš kodo ali tekst, knjiži se v manifest prek TS jedra (capture). Brez strežnika, strošek 0.")
 
     def on_igra(self) -> None:
-        IgraOkno(self, self.project_root)
+        self._odpri("IgraOkno", IgraOkno)
         self.log("Odprto PYTHON okno IGRA (gojišče: ward, ai stem cells) - tkinter, brez exe, brez HTML, brez strežnika. Celice logike iz LICENSE-OSNOVA.md sestavljaš v poteze; vsaka poteza gre prek TS jedra hash-vezano v igra.jsonl. Strošek 0.")
 
     def on_slovar(self) -> None:
-        SlovarOkno(self, self.project_root)
+        self._odpri("SlovarOkno", SlovarOkno)
         self.log("Odprto PYTHON okno SLOVAR - vsaka beseda ima svojo celico (značajni list: kaj implicira, sovpadljive besede, povezane celice); shranjeno prek CLI v slovar/<beseda>.md. Brez strežnika, strošek 0.")
 
     def on_simulacija(self) -> None:
-        SimulacijaOkno(self, self.project_root)
+        self._odpri("SimulacijaOkno", SimulacijaOkno)
         self.log("Odprto PYTHON okno SIMULACIJA - celice (besede) pridobivajo znanje korak za korakom; vsak korak je hash-vezana poteza z logično uro (tick:n), prag znanja da simbol in nadgradnjo shrambe (slovar/<beseda>.md). Veriga = zgodovina, preverljivo. Brez strežnika, strošek 0.")
 
     def on_bojisce(self) -> None:
-        BojisceOkno(self, self.project_root)
+        self._odpri("BojisceOkno", BojisceOkno)
         self.log("Odprto PYTHON okno BOJIŠČE - 2D mreža na Canvasu; žetoni so celice, premik žetona se zapiše kot hash-vezana poteza v igra.jsonl. Brez strežnika, strošek 0.")
 
     def on_kronika(self) -> None:
-        KronikaOkno(self, self.project_root)
+        self._odpri("KronikaOkno", KronikaOkno)
         self.log("Odprto PYTHON okno KRONIKA - register + igra.jsonl v berljivih vrsticah (samo branje). Brez strežnika, strošek 0.")
 
     def on_structure(self) -> None:
-        StrukturaOkno(self, self.project_root)
+        self._odpri("StrukturaOkno", StrukturaOkno)
         self.log("Odprto PYTHON okno STRUKTURA - veriga, register, canon, besede, celice, igra, iskanje na enem mestu. Vse lokalno, brez strežnika, strošek 0.")
 
     def on_drevo(self) -> None:
-        DrevoOkno(self, self.project_root)
+        self._odpri("DrevoOkno", DrevoOkno)
         self.log("Odprto PYTHON okno DREVO - projekt kot drevo (kot na GitHubu), klik na datoteko prebere vsebino. Brez strežnika, strošek 0.")
 
     def on_oblak(self) -> None:
-        OblakOkno(self, self.project_root)
+        self._odpri("OblakOkno", OblakOkno)
         self.log("Odprto PYTHON okno OBLAK - oblak ključnih besed iz celic znanja; klik na besedo filtrira celice, dvojni klik na celico odpre njeno okno. Brez strežnika, strošek 0.")
 
     def on_nastavitve(self) -> None:
-        NastavitveOkno(self, self.project_root)
+        self._odpri("NastavitveOkno", NastavitveOkno)
         self.log("Odprto okno NASTAVITVE - tema, pisava, globina drevesa, samodejna preverba, privzeti projekt. Shranjeno lokalno (atma-nastavitve.json), nikoli v git.")
 
 
-class NastavitveOkno(tk.Toplevel):
+class NastavitveOkno(tk.Frame):
     """Nastavitve aplikacije: tema, velikost pisave, globina drevesa, samodejna preverba, privzeti projekt."""
 
-    def __init__(self, master: AtmaGui, project_root: str) -> None:
-        super().__init__(master)
+    def __init__(self, master, project_root, *args, parent=None) -> None:
+        super().__init__(parent if parent is not None else master)
         self.configure(bg=barve_od_mastera(master)["bg"])
         self.master_gui = master
         self.n = dict(master.nastavitve)
-        self.title("Atmavictu · nastavitve")
-        self.geometry("520x420")
+        self.NASLOV = "Atmavictu · nastavitve"
+        self.GEOMETRIJA = "520x420"
         self.configure(bg=master.barve["bg"])
 
         okvir = ttk.LabelFrame(self, text="Nastavitve (shranijo se lokalno v atma-nastavitve.json)")
@@ -1976,6 +2025,11 @@ class NastavitveOkno(tk.Toplevel):
         ttk.Entry(okvir, textvariable=self.projekt_var, width=44).grid(row=4, column=1, columnspan=2, sticky="w", padx=2)
         ttk.Button(okvir, text="Izberi…", command=self._izberi_projekt).grid(row=4, column=3, padx=4)
 
+        ttk.Label(okvir, text="Način odpiranja oken:").grid(row=6, column=0, sticky="w", padx=6, pady=6)
+        self.nacin_var = tk.StringVar(value=self.n.get("nacinOdpiranja", "okno"))
+        ttk.Radiobutton(okvir, text="ločeno okno (vsakič)", variable=self.nacin_var, value="okno").grid(row=6, column=1, sticky="w")
+        ttk.Radiobutton(okvir, text="zavihek v glavnem oknu", variable=self.nacin_var, value="zavihek").grid(row=6, column=2, sticky="w")
+
         ttk.Button(okvir, text="Shrani nastavitve", command=self.shrani).grid(row=5, column=0, columnspan=2, sticky="w", padx=6, pady=10)
         self.sporocilo = ttk.Label(okvir, text="")
         self.sporocilo.grid(row=5, column=2, columnspan=2, sticky="w", padx=6)
@@ -1990,6 +2044,7 @@ class NastavitveOkno(tk.Toplevel):
         self.n["pisava"] = int(self.pisava_var.get())
         self.n["globinaDrevesa"] = int(self.globina_var.get())
         self.n["samodejnoPreveri"] = bool(self.auto_var.get())
+        self.n["nacinOdpiranja"] = self.nacin_var.get()
         self.n["projekt"] = self.projekt_var.get().strip() or None
         try:
             self.n = validiraj_nastavitve(self.n)
