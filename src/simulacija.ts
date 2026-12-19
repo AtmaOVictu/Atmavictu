@@ -16,7 +16,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 
 import { GENESIS_HASH, canonicalJson, hashPoteza, preberiPoteze, type IgraPoteza } from "./igraChain.js";
-import { normalizirajBesedo, slovarSeznam } from "./slovar.js";
+import { normalizirajBesedo, slovarPregled, slovarSeznam, slovarShrani } from "./slovar.js";
 
 export const PRAG_ZNANJA = 5;
 export const H_MAX = 10;
@@ -287,4 +287,25 @@ export async function simuliraj(root: string, seed: string, n: number): Promise<
 export function nahrani(root: string, celica: string, vir: string): IgraPoteza {
   normalizirajBesedo(celica);
   return dodajPotezoSim(root, `nahrani: ${normalizirajBesedo(celica)} ${vir}`.slice(0, 500));
+}
+
+/** Ustvari več shrambe naenkrat (slovar/<beseda>.md za vsako besedo); obstoječe preskoči. */
+export async function ustvariCelice(
+  root: string,
+  besede: string[],
+  opis: string,
+): Promise<{ ustvarjene: string[]; preskocene: string[] }> {
+  const ustvarjene: string[] = [];
+  const preskocene: string[] = [];
+  for (const b of besede) {
+    const w = normalizirajBesedo(b);
+    const p = await slovarPregled(root, w);
+    if (p.shranjeno) {
+      preskocene.push(w);
+      continue;
+    }
+    await slovarShrani(root, w, opis);
+    ustvarjene.push(w);
+  }
+  return { ustvarjene, preskocene };
 }

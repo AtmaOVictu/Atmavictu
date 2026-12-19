@@ -14,7 +14,7 @@ import { metKocke, praviloMeta } from "./kocke.js";
 import { formulaIzDatoteke, parseSpremenljivke } from "./formule.js";
 import { materializirajPoglavje } from "./knjigaIzvoz.js";
 import { slovarPregled, slovarSeznam, slovarShrani } from "./slovar.js";
-import { celiceSimulacije, iniciativa, korakSimulacije, nahrani, preveriCheckpointe, simuliraj, stanjeIzVerige } from "./simulacija.js";
+import { celiceSimulacije, iniciativa, korakSimulacije, nahrani, preveriCheckpointe, simuliraj, stanjeIzVerige, ustvariCelice } from "./simulacija.js";
 import { besedePregled, beriDatoteko, celicePregled, drevoOtroci, drevoProjekta, poisciVse } from "./canonPregled.js";
 
 export type AtmaCliCommand =
@@ -75,7 +75,7 @@ export type AtmaCliCommand =
   | { name: "slovar"; projectRoot: string; beseda: string }
   | { name: "slovar-seznam"; projectRoot: string }
   | { name: "slovar-shrani"; projectRoot: string; beseda: string; opis: string }
-  | { name: "simulacija"; subcommand: "stanje" | "korak" | "simuliraj" | "nahrani"; projectRoot: string; seed: string; n: number; celica: string; vir: string };
+  | { name: "simulacija"; subcommand: "stanje" | "korak" | "simuliraj" | "nahrani" | "ustvari"; projectRoot: string; seed: string; n: number; celica: string; vir: string };
 
 export function parseAtmaCliArgs(argv: readonly string[]): AtmaCliCommand {
   const [commandName, ...rest] = argv;
@@ -178,18 +178,19 @@ export function parseAtmaCliArgs(argv: readonly string[]): AtmaCliCommand {
       };
     case "simulacija": {
       const [sub, root, seed, nRaw, celica, vir] = rest;
-      const s = requireCliValue("simulacija requires <stanje|korak|simuliraj|nahrani>.", sub);
-      if (!["stanje", "korak", "simuliraj", "nahrani"].includes(s)) {
-        throw new Error(`Unknown simulacija subcommand: ${s}. Expected: stanje, korak, simuliraj, nahrani.`);
+      const s = requireCliValue("simulacija requires <stanje|korak|simuliraj|nahrani|ustvari>.", sub);
+      if (!["stanje", "korak", "simuliraj", "nahrani", "ustvari"].includes(s)) {
+        throw new Error(`Unknown simulacija subcommand: ${s}. Expected: stanje, korak, simuliraj, nahrani, ustvari.`);
       }
       return {
         name: "simulacija",
-        subcommand: s as "stanje" | "korak" | "simuliraj" | "nahrani",
+        subcommand: s as "stanje" | "korak" | "simuliraj" | "nahrani" | "ustvari",
         projectRoot: requireCliValue("simulacija requires <projectRoot>.", root),
         seed: seed ?? "seed-1",
         n: nRaw === undefined ? 1 : Number(nRaw),
-        celica: celica ?? "",
-        vir: vir ?? "",
+        // ustvari: simulacija ustvari <root> <beseda1,beseda2,...> [opis] -> besede pridejo na mesto seed/n
+        celica: s === "ustvari" ? (seed ?? "") : celica ?? "",
+        vir: s === "ustvari" ? (nRaw ?? "") : vir ?? "",
       };
     }
     case "svc":
@@ -263,9 +264,15 @@ export async function runAtmaCliCommand(command: AtmaCliCommand): Promise<string
         const r = await simuliraj(command.projectRoot, command.seed, command.n);
         return JSON.stringify(r);
       }
-      if (!command.celica || !command.vir) throw new Error("simulacija nahrani requires <celica> <vir>.");
-      const p = nahrani(command.projectRoot, command.celica, command.vir);
-      return JSON.stringify({ poteza: p.hash, pravilo: p.pravilo });
+      if (command.subcommand === "nahrani") {
+        if (!command.celica || !command.vir) throw new Error("simulacija nahrani requires <celica> <vir>.");
+        const p = nahrani(command.projectRoot, command.celica, command.vir);
+        return JSON.stringify({ poteza: p.hash, pravilo: p.pravilo });
+      }
+      // ustvari: simulacija ustvari <root> <beseda1,beseda2,...> [opis]
+      const besede = command.celica.split(",").map((x) => x.trim()).filter(Boolean);
+      if (besede.length === 0) throw new Error("simulacija ustvari requires <beseda1,beseda2,...>.");
+      return JSON.stringify(await ustvariCelice(command.projectRoot, besede, command.vir));
     }
     case "svc":
       return runSvcCommand(command);

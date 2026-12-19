@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-import { korakSimulacije, nahrani, simuliraj, stanjeIzVerige, preveriCheckpointe, iniciativa, PRAG_ZNANJA, H_MAX, CHECKPOINT_K } from "./simulacija.js";
+import { korakSimulacije, nahrani, simuliraj, stanjeIzVerige, preveriCheckpointe, iniciativa, ustvariCelice, PRAG_ZNANJA, H_MAX, CHECKPOINT_K } from "./simulacija.js";
 import { slovarShrani } from "./slovar.js";
 import { verifyIgraChain } from "./igraChain.js";
 
@@ -143,6 +143,24 @@ test("preveriCheckpointe: prirejen stanjeHash zazna kot napako", async () => {
     assert.equal(cp.stevilo, 1);
     assert.equal(cp.napake.length, 1);
     assert.match(String(cp.napake[0]), /stanjeHash/);
+  } finally {
+    await rm(root, { force: true, recursive: true });
+  }
+});
+
+test("ustvariCelice: več shrambe naenkrat, obstoječe preskoči, simulacija teče čez vse", async () => {
+  const root = await pripraviProjekt(); // že ima energija
+  try {
+    const r = await ustvariCelice(root, ["energija", "delo", "masa", "sila"], "več celic naenkrat");
+    assert.deepEqual(r.ustvarjene.sort(), ["delo", "masa", "sila"]);
+    assert.deepEqual(r.preskocene, ["energija"]);
+    await simuliraj(root, "vec", PRAG_ZNANJA);
+    const st = stanjeIzVerige(root);
+    for (const ime of ["energija", "delo", "masa", "sila"]) {
+      assert.ok(st.celice[ime], `celica ${ime} mora biti v stanju`);
+      assert.ok(st.celice[ime]!.s >= 1, `celica ${ime} mora imeti simbol po pragu`);
+    }
+    assert.equal(verifyIgraChain(root).status, "PASS");
   } finally {
     await rm(root, { force: true, recursive: true });
   }
