@@ -1585,8 +1585,12 @@ class SimulacijaOkno(tk.Toplevel):
             c.create_rectangle(x0, y1 - 10, x0 + (x1 - x0) * h / 10, y1 - 5, fill="#1e7a34", outline="")
             c.create_rectangle(x0, y1 - 4, x0 + (x1 - x0) * min(z, 20) / 20, y1, fill="#8a6d00", outline="")
             c.create_text(x1, y0 + 4, text=f"s={n}", fill="#e6e6e6", font=("Consolas", 7), anchor="ne")
+        inici = self.stanje.get("iniciativa") or []
+        cp = self.stanje.get("checkpointi") or {}
+        red = ", ".join(f"{ime}:{v}" for ime, v in inici[:6])
         self.opis_lbl.configure(
-            text=f"celic: {len(celice)}, korakov: {self.stanje.get('steviloKorakov', 0)} | zeleno = hrana h, rumeno = znanje z, s = simboli"
+            text=f"celic: {len(celice)}, korakov: {self.stanje.get('steviloKorakov', 0)}, checkpointi: {cp.get('stevilo', 0)} "
+                 f"| potezni red: {red} | zeleno = hrana h, rumeno = znanje z, s = simboli"
         )
 
     def korak(self) -> None:

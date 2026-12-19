@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-import { korakSimulacije, nahrani, simuliraj, stanjeIzVerige, PRAG_ZNANJA, H_MAX } from "./simulacija.js";
+import { korakSimulacije, nahrani, simuliraj, stanjeIzVerige, preveriCheckpointe, iniciativa, PRAG_ZNANJA, H_MAX, CHECKPOINT_K } from "./simulacija.js";
 import { slovarShrani } from "./slovar.js";
 import { verifyIgraChain } from "./igraChain.js";
 
@@ -105,6 +105,61 @@ test("simuliraj zavrne neveljaven n", async () => {
   try {
     await assert.rejects(() => simuliraj(root, "s", 0), /1\.\.1000/);
     await assert.rejects(() => simuliraj(root, "s", 1001), /1\.\.1000/);
+  } finally {
+    await rm(root, { force: true, recursive: true });
+  }
+});
+
+test("checkpointi: vsakih CHECKPOINT_K korakov se zapiše checkpoint in preveriCheckpointe je PASS", async () => {
+  const root = await pripraviProjekt();
+  try {
+    await simuliraj(root, "cp", CHECKPOINT_K + 3);
+    const cp = preveriCheckpointe(root);
+    assert.equal(cp.stevilo, 1, "pri 28 korakih mora biti 1 checkpoint (pri 25)");
+    assert.deepEqual(cp.napake, []);
+    // hitra pot iz checkpointa mora dati isto stanje kot polni replay
+    const hitro = stanjeIzVerige(root);
+    assert.equal(hitro.steviloKorakov, CHECKPOINT_K + 3);
+    assert.ok(hitro.celice["energija"]);
+    assert.equal(verifyIgraChain(root).status, "PASS");
+  } finally {
+    await rm(root, { force: true, recursive: true });
+  }
+});
+
+test("preveriCheckpointe: prirejen stanjeHash zazna kot napako", async () => {
+  const root = await pripraviProjekt();
+  try {
+    await simuliraj(root, "cp2", CHECKPOINT_K);
+    // priredi checkpoint vrstico (stanjeHash) - veriga bo FAIL, checkpoint pa mora zaznati
+    const fs = await import("node:fs");
+    const pot = join(root, "igra.jsonl");
+    const vrstice = fs.readFileSync(pot, "utf8").trim().split("\n");
+    const zadnja = JSON.parse(vrstice[vrstice.length - 1]!);
+    zadnja.stanjeHash = "0".repeat(64);
+    vrstice[vrstice.length - 1] = JSON.stringify(zadnja);
+    fs.writeFileSync(pot, vrstice.join("\n") + "\n", "utf8");
+    const cp = preveriCheckpointe(root);
+    assert.equal(cp.stevilo, 1);
+    assert.equal(cp.napake.length, 1);
+    assert.match(String(cp.napake[0]), /stanjeHash/);
+  } finally {
+    await rm(root, { force: true, recursive: true });
+  }
+});
+
+test("iniciativa: deterministična in padajoče urejena", async () => {
+  const root = await pripraviProjekt();
+  try {
+    await simuliraj(root, "ini", 3);
+    const st = stanjeIzVerige(root);
+    const i1 = iniciativa(st, "ini");
+    const i2 = iniciativa(st, "ini");
+    assert.deepEqual(i1, i2);
+    for (let i = 1; i < i1.length; i++) {
+      assert.ok(i1[i - 1]![1] >= i1[i]![1], "iniciativa mora biti padajoča");
+    }
+    assert.ok(i1.some(([ime]) => ime === "energija"));
   } finally {
     await rm(root, { force: true, recursive: true });
   }
