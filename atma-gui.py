@@ -1589,6 +1589,24 @@ class SimulacijaOkno(tk.Frame):
         self.zrtev_cb.pack(side="left", padx=(10, 2))
         ttk.Button(top, text="Izbrana celica požre žrtev", command=self.pozri_izbiro).pack(side="left", padx=4)
         ttk.Button(top, text="Konec seje", command=self.konec_seje).pack(side="left", padx=4)
+        top2 = ttk.Frame(self)
+        top2.pack(fill="x", padx=8, pady=2)
+        ttk.Label(top2, text="celica A:").pack(side="left")
+        self.inter_a_var = tk.StringVar()
+        self.inter_a_cb = ttk.Combobox(top2, textvariable=self.inter_a_var, width=12, state="readonly")
+        self.inter_a_cb.pack(side="left", padx=(2, 6))
+        ttk.Label(top2, text="celica B:").pack(side="left")
+        self.inter_b_var = tk.StringVar()
+        self.inter_b_cb = ttk.Combobox(top2, textvariable=self.inter_b_var, width=12, state="readonly")
+        self.inter_b_cb.pack(side="left", padx=(2, 6))
+        ttk.Label(top2, text="učinek:").pack(side="left")
+        self.ucinek_var = tk.StringVar(value="z+1")
+        ttk.Entry(top2, textvariable=self.ucinek_var, width=10).pack(side="left", padx=(2, 6))
+        ttk.Button(top2, text="Interakcija (oboje nagrajeni)", command=self.interakcija_izbiro).pack(side="left", padx=4)
+        ttk.Label(top2, text="vzdevek:").pack(side="left", padx=(10, 2))
+        self.vzdevek_var = tk.StringVar()
+        ttk.Entry(top2, textvariable=self.vzdevek_var, width=12).pack(side="left", padx=(2, 6))
+        ttk.Button(top2, text="Vzdevek celici A", command=self.vzdevek_izbiro).pack(side="left", padx=4)
         self.veriga_lbl = ttk.Label(top, text="veriga: ?")
         self.veriga_lbl.pack(side="left", padx=8)
         self.stanje_lbl = ttk.Label(top, text="stanje: pripravljena")
@@ -1686,6 +1704,8 @@ class SimulacijaOkno(tk.Frame):
         cp = self.stanje.get("checkpointi") or {}
         kar = self.stanje.get("karakterji") or []
         self.zrtev_cb["values"] = sorted(self.stanje.get("celice", {}).keys())
+        self.inter_a_cb["values"] = sorted(self.stanje.get("celice", {}).keys())
+        self.inter_b_cb["values"] = sorted(self.stanje.get("celice", {}).keys())
         red = ", ".join(f"{ime}:{v}" for ime, v in inici[:6])
         def _atr(k):
             a = k.get("atributi") or {}
@@ -1726,6 +1746,35 @@ class SimulacijaOkno(tk.Frame):
             self.opis_lbl.configure(text=f"poteza: {r['pravilo']}")
         except Exception as e:
             self.opis_lbl.configure(text=f"pozri napaka: {e}")
+        self.osvezi()
+
+    def interakcija_izbiro(self) -> None:
+        """Interakcija dveh celic: OBE dobijta učinek (poteza v verigi)."""
+        a = self.inter_a_var.get().strip()
+        b = self.inter_b_var.get().strip()
+        u = self.ucinek_var.get().strip() or "z+1"
+        if not a or not b or a == b:
+            self.opis_lbl.configure(text="interakcija: izberi dve različni celici (A in B)")
+            return
+        try:
+            r = cli_json("simulacija", "interakcija", self.project_root, a, b, u)
+            self.opis_lbl.configure(text=f"poteza: {r['pravilo']} (oboje nagrajeni)")
+        except Exception as e:
+            self.opis_lbl.configure(text=f"interakcija napaka: {e}")
+        self.osvezi()
+
+    def vzdevek_izbiro(self) -> None:
+        """Celici A damo vzdevek (ime iz zgodovine) - poteza v verigi, vidi se na karakter listu."""
+        a = self.inter_a_var.get().strip()
+        v = self.vzdevek_var.get().strip()
+        if not a or not v:
+            self.opis_lbl.configure(text="vzdevek: izberi celico A in vpiši vzdevek")
+            return
+        try:
+            r = cli_json("simulacija", "vzdevek", self.project_root, a, v)
+            self.opis_lbl.configure(text=f"poteza: {r['pravilo']} (karakter: ime = vzdevek)")
+        except Exception as e:
+            self.opis_lbl.configure(text=f"vzdevek napaka: {e}")
         self.osvezi()
 
     def korak(self) -> None:
@@ -1925,6 +1974,9 @@ KAKO UPORABLJATI (korak za korakom)
      "Shrani kot celico" ustvari slovar/<beseda>.md; dvojni klik na shranjeno besedo odpre njeno okno.
   12. "Simulacija" -> Korak/Simuliraj/Samodejno: celice živijo (hrana pada, znanje raste), prag znanja
      da simbol in nadgradnjo; vsak korak je poteza v verigi (preverljivo z "Preveri verigo").
+     Interakcija: izberi celici A in B + učinek (npr. z+1) -> OBE celici dobijta nagrado (poteza v verigi);
+     Vzdevek: celici A daš ime iz zgodovine (karakter list: ime = vzdevek). Atributi celic spreminjajo
+     pravila (konstitucija dvigne hMax, inteligenca zniža prag znanja, karizma daje bonus nagradam, ...).
   13. "Nastavitve" -> tema, pisava, globina drevesa, samodejna preverba, privzeti projekt.
 
 ZAKAJ TA APLIKACIJA
