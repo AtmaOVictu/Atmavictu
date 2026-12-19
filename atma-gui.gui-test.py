@@ -169,7 +169,14 @@ def main() -> int:
     kronika.osvezi()
     gui.update()
     assert "IGRA" in kronika.txt.get("1.0", "end"), "kronika ne vsebuje poteze iz igra.jsonl"
-    print("kronika: register + igra berljivo OK", flush=True)
+    # izvoz zgodbe v poglavje (manifest + materializirana datoteka)
+    kronika.izvozi_v_poglavje()
+    gui.update()
+    assert "kronika.md" in kronika.izvoz_lbl.cget("text"), kronika.izvoz_lbl.cget("text")
+    assert os.path.exists(os.path.join(tmp, "knjiga", "kronika.md")), "poglavje kronike ni materializirano"
+    with open(os.path.join(tmp, "knjiga", "kronika.md"), encoding="utf-8") as f:
+        assert "Kronika poti skozi svet" in f.read()
+    print("kronika: register + igra berljivo + izvoz v poglavje OK", flush=True)
 
     # celica: formula se varno evaluira (canon/a.md ima E = m c^2, brez spremenljivk -> jasen opis napake)
     celica = m.CelicaOkno(gui, tmp, "canon/a.md")

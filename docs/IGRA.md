@@ -122,6 +122,11 @@ zato determinističen za isti seed). Vsak dogodek je poteza v verigi:
 
 **Scenarij** = pot skozi svet: `simulacija scenarij <root> <seed> <n>` požene n korakov in vrne
 `{koraki, poteze, dogodki, ugankeNaPolju, zgodba}` - berljivo kroniko poti, preverljivo v verigi.
+
+**Izvoz zgodbe v poglavje**: `kronika-izvoz <root> <poglavje.md>` (npr. `knjiga/kronika.md`) renderira
+celotno verigo v markdown kroniko (poteze po vrsti s hash-i, stanje na koncu), jo zapiše skozi manifest
+(incoming -> fragment -> insertion na `targetChapterPath`) in materializira poglavje kot pravo datoteko.
+V GUI: okno Kronika -> "Izvozi zgodbo v poglavje".
 V GUI (Simulacija): gumb **Scenarij (pot skozi svet, 12 korakov)** + desno **karakter list** (ime/vzdevek,
 titula, rod, poklic, starost, lvl, simboli, atributi); klik na vrstici karakterja izbere celico A
 za interakcijo/vzdevek.
