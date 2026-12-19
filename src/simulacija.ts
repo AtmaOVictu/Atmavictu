@@ -612,6 +612,7 @@ export async function ustvariAvto(
 }
 
 export interface Karakter {
+  celica: string;
   ime: string;
   titula: string | null;
   rod: string;
@@ -629,6 +630,7 @@ export function karakterji(stanje: SimulacijaStanje, znaki: Record<string, strin
     .map((c) => {
       const titula = znaki[c.celica] ?? null;
       return {
+        celica: c.celica,
         ime: c.vzdevek ?? c.celica,
         vzdevek: c.vzdevek,
         titula,
