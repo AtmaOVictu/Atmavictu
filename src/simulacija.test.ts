@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-import { korakSimulacije, nahrani, simuliraj, stanjeIzVerige, preveriCheckpointe, iniciativa, ustvariCelice, ustvariAvto, karakterji, PRAG_ZNANJA, H_MAX, CHECKPOINT_K } from "./simulacija.js";
+import { korakSimulacije, nahrani, pozri, simuliraj, stanjeIzVerige, preveriCheckpointe, iniciativa, ustvariCelice, ustvariAvto, karakterji, PRAG_ZNANJA, H_MAX, CHECKPOINT_K } from "./simulacija.js";
 import { slovarShrani } from "./slovar.js";
 import { verifyIgraChain } from "./igraChain.js";
 
@@ -214,6 +214,27 @@ test("karakterji: ime, titula/rod iz znaka, poklic iz simbola, starost iz korako
     assert.ok(e.poklic !== "učenjak", "po pragu mora imeti poklic iz simbola");
     assert.equal(e.starost, st.steviloKorakov);
     assert.ok(e.simboli.length >= 1);
+  } finally {
+    await rm(root, { force: true, recursive: true });
+  }
+});
+
+test("pozri: A požre B -> A.h+3, B.h-4, B.z-2; veriga PASS; samopožiranje zavrnjeno", async () => {
+  const root = await pripraviProjekt();
+  try {
+    await ustvariCelice(root, ["delo"], "");
+    await korakSimulacije(root, "p1"); // energija h=9, delo h=9
+    const pred = stanjeIzVerige(root);
+    const hA = pred.celice["energija"]!.h;
+    const hB = pred.celice["delo"]!.h;
+    const zB = pred.celice["delo"]!.z;
+    pozri(root, "energija", "delo");
+    const po = stanjeIzVerige(root);
+    assert.equal(po.celice["energija"]!.h, Math.min(H_MAX, hA + 3));
+    assert.equal(po.celice["delo"]!.h, Math.max(0, hB - 4));
+    assert.equal(po.celice["delo"]!.z, zB - 2);
+    assert.equal(verifyIgraChain(root).status, "PASS");
+    assert.throws(() => pozri(root, "energija", "energija"), /same sebe/);
   } finally {
     await rm(root, { force: true, recursive: true });
   }

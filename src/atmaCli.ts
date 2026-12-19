@@ -14,7 +14,7 @@ import { metKocke, praviloMeta } from "./kocke.js";
 import { formulaIzDatoteke, parseSpremenljivke } from "./formule.js";
 import { materializirajPoglavje } from "./knjigaIzvoz.js";
 import { slovarPregled, slovarSeznam, slovarShrani } from "./slovar.js";
-import { celiceSimulacije, iniciativa, karakterji, korakSimulacije, nahrani, preveriCheckpointe, simuliraj, stanjeIzVerige, ustvariAvto, ustvariCelice, znakiZaCelice } from "./simulacija.js";
+import { celiceSimulacije, iniciativa, karakterji, korakSimulacije, nahrani, pozri, preveriCheckpointe, simuliraj, stanjeIzVerige, ustvariAvto, ustvariCelice, znakiZaCelice } from "./simulacija.js";
 import { besedePregled, beriDatoteko, celicePregled, drevoOtroci, drevoProjekta, poisciVse } from "./canonPregled.js";
 
 export type AtmaCliCommand =
@@ -75,7 +75,7 @@ export type AtmaCliCommand =
   | { name: "slovar"; projectRoot: string; beseda: string }
   | { name: "slovar-seznam"; projectRoot: string }
   | { name: "slovar-shrani"; projectRoot: string; beseda: string; opis: string }
-  | { name: "simulacija"; subcommand: "stanje" | "korak" | "simuliraj" | "nahrani" | "ustvari" | "ustvari-avto"; projectRoot: string; seed: string; n: number; celica: string; vir: string };
+  | { name: "simulacija"; subcommand: "stanje" | "korak" | "simuliraj" | "nahrani" | "ustvari" | "ustvari-avto" | "pozri"; projectRoot: string; seed: string; n: number; celica: string; vir: string };
 
 export function parseAtmaCliArgs(argv: readonly string[]): AtmaCliCommand {
   const [commandName, ...rest] = argv;
@@ -179,17 +179,17 @@ export function parseAtmaCliArgs(argv: readonly string[]): AtmaCliCommand {
     case "simulacija": {
       const [sub, root, seed, nRaw, celica, vir] = rest;
       const s = requireCliValue("simulacija requires <stanje|korak|simuliraj|nahrani|ustvari|ustvari-avto>.", sub);
-      if (!["stanje", "korak", "simuliraj", "nahrani", "ustvari", "ustvari-avto"].includes(s)) {
-        throw new Error(`Unknown simulacija subcommand: ${s}. Expected: stanje, korak, simuliraj, nahrani, ustvari, ustvari-avto.`);
+      if (!["stanje", "korak", "simuliraj", "nahrani", "ustvari", "ustvari-avto", "pozri"].includes(s)) {
+        throw new Error(`Unknown simulacija subcommand: ${s}. Expected: stanje, korak, simuliraj, nahrani, ustvari, ustvari-avto, pozri.`);
       }
       // ustvari: simulacija ustvari <root> <besede,...> [opis]
       // ustvari-avto: simulacija ustvari-avto <root> [limit=50] [minZadetkov=3]
       return {
         name: "simulacija",
-        subcommand: s as "stanje" | "korak" | "simuliraj" | "nahrani" | "ustvari" | "ustvari-avto",
+        subcommand: s as "stanje" | "korak" | "simuliraj" | "nahrani" | "ustvari" | "ustvari-avto" | "pozri",
         projectRoot: requireCliValue("simulacija requires <projectRoot>.", root),
-        celica: s === "ustvari" ? (seed ?? "") : celica ?? "",
-        vir: s === "ustvari" ? (nRaw ?? "") : vir ?? "",
+        celica: s === "ustvari" || s === "pozri" ? (seed ?? "") : celica ?? "",
+        vir: s === "ustvari" || s === "pozri" ? (nRaw ?? "") : vir ?? "",
         n: s === "ustvari-avto" ? (nRaw === undefined ? 3 : Number(nRaw)) : nRaw === undefined ? 1 : Number(nRaw),
         seed: s === "ustvari-avto" ? (seed ?? "50") : seed ?? "seed-1",
       };
@@ -270,6 +270,11 @@ export async function runAtmaCliCommand(command: AtmaCliCommand): Promise<string
       if (command.subcommand === "nahrani") {
         if (!command.celica || !command.vir) throw new Error("simulacija nahrani requires <celica> <vir>.");
         const p = nahrani(command.projectRoot, command.celica, command.vir);
+        return JSON.stringify({ poteza: p.hash, pravilo: p.pravilo });
+      }
+      if (command.subcommand === "pozri") {
+        if (!command.celica || !command.vir) throw new Error("simulacija pozri requires <celicaA> <celicaB>.");
+        const p = pozri(command.projectRoot, command.celica, command.vir);
         return JSON.stringify({ poteza: p.hash, pravilo: p.pravilo });
       }
       if (command.subcommand === "ustvari-avto") {
