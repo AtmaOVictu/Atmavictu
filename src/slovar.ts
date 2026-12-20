@@ -64,8 +64,19 @@ export interface SlovarPregled {
   sovpadljive: Array<[string, number]>;
   znak: string | null;
   celice: { datoteka: string; naslov: string; opis: string; formula: string; kljucneBesede: Array<[string, number]> }[];
+  povezane: string[];
   shranjenaPot: string;
   shranjeno: boolean;
+}
+
+/** Preberi eksplicitne povezave iz shranjenega značajnega lista (sekcija '## Povezane besede'). */
+export function parsePovezane(vsebina: string): string[] {
+  const del = vsebina.split(/^## /m).find((d) => d.startsWith("Povezane besede"));
+  if (!del) return [];
+  return del
+    .split("\n")
+    .map((l) => /^-\s+(.+?)\s*$/.exec(l)?.[1]?.trim())
+    .filter((x): x is string => !!x && !x.startsWith("("));
 }
 
 /** Znak celice iz implikacij: najpogostejša sovpadajoča beseda -> pridevnik (če je v zemljevidu, sicer ~beseda). */
@@ -110,9 +121,11 @@ export async function slovarPregled(root: string, beseda: string): Promise<Slova
     .slice(0, 25);
   const shranjenaPot = `slovar/${w}.md`;
   let shranjeno = false;
+  let povezane: string[] = [];
   try {
-    await readFile(zavarovanaPot(root, shranjenaPot), "utf8");
+    const vsebina = await readFile(zavarovanaPot(root, shranjenaPot), "utf8");
     shranjeno = true;
+    povezane = parsePovezane(vsebina);
   } catch {
     shranjeno = false;
   }
@@ -123,6 +136,7 @@ export async function slovarPregled(root: string, beseda: string): Promise<Slova
     sovpadljive,
     znak: znakIzImplikacij(sovpadljive),
     celice,
+    povezane,
     shranjenaPot,
     shranjeno,
   };
@@ -147,6 +161,9 @@ export function značajniListMarkdown(p: SlovarPregled, opis: string): string {
   vrstice.push("## Lastnosti (sovpadajoče besede v korpusu - kaj beseda implicira)", "");
   for (const [w, n] of p.sovpadljive) vrstice.push(`- ${w} ×${n}`);
   if (p.sovpadljive.length === 0) vrstice.push("- (v korpusu ni sovpadajočih besed)");
+  vrstice.push("", "## Povezane besede (eksplicitne povezave)", "");
+  for (const pv of p.povezane) vrstice.push(`- ${pv}`);
+  if (p.povezane.length === 0) vrstice.push("- (ni eksplicitnih povezav - dodaj prek slovar-povezi)");
   vrstice.push("", "## Povezane celice znanja (canon)", "");
   for (const c of p.celice) {
     vrstice.push(`- canon/${c.datoteka} - ${c.naslov || "(brez naslova)"}${c.formula ? ` (formula: ${c.formula})` : ""}`);
@@ -174,4 +191,47 @@ export async function slovarShrani(
     vrstic: vsebina.split("\n").length,
     sha256: createHash("sha256").update(vsebina, "utf8").digest("hex"),
   };
+}
+
+/** Dvosmerno poveži besedi: slovar-povezi <root> <beseda> <b1,b2,...>.
+ *  Povezave se zapišejo v obe značajna lista (ohranijo se ob ponovnem shranjevanju). */
+export async function slovarPovezi(
+  root: string,
+  beseda: string,
+  cilji: string[],
+): Promise<{ posodobljene: string[]; povezane: string[] }> {
+  const w = normalizirajBesedo(beseda);
+  const ciljNormalizirani = [...new Set(cilji.map((c) => normalizirajBesedo(c)).filter((c) => c !== w))];
+  const posodobljene: string[] = [];
+  async function dodajPovezavo(ciljna: string, nazaj: string): Promise<void> {
+    const pot = `slovar/${ciljna}.md`;
+    const abs = zavarovanaPot(root, pot);
+    let vsebina = "";
+    try {
+      vsebina = await readFile(abs, "utf8");
+    } catch {
+      // manjkajoč značajni list: ustvarimo ga prek pregleda
+      const p = await slovarPregled(root, ciljna);
+      vsebina = značajniListMarkdown(p, "");
+    }
+    const obstojece = new Set(parsePovezane(vsebina));
+    if (obstojece.has(nazaj)) return;
+    obstojece.add(nazaj);
+    const nove = [...obstojece].sort();
+    const sekcija = "## Povezane besede (eksplicitne povezave)\n" + nove.map((x) => `- ${x}`).join("\n") + "\n";
+    // razdeli po naslovih '## ' in zamenjaj/ dodaj samo to sekcijo (ohrani ostale)
+    const deli = vsebina.split(/^(?=## )/m);
+    const idx = deli.findIndex((d) => d.startsWith("## Povezane besede"));
+    if (idx >= 0) deli[idx] = sekcija;
+    else deli.push(sekcija);
+    const novaVsebina = deli.join("").replace(/\n{3,}/g, "\n\n");
+    await mkdir(dirname(abs), { recursive: true });
+    await writeFile(abs, novaVsebina, "utf8");
+    posodobljene.push(pot);
+  }
+  for (const c of ciljNormalizirani) {
+    await dodajPovezavo(w, c);
+    await dodajPovezavo(c, w);
+  }
+  return { posodobljene, povezane: ciljNormalizirani };
 }

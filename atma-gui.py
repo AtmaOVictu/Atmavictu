@@ -1434,6 +1434,8 @@ class BesedaOkno(tk.Frame):
         ttk.Button(vrh, text="Izračunaj formulo (varni eval)", command=self.izracunaj_formulo).pack(side="left")
         self.formula_lbl = ttk.Label(vrh, text="")
         self.formula_lbl.pack(side="left", padx=10)
+        self.povezave_frame = ttk.Frame(self)
+        self.povezave_frame.pack(fill="x", padx=8)
         self.txt = tk.Text(self, wrap="word", font=("Consolas", 10))
         self.txt.pack(fill="both", expand=True, padx=8, pady=8)
         self.osvezi()
@@ -1442,7 +1444,31 @@ class BesedaOkno(tk.Frame):
         self.txt.delete("1.0", "end")
         try:
             v = cli_json("beri", self.project_root, self.pot)
-            self.txt.insert("end", v.get("vsebina") or "(prazno)")
+            vsebina = v.get("vsebina") or "(prazno)"
+            self.txt.insert("end", vsebina)
+            # eksplicitne povezave iz značajnega lista -> klikabilni gumbi
+            for w in self.povezave_frame.winfo_children():
+                w.destroy()
+            povezi = []
+            v_razdelku = False
+            for vrstica in vsebina.splitlines():
+                if vrstica.startswith("## Povezane besede"):
+                    v_razdelku = True
+                    continue
+                if v_razdelku and vrstica.startswith("## "):
+                    break
+                if v_razdelku:
+                    m = re.match(r"^-\s+(\S+)\s*$", vrstica)
+                    if m and not m.group(1).startswith("("):
+                        povezi.append(m.group(1))
+            if povezi:
+                ttk.Label(self.povezave_frame, text="povezane besede:").pack(side="left", padx=(0, 6))
+                for pv in povezi:
+                    ttk.Button(
+                        self.povezave_frame,
+                        text=pv,
+                        command=lambda p=pv: odpri_ločeno(self, "BesedaOkno", BesedaOkno, self.project_root, f"slovar/{p}.md"),
+                    ).pack(side="left", padx=2)
         except Exception as e:
             self.txt.insert("end", f"napaka: {e}")
 
@@ -1571,6 +1597,15 @@ class SlovarOkno(tk.Frame):
         self.osvezi_seznam()
 
 
+def preberi_nastavitve_projekta(root: str) -> dict:
+    """Nastavitve igre iz <root>/nastavitve.json (če obstajajo)."""
+    try:
+        with open(os.path.join(root, "nastavitve.json"), encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
 class SimulacijaOkno(tk.Frame):
     """Simulacija živih celic: vsaka beseda-celica ima shrambo (slovar/<beseda>.md), ime je njen original,
     zgodovina je hash-veriga (koraki z logično uro tick:n). Polje se spreminja: h pada, z raste če site,
@@ -1584,6 +1619,10 @@ class SimulacijaOkno(tk.Frame):
         super().__init__(parent if parent is not None else master)
         self.configure(bg=barve_od_mastera(master)["bg"])
         self.project_root = project_root
+        ns_projekta = preberi_nastavitve_projekta(project_root)
+        self.VRSTIC = int(ns_projekta.get("vrstic", self.VRSTIC))
+        self.STOLPCEV = int(ns_projekta.get("stolpcev", self.STOLPCEV))
+        self._auto_interval = int(ns_projekta.get("autoIntervalMs", 400))
         self.NASLOV = "Atmavictu · simulacija (celice pridobivajo znanje, veriga gradi zgodovino)"
         self.GEOMETRIJA = f"{self.STOLPCEV * self.CELICA + 380}x{self.VRSTIC * self.CELICA + 190}"
         self.stanje: dict = {}
@@ -1884,7 +1923,7 @@ class SimulacijaOkno(tk.Frame):
         if not self._samodejno:
             return
         self.korak()
-        self.after(400, self._auto_korak)
+        self.after(self._auto_interval, self._auto_korak)
 
     def preveri(self) -> None:
         ok, out = igra_cli(self.project_root, "preveri")
@@ -2052,6 +2091,8 @@ KAKO UPORABLJATI (korak za korakom)
      (kronika-izvoz <root> <poglavje.md>) zapiše verigo v manifest + materializira poglavje (npr. knjiga/kronika.md).
   11. "Slovar" -> vpišeš besedo -> značajni list (implikacije, znak, lastnosti, povezane celice);
      "Shrani kot celico" ustvari slovar/<beseda>.md; dvojni klik na shranjeno besedo odpre njeno okno.
+     Povezave med besedami: CLI slovar-povezi <root> <beseda> <b1,b2,...> (dvosmerne); v BesedaOkno so
+     "povezane besede" klikabilni gumbi, ki odprejo okno druge besede.
   12. "Simulacija" -> Korak/Simuliraj/Samodejno: celice živijo (hrana pada, znanje raste), prag znanja
      da simbol in nadgradnjo; vsak korak je poteza v verigi (preverljivo z "Preveri verigo").
      Interakcija: izberi celici A in B + učinek (npr. z+1) -> OBE celici dobijta nagrado (poteza v verigi);
@@ -2063,7 +2104,9 @@ KAKO UPORABLJATI (korak za korakom)
      Desno je KARAKTER LIST (ime/vzdevek, titula, rod, poklic, starost, lvl, simboli, atributi) - klik na vrstico
      izbere celico A za interakcijo/vzdevek; gumb Scenarij požene pot skozi svet in izpiše zgodbo dogodkov.
      SENCE: celica s steklom>=3 ali negativnim z vsak korak sesa h sosednjim v vidnem polju (poteza 'senca: A -> B').
-  13. "Nastavitve" -> tema, pisava, globina drevesa, samodejna preverba, privzeti projekt.
+  13. "Nastavitve" -> tema, pisava, globina drevesa, samodejna preverba, privzeti projekt + NASTAVITVE IGRE
+     (projekt: nastavitve.json): prag znanja, vidno polje, verjetnost dogodka, hMax, max celic, checkpoint,
+     interval samodejnega koraka, velikost polja. CLI: nastavitve <root> [kljuc=vrednost ...].
 
 ZAKAJ TA APLIKACIJA
   - VSE LOKALNO: brez strežnika, brez brskalnika, brez omrežja, strošek 0.
@@ -2318,9 +2361,10 @@ class NastavitveOkno(tk.Frame):
         super().__init__(parent if parent is not None else master)
         self.configure(bg=barve_od_mastera(master)["bg"])
         self.master_gui = master
+        self.project_root = project_root
         self.n = dict(master.nastavitve)
         self.NASLOV = "Atmavictu · nastavitve"
-        self.GEOMETRIJA = "520x420"
+        self.GEOMETRIJA = "560x640"
         self.configure(bg=master.barve["bg"])
 
         okvir = ttk.LabelFrame(self, text="Nastavitve (shranijo se lokalno v atma-nastavitve.json)")
@@ -2355,6 +2399,48 @@ class NastavitveOkno(tk.Frame):
         ttk.Button(okvir, text="Shrani nastavitve", command=self.shrani).grid(row=5, column=0, columnspan=2, sticky="w", padx=6, pady=10)
         self.sporocilo = ttk.Label(okvir, text="")
         self.sporocilo.grid(row=5, column=2, columnspan=2, sticky="w", padx=6)
+
+        # nastavitve IGRE na projektu (nastavitve.json v project_root) - berejo se ob vsakem koraku
+        igrisce = ttk.LabelFrame(self, text="Nastavitve igre (projekt: nastavitve.json)")
+        igrisce.pack(fill="x", padx=10, pady=10)
+        self.igre_n: dict = {}
+        try:
+            self.igre_n = cli_json("nastavitve", project_root)
+        except Exception:
+            self.igre_n = {}
+        self.igre_vars: dict = {}
+        igrisce_kljuci = [
+            ("pragZnanja", "prag znanja (z za simbol)"),
+            ("vidnoPolje", "vidno polje (Chebyshev)"),
+            ("dogodekVerjetnost", "verjetnost dogodka (0..1)"),
+            ("hMax", "H_MAX (hrana)"),
+            ("maxCelic", "max celic (rojevanje)"),
+            ("checkpointK", "checkpoint vsakih K korakov"),
+            ("autoIntervalMs", "samodejni korak (ms)"),
+            ("vrstic", "vrstic polja"),
+            ("stolpcev", "stolpcev polja"),
+        ]
+        for i, (kljuc, opis) in enumerate(igrisce_kljuci):
+            ttk.Label(igrisce, text=opis + ":").grid(row=i, column=0, sticky="w", padx=6, pady=2)
+            v = tk.StringVar(value=str(self.igre_n.get(kljuc, "")))
+            ttk.Entry(igrisce, textvariable=v, width=10).grid(row=i, column=1, sticky="w", padx=2)
+            self.igre_vars[kljuc] = v
+        ttk.Button(igrisce, text="Shrani nastavitve igre", command=self.shrani_igre).grid(row=len(igrisce_kljuci), column=0, columnspan=2, sticky="w", padx=6, pady=6)
+        self.sporocilo_igre = ttk.Label(igrisce, text="")
+        self.sporocilo_igre.grid(row=len(igrisce_kljuci), column=2, sticky="w", padx=6)
+
+    def shrani_igre(self) -> None:
+        pari = []
+        for kljuc, v in self.igre_vars.items():
+            txt = v.get().strip()
+            if txt:
+                pari.append(f"{kljuc}={txt}")
+        try:
+            if pari:
+                self.igre_n = cli_json("nastavitve", self.project_root, *pari)
+            self.sporocilo_igre.configure(text="Shranjeno v nastavitve.json.")
+        except Exception as e:
+            self.sporocilo_igre.configure(text=f"NAPAKA: {e}")
 
     def _izberi_projekt(self) -> None:
         izbrano = filedialog.askdirectory(initialdir=self.projekt_var.get() or APP_DIR, title="Izberi privzeti projekt")
