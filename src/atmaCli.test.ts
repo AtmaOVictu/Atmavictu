@@ -70,6 +70,26 @@ test("parseAtmaCliArgs rejects missing projectRoot", () => {
   );
 });
 
+test("atma CLI capture @datoteka: body prebere iz datoteke (dolgi vnosi)", async () => {
+  const projectRoot = await mkdtemp(join(tmpdir(), "atmavictu-cli-capture-file-"));
+  try {
+    const cliPath = fileURLToPath(new URL("./atmaCli.js", import.meta.url));
+    const srcFile = join(projectRoot, "transkript.txt");
+    const dolgVnos = "Chapter 1: Plasma discharge origins\n\n" + "x".repeat(9000);
+    await writeFile(srcFile, dolgVnos, "utf8");
+    const { stdout } = await execFileAsync(
+      process.execPath,
+      [cliPath, "capture", projectRoot, "Transkript", "@" + srcFile],
+      { cwd: projectRoot },
+    );
+    assert.match(stdout, /TRENUTNO STANJE: CAPTURED/);
+    const bodyContent = await readFile(join(projectRoot, "incoming", "incoming-0001.txt"), "utf8");
+    assert.equal(bodyContent, dolgVnos);
+  } finally {
+    await rm(projectRoot, { force: true, recursive: true });
+  }
+});
+
 test("atma CLI capture command prints consequence and persists files", async () => {
   const projectRoot = await mkdtemp(join(tmpdir(), "atmavictu-cli-capture-"));
 
