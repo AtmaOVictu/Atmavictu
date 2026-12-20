@@ -221,6 +221,17 @@ def main() -> int:
     gumbi_energija = [w for w in bo.povezave_frame.winfo_children() if isinstance(w, ttk.Button)]
     assert any(w.cget("text") == "delo" for w in gumbi_energija), "gumb za povezavo energija->delo manjka"
     print("slovar: značajni list + znak + shranjeno v slovar/energija.md + ločeno okno + povezave OK", flush=True)
+
+    # oblak: graf povezav (vozlišča = besede iz slovarja, rob = povezava energija-delo)
+    oblak = next(w for w in odprti if type(w).__name__ == "OblakOkno")
+    oblak.osvezi()
+    gui.update()
+    assert "energija" in oblak._vozlisca and "delo" in oblak._vozlisca, f"graf nima vozlišč: {sorted(oblak._vozlisca)}"
+    robovi = [i for i in oblak.graf.find_all() if oblak.graf.type(i) == "line"]
+    vozlisca = [i for i in oblak.graf.find_all() if oblak.graf.type(i) == "oval"]
+    assert len(robovi) >= 1, "graf nima nobenega roba (povezave)"
+    assert len(vozlisca) >= 2, "graf nima vozlišč"
+    print("oblak: besede + graf povezav (vozlišča/robovi) OK", flush=True)
     bo.destroy()
 
 
