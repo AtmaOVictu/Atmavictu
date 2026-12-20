@@ -4,6 +4,7 @@
 import ast
 import json
 import os
+import math
 import re
 import shutil
 import subprocess
@@ -944,6 +945,13 @@ class OblakOkno(tk.Frame):
         self.celice_lst = tk.Listbox(spodaj, font=("Consolas", 9))
         self.celice_lst.pack(side="left", fill="both", expand=True)
         self.celice_lst.bind("<Double-Button-1>", self._on_celica_dbl)
+        graf_desno = ttk.Frame(spodaj)
+        graf_desno.pack(side="right", fill="both", padx=(8, 0))
+        ttk.Label(graf_desno, text="graf povezav (slovar): klik na vozlišče odpre besedo").pack(anchor="w")
+        self.graf = tk.Canvas(graf_desno, width=440, height=420, bg="#101418", highlightthickness=0)
+        self.graf.pack(fill="both", expand=True)
+        self.graf.bind("<Button-1>", self._on_graf_click)
+        self._vozlisca: dict[str, tuple[float, float]] = {}
         self.osvezi()
 
     def osvezi(self) -> None:
@@ -967,6 +975,7 @@ class OblakOkno(tk.Frame):
             self.oblak.insert("end", f"{w} ", (tag,))
         self.oblak.configure(state="disabled")
         self._prikazi_celice()
+        self._naris_graf()
 
     def _izberi_besedo(self, w: str) -> None:
         self.izbrana = None if self.izbrana == w else w
@@ -979,6 +988,59 @@ class OblakOkno(tk.Frame):
             if t.startswith("w_"):
                 self._izberi_besedo(t[2:])
                 return
+
+    def _naris_graf(self) -> None:
+        """Graf povezav: vozlišča = shranjene besede (slovar), robovi = eksplicitne povezave (povezane)."""
+        self.graf.delete("all")
+        self._vozlisca = {}
+        try:
+            sez = cli_json("slovar-seznam", self.project_root)
+            besede = [d[:-3] for d in sez.get("datoteke", [])][:80]
+            povezave: dict[str, list[str]] = {}
+            for w in besede:
+                try:
+                    p = cli_json("slovar", self.project_root, w)
+                    povezave[w] = list(p.get("povezane") or [])
+                except Exception:
+                    povezave[w] = []
+        except Exception as e:
+            self.graf.create_text(10, 10, anchor="nw", text=f"napaka: {e}", fill="#cc0000")
+            return
+        if not besede:
+            self.graf.create_text(10, 10, anchor="nw", text="(slovar je prazen - shrani besede)", fill="#888888")
+            return
+        w_, h_ = 440, 420
+        cx, cy, r = w_ / 2, h_ / 2 + 10, min(w_, h_) / 2 - 46
+        for i, beseda in enumerate(besede):
+            kot = 2 * math.pi * i / len(besede) - math.pi / 2
+            self._vozlisca[beseda] = (cx + r * math.cos(kot), cy + r * math.sin(kot))
+        # robovi (samo med znanimi vozlišči)
+        for beseda, cilji in povezave.items():
+            if beseda not in self._vozlisca:
+                continue
+            x0, y0 = self._vozlisca[beseda]
+            for cilj in cilji:
+                if cilj in self._vozlisca and cilj > beseda:  # vsak rob enkrat
+                    x1, y1 = self._vozlisca[cilj]
+                    self.graf.create_line(x0, y0, x1, y1, fill="#3a4a5f")
+        # vozlišča
+        for beseda, (x, y) in self._vozlisca.items():
+            barva = "#cc0000" if beseda == self.izbrana else "#1a5fd0"
+            self.graf.create_oval(x - 14, y - 14, x + 14, y + 14, fill=barva, outline="#4f9cf9", tags=("vozlisce", beseda))
+            self.graf.create_text(x, y, text=beseda[:10], fill="#ffffff", font=("Consolas", 7, "bold"), tags=("vozlisce", beseda))
+
+    def _on_graf_click(self, ev) -> None:
+        najblizja = None
+        najd = 1e9
+        for beseda, (x, y) in self._vozlisca.items():
+            d = (x - ev.x) ** 2 + (y - ev.y) ** 2
+            if d < najd:
+                najd = d
+                najblizja = beseda
+        if najblizja and najd <= 20 ** 2:
+            self.izbrana = najblizja
+            odpri_ločeno(self, "BesedaOkno", BesedaOkno, self.project_root, f"slovar/{najblizja}.md")
+            self.osvezi()
 
     def _prikazi_celice(self) -> None:
         self.celice_lst.delete(0, "end")
@@ -2083,6 +2145,8 @@ KAKO UPORABLJATI (korak za korakom)
      poleg tega lokalno stanje verige in projekta.
   6. "Drevo" -> klikni na katerokoli datoteko projekta -> prebereš vsebino (varno, znotraj projekta).
   7. "Oblak" -> klikni besedo -> vidiš, katere celice jo vsebujejo; dvojni klik odpre celico.
+     Desno je GRAF POVEZAV: vozlišča = shranjene besede (slovar), robovi = eksplicitne povezave
+     (slovar-povezi); klik na vozlišču odpre BesedaOkno in filtrira celice.
   8. "Igra" -> sestavi potezo iz celic (pogoj+posledica), klik "Zapiši potezo" -> hash-vezano v igra.jsonl;
      poteza "nova celica: X" igro razširi od znotraj; "Preveri verigo (sprejmi)" = sprejem poteze (PASS);
      v igri je tudi met kocke (npr. 4d6 s semenom) - determinističen in zapisan v verigo.
