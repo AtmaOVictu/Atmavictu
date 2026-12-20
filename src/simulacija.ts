@@ -18,6 +18,7 @@ import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { GENESIS_HASH, canonicalJson, hashPoteza, preberiPoteze, type IgraPoteza } from "./igraChain.js";
 import { besedePregled } from "./canonPregled.js";
 import { normalizirajBesedo, slovarPregled, slovarSeznam, slovarShrani, znakIzImplikacij } from "./slovar.js";
+import { preberiNastavitveIgre } from "./nastavitveIgre.js";
 
 export const PRAG_ZNANJA = 5;
 export const H_MAX = 10;
@@ -37,8 +38,8 @@ export function chebyshev(a: CelicaStanje, b: CelicaStanje): number {
 }
 
 /** Ali se celici vidita (sta znotraj vidnega polja)? */
-export function vidno(a: CelicaStanje, b: CelicaStanje): boolean {
-  return chebyshev(a, b) <= VIDNO_POLJE;
+export function vidno(a: CelicaStanje, b: CelicaStanje, polje: number = VIDNO_POLJE): boolean {
+  return chebyshev(a, b) <= polje;
 }
 
 /** Je celica "senca"? Senca sesa h sosednjih: visoko steklo (>=3, krhkost znanja) ali negativen z. */
@@ -88,8 +89,8 @@ function novaCelica(ime: string): CelicaStanje {
 }
 
 /** Efektivni H_MAX celice: konstitucija dvigne zgornjo mejo hrane (H_MAX + konstitucija). */
-export function hMax(c: CelicaStanje): number {
-  return H_MAX + (c.atributi["konstitucija"] ?? 0);
+export function hMax(c: CelicaStanje, base: number = H_MAX): number {
+  return base + (c.atributi["konstitucija"] ?? 0);
 }
 
 /* Modifikatorji atributov: vsak atribut vpliva na potek igre (pravila prehodov), ne samo na točke.
@@ -101,8 +102,8 @@ export function hMax(c: CelicaStanje): number {
  * vera: pri požiranju zmanjša izgubo z (2 -> 1)
  * spomin: pogostejši checkpointi (interval = CHECKPOINT_K / (1 + floor(spomin/2)))
  * kaplja: ob simbolu še h + 2 (ustvarjalnost hrani) */
-export function pragZnanja(c: CelicaStanje): number {
-  return Math.max(1, PRAG_ZNANJA - Math.floor((c.atributi["inteligenca"] ?? 0) / 2));
+export function pragZnanja(c: CelicaStanje, prag: number = PRAG_ZNANJA): number {
+  return Math.max(1, prag - Math.floor((c.atributi["inteligenca"] ?? 0) / 2));
 }
 
 export function decayH(c: CelicaStanje): number {
@@ -126,13 +127,13 @@ export function izgubaZPriPoziranju(c: CelicaStanje): number {
   return (c.atributi["vera"] ?? 0) >= 3 ? 1 : 2;
 }
 
-export function checkpointInterval(spomin: number): number {
-  return Math.max(5, Math.floor(CHECKPOINT_K / (1 + Math.floor(spomin / 2))));
+export function checkpointInterval(spomin: number, k: number = CHECKPOINT_K): number {
+  return Math.max(5, Math.floor(k / (1 + Math.floor(spomin / 2))));
 }
 
 /** Uporabi učinek nagrade na celico: h/z/s ali katerikoli atribut (npr. modrost+2). */
-export function uporabiUcinke(c: CelicaStanje, kaj: string, koliko: number): void {
-  if (kaj === "h") c.h = Math.min(hMax(c), c.h + koliko);
+export function uporabiUcinke(c: CelicaStanje, kaj: string, koliko: number, base: number = H_MAX): void {
+  if (kaj === "h") c.h = Math.min(hMax(c, base), c.h + koliko);
   else if (kaj === "z") c.z += koliko;
   else if (kaj === "s") c.s += koliko;
   else c.atributi[kaj] = (c.atributi[kaj] ?? 0) + koliko;
@@ -143,6 +144,7 @@ export function uporabiUcinke(c: CelicaStanje, kaj: string, koliko: number): voi
  *  predvajamo samo poteze po njem - O(K) namesto O(n) pri tisočih korakih. */
 export function stanjeIzVerige(root: string): SimulacijaStanje {
   const poteze = preberiPoteze(root);
+  const ns = preberiNastavitveIgre(root);
   let zacetek = 0;
   let st: Record<string, CelicaStanje> = {};
   let korakov = 0;
@@ -172,14 +174,14 @@ export function stanjeIzVerige(root: string): SimulacijaStanje {
     m = /^nahrani:\s*(.+?)\s+(.+?)\s*$/.exec(pr);
     if (m) {
       const c = vzami(m[1]!.trim());
-      c.h = Math.min(hMax(c), c.h + 2);
+      c.h = Math.min(hMax(c, ns.hMax), c.h + 2);
       continue;
     }
     m = /^pozri:\s*(.+?)\s+požre\s+(.+?)\s*$/.exec(pr);
     if (m) {
       const a = vzami(m[1]!.trim());
       const b = vzami(m[2]!.trim());
-      a.h = Math.min(hMax(a), a.h + 3);
+      a.h = Math.min(hMax(a, ns.hMax), a.h + 3);
       b.h = Math.max(0, b.h - 4);
       b.z = Math.max(-99, b.z - izgubaZPriPoziranju(b)); // vera >= 3 zmanjša izgubo z
       continue;
@@ -192,8 +194,8 @@ export function stanjeIzVerige(root: string): SimulacijaStanje {
       for (const u of m[3]!.trim().split(/\s+/)) {
         const um = /^(\p{L}+)\+(\d+)$/u.exec(u);
         if (um) {
-          uporabiUcinke(a, um[1]!.toLowerCase(), Number(um[2]));
-          uporabiUcinke(b, um[1]!.toLowerCase(), Number(um[2]));
+          uporabiUcinke(a, um[1]!.toLowerCase(), Number(um[2]), ns.hMax);
+          uporabiUcinke(b, um[1]!.toLowerCase(), Number(um[2]), ns.hMax);
         }
       }
       continue;
@@ -202,7 +204,7 @@ export function stanjeIzVerige(root: string): SimulacijaStanje {
     if (m) {
       const a = vzami(m[1]!.trim());
       const b = vzami(m[2]!.trim());
-      a.h = Math.min(hMax(a), a.h + 1); // senca dobi
+      a.h = Math.min(hMax(a, ns.hMax), a.h + 1); // senca dobi
       b.h = Math.max(0, b.h - 1); // sosed izgubi
       continue;
     }
@@ -211,7 +213,7 @@ export function stanjeIzVerige(root: string): SimulacijaStanje {
       const c = vzami(m[1]!.trim());
       for (const u of m[3]!.trim().split(/\s+/)) {
         const um = /^(\p{L}+)\+(\d+)$/u.exec(u);
-        if (um) uporabiUcinke(c, um[1]!.toLowerCase(), Number(um[2]));
+        if (um) uporabiUcinke(c, um[1]!.toLowerCase(), Number(um[2]), ns.hMax);
       }
       continue;
     }
@@ -245,7 +247,7 @@ export function stanjeIzVerige(root: string): SimulacijaStanje {
     }
     m = /^nagrada-ucinek:\s*(.+?)\s+(\p{L}+)\+(\d+)\s*$/u.exec(pr);
     if (m) {
-      uporabiUcinke(vzami(m[1]!.trim()), m[2]!.toLowerCase(), Number(m[3]));
+      uporabiUcinke(vzami(m[1]!.trim()), m[2]!.toLowerCase(), Number(m[3]), ns.hMax);
       continue;
     }
   }
@@ -352,6 +354,7 @@ function dodajCheckpoint(root: string, tick: number, stanje: SimulacijaStanje): 
 /** Preveri checkpointe: en prehod čez verigo, ob vsakem checkpointu primerja stanjeHash z replayem. */
 export function preveriCheckpointe(root: string): { stevilo: number; napake: string[] } {
   const poteze = preberiPoteze(root);
+  const ns = preberiNastavitveIgre(root);
   let st: Record<string, CelicaStanje> = {};
   let korakov = 0;
   const vzami = (ime: string): CelicaStanje => (st[ime] ??= novaCelica(ime));
@@ -374,12 +377,12 @@ export function preveriCheckpointe(root: string): { stevilo: number; napake: str
       continue;
     }
     m = /^nahrani:\s*(.+?)\s+(.+?)\s*$/.exec(pr);
-    if (m) { const c = vzami(m[1]!.trim()); c.h = Math.min(hMax(c), c.h + 2); continue; }
+    if (m) { const c = vzami(m[1]!.trim()); c.h = Math.min(hMax(c, ns.hMax), c.h + 2); continue; }
     m = /^pozri:\s*(.+?)\s+požre\s+(.+?)\s*$/.exec(pr);
     if (m) {
       const a = vzami(m[1]!.trim());
       const b = vzami(m[2]!.trim());
-      a.h = Math.min(hMax(a), a.h + 3);
+      a.h = Math.min(hMax(a, ns.hMax), a.h + 3);
       b.h = Math.max(0, b.h - 4);
       b.z = Math.max(-99, b.z - izgubaZPriPoziranju(b)); // vera >= 3 zmanjša izgubo z
       continue;
@@ -392,8 +395,8 @@ export function preveriCheckpointe(root: string): { stevilo: number; napake: str
       for (const u of m[3]!.trim().split(/\s+/)) {
         const um = /^(\p{L}+)\+(\d+)$/u.exec(u);
         if (um) {
-          uporabiUcinke(a, um[1]!.toLowerCase(), Number(um[2]));
-          uporabiUcinke(b, um[1]!.toLowerCase(), Number(um[2]));
+          uporabiUcinke(a, um[1]!.toLowerCase(), Number(um[2]), ns.hMax);
+          uporabiUcinke(b, um[1]!.toLowerCase(), Number(um[2]), ns.hMax);
         }
       }
       continue;
@@ -402,7 +405,7 @@ export function preveriCheckpointe(root: string): { stevilo: number; napake: str
     if (m) {
       const a = vzami(m[1]!.trim());
       const b = vzami(m[2]!.trim());
-      a.h = Math.min(hMax(a), a.h + 1); // senca dobi
+      a.h = Math.min(hMax(a, ns.hMax), a.h + 1); // senca dobi
       b.h = Math.max(0, b.h - 1); // sosed izgubi
       continue;
     }
@@ -411,7 +414,7 @@ export function preveriCheckpointe(root: string): { stevilo: number; napake: str
       const c = vzami(m[1]!.trim());
       for (const u of m[3]!.trim().split(/\s+/)) {
         const um = /^(\p{L}+)\+(\d+)$/u.exec(u);
-        if (um) uporabiUcinke(c, um[1]!.toLowerCase(), Number(um[2]));
+        if (um) uporabiUcinke(c, um[1]!.toLowerCase(), Number(um[2]), ns.hMax);
       }
       continue;
     }
@@ -427,7 +430,7 @@ export function preveriCheckpointe(root: string): { stevilo: number; napake: str
     if (m) { const c = vzami(m[1]!.trim()); c.v = Number(m[2]); c.c = Number(m[3]); continue; }
     m = /^nagrada-ucinek:\s*(.+?)\s+(\p{L}+)\+(\d+)\s*$/u.exec(pr);
     if (m) {
-      uporabiUcinke(vzami(m[1]!.trim()), m[2]!.toLowerCase(), Number(m[3]));
+      uporabiUcinke(vzami(m[1]!.trim()), m[2]!.toLowerCase(), Number(m[3]), ns.hMax);
     }
   }
   return { stevilo, napake };
@@ -436,6 +439,7 @@ export function preveriCheckpointe(root: string): { stevilo: number; napake: str
 /** En korak simulacije za vse celice (v poteznem redu initiative); vrne število zapisanih potez. */
 export async function korakSimulacije(root: string, seed: string): Promise<{ poteze: number; dogodki: string[] }> {
   const rng = mulberry32(createHash("sha256").update(`korak:${seed}`).digest().readUInt32BE(0));
+  const ns = preberiNastavitveIgre(root);
   const st = stanjeIzVerige(root);
   const vrstniRed = iniciativa(st, seed).map(([ime]) => ime);
   const celice = await celiceSimulacije(root);
@@ -448,10 +452,10 @@ export async function korakSimulacije(root: string, seed: string): Promise<{ pot
     let h = Math.max(0, c.h - decay);
     let z = h > 0 ? c.z + 1 : c.z - 1;
     let s = c.s;
-    if (z >= pragZnanja(c)) {
+    if (z >= pragZnanja(c, ns.pragZnanja)) {
       s += 1;
-      z -= pragZnanja(c);
-      if ((c.atributi["kaplja"] ?? 0) >= 3) h = Math.min(hMax(c), h + 2); // kaplja: ustvarjalnost hrani ob simbolu
+      z -= pragZnanja(c, ns.pragZnanja);
+      if ((c.atributi["kaplja"] ?? 0) >= 3) h = Math.min(hMax(c, ns.hMax), h + 2); // kaplja: ustvarjalnost hrani ob simbolu
       const simbol = SIMBOLI[Math.floor(rng() * SIMBOLI.length)]!;
       dodajPotezoSim(root, `simbol: ${ime} ${simbol}`);
       poteze += 1;
@@ -467,7 +471,7 @@ export async function korakSimulacije(root: string, seed: string): Promise<{ pot
       }
       // samodejno rojevanje: ob dvojnem pragu (s >= 2) celica "rodi" novo celico iz svoje najpogostejše sovpadajoče besede
       const steviloCelic = new Set([...Object.keys(st.celice), ...(await celiceSimulacije(root))]).size;
-      if (s >= 2 && steviloCelic < MAX_CELIC) {
+      if (s >= 2 && steviloCelic < ns.maxCelic) {
         const p = await slovarPregled(root, ime);
         const kandidat = p.sovpadljive[0]?.[0];
         if (kandidat && !(kandidat in st.celice)) {
@@ -490,7 +494,7 @@ export async function korakSimulacije(root: string, seed: string): Promise<{ pot
     if (jeSenca(c)) {
       for (const [drugo, cs] of Object.entries(st.celice)) {
         if (drugo === ime) continue;
-        if (vidno(c, cs)) {
+        if (vidno(c, cs, ns.vidnoPolje)) {
           dodajPotezoSim(root, `senca: ${ime} -> ${drugo}`);
           poteze += 1;
           dogodki.push(`${ime} (senca) sesa h iz ${drugo} @(${cs.v},${cs.c})`);
@@ -498,7 +502,7 @@ export async function korakSimulacije(root: string, seed: string): Promise<{ pot
       }
     }
     // dogodek na polju (seeded, deterministično za isti seed): kaplja / steklo / uganka na polju
-    if (rng() < DOGODEK_VERJETNOST) {
+    if (rng() < ns.dogodekVerjetnost) {
       const vrsta = DOGODKI_POLJA[Math.floor(rng() * DOGODKI_POLJA.length)]!;
       if (vrsta === "kaplja") {
         dodajPotezoSim(root, `dogodek: ${ime} kaplja h+3`);
@@ -518,7 +522,7 @@ export async function korakSimulacije(root: string, seed: string): Promise<{ pot
   }
   const noviKoraki = st.steviloKorakov + 1;
   const maxSpomin = Math.max(0, ...Object.values(st.celice).map((x) => x.atributi["spomin"] ?? 0));
-  const interval = checkpointInterval(maxSpomin); // spomin: pogostejši checkpointi
+  const interval = checkpointInterval(maxSpomin, ns.checkpointK); // spomin: pogostejši checkpointi
   // checkpoint vežemo na zadnji zapisani tick iz verige (ne na ostanek pri deljenju),
   // ker lahko en krog zapiše več korak-potez (več celic) in bi sicer preskočili interval
   let zadnjiTick = 0;
@@ -565,12 +569,13 @@ export function pozri(root: string, a: string, b: string): IgraPoteza {
   const wa = normalizirajBesedo(a);
   const wb = normalizirajBesedo(b);
   if (wa === wb) throw new Error("celica ne more požreti same sebe");
+  const ns = preberiNastavitveIgre(root);
   const st = stanjeIzVerige(root);
   const A = st.celice[wa];
   const B = st.celice[wb];
   if (!A || !B) throw new Error(`obe celici morata obstajati v verigi (manjka: ${!A ? wa : wb})`);
-  if (!vidno(A, B)) throw new Error(`pogoj ni izpolnjen: ${wa} in ${wb} sta predaleč narazen (Chebyshev ${chebyshev(A, B)} > ${VIDNO_POLJE}) - najprej se premakni bližje`);
-  if (A.h > hMax(A) - 3) throw new Error(`pogoj ni izpolnjen: ${wa} je prepolna (h=${A.h} > ${hMax(A) - 3}) - počakaj, da se izprazni`);
+  if (!vidno(A, B, ns.vidnoPolje)) throw new Error(`pogoj ni izpolnjen: ${wa} in ${wb} sta predaleč narazen (Chebyshev ${chebyshev(A, B)} > ${ns.vidnoPolje}) - najprej se premakni bližje`);
+  if (A.h > hMax(A, ns.hMax) - 3) throw new Error(`pogoj ni izpolnjen: ${wa} je prepolna (h=${A.h} > ${hMax(A, ns.hMax) - 3}) - počakaj, da se izprazni`);
   const mocA = A.atributi["moc"] ?? 0;
   const mocB = B.atributi["moc"] ?? 0;
   if (A.z < B.z && mocA < mocB + 3) throw new Error(`pogoj ni izpolnjen: ${wa} ima manj znanja (z=${A.z}) kot ${wb} (z=${B.z}) in premalo moči (${mocA} < ${mocB + 3}) - šibkejši ne požre močnejšega`);
@@ -600,12 +605,13 @@ export function interakcija(root: string, a: string, b: string, ucinek = "z+1"):
   const wa = normalizirajBesedo(a);
   const wb = normalizirajBesedo(b);
   if (wa === wb) throw new Error("celica ne more komunicirati sama s sabo");
+  const ns = preberiNastavitveIgre(root);
   const st = stanjeIzVerige(root);
   if (!st.celice[wa]) throw new Error(`celica '${wa}' ne obstaja v verigi`);
   if (!st.celice[wb]) throw new Error(`celica '${wb}' ne obstaja v verigi`);
   const A = st.celice[wa]!;
   const B = st.celice[wb]!;
-  if (!vidno(A, B)) throw new Error(`pogoj ni izpolnjen: ${wa} in ${wb} sta predaleč narazen (Chebyshev ${chebyshev(A, B)} > ${VIDNO_POLJE}) - najprej se premakni bližje`);
+  if (!vidno(A, B, ns.vidnoPolje)) throw new Error(`pogoj ni izpolnjen: ${wa} in ${wb} sta predaleč narazen (Chebyshev ${chebyshev(A, B)} > ${ns.vidnoPolje}) - najprej se premakni bližje`);
   const deli = ucinek.trim().split(/\s+/).filter(Boolean);
   if (deli.length === 0) throw new Error("učinek ne sme biti prazen (npr. z+1)");
   for (const d of deli) {
