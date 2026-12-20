@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import type { Server } from "node:http";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,6 +15,7 @@ import { metKocke, praviloMeta } from "./kocke.js";
 import { formulaIzDatoteke, parseSpremenljivke } from "./formule.js";
 import { materializirajPoglavje } from "./knjigaIzvoz.js";
 import { izvoziKroniko } from "./kronikaIzvoz.js";
+import { preberiNastavitveIgre, shraniNastavitveIgre } from "./nastavitveIgre.js";
 import { slovarPregled, slovarSeznam, slovarShrani } from "./slovar.js";
 import { celiceSimulacije, interakcija, iniciativa, karakterji, korakSimulacije, nahrani, pozri, preveriCheckpointe, premikCelice, simuliraj, stanjeIzVerige, ustvariAvto, ustvariCelice, vzdevekCelice, znakiZaCelice } from "./simulacija.js";
 import { hashSeje, odgovoriNaUganko, seznamUgank, steviloNagrad, ugankeIzCanon, ustvariUganko } from "./uganke.js";
@@ -74,6 +76,7 @@ export type AtmaCliCommand =
   | { name: "beri"; projectRoot: string; rel: string }
   | { name: "materializiraj"; projectRoot: string; chapterPath: string }
   | { name: "kronika-izvoz"; projectRoot: string; chapterPath: string }
+  | { name: "nastavitve"; projectRoot: string; pari: string[] }
   | { name: "formula"; projectRoot: string; rel: string; spremenljivke: Record<string, number> }
   | { name: "slovar"; projectRoot: string; beseda: string }
   | { name: "slovar-seznam"; projectRoot: string }
@@ -86,7 +89,7 @@ export function parseAtmaCliArgs(argv: readonly string[]): AtmaCliCommand {
 
   if (commandName === undefined || commandName.trim().length === 0) {
     throw new Error(
-      "Usage: node build/src/atmaCli.js <capture|show|verify|leksikon|najdi|wreath|svc|igra|besede|celice|poisci|drevo|drevo-otroci|beri|materializiraj|formula> <projectRoot> [...]\n       svc <projectRoot> <GET|POST|PATCH|PUT|DELETE> </api/...> [jsonBody] [extraLibraryRoot]\n       igra <stanje|poteza|simuliraj|preveri|met> <projectRoot> [pravilo] [celica1,celica2,...] [dokazHash1,...]\n       igra met <projectRoot> <NdK> <seed>   (verifiable met kocke, zapisano v verigo)\n       besede <projectRoot> [query] [limit]   celice <projectRoot>   poisci <projectRoot> <query>\n       drevo <projectRoot> [maxGlobina]   drevo-otroci <projectRoot> <potMape>   beri <projectRoot> <relPot>   (vsi izpišejo JSON)\n       materializiraj <projectRoot> <chapterPath>   kronika-izvoz <projectRoot> <chapterPath.md>   (izvoz zgodbe iz igra.jsonl v poglavje)   formula <projectRoot> <relPot> [ime=vrednost ...]   (izpišeta JSON)\n       slovar <projectRoot> <beseda>   slovar-seznam <projectRoot>   slovar-shrani <projectRoot> <beseda> [opis]   (izpišejo JSON)\n       simulacija <stanje|korak|simuliraj|nahrani|pozri|vzdevek|interakcija|premik|scenarij> <projectRoot> [seed] [n] [celica] [vir]   (stanje izpiše JSON)\n       simulacija interakcija <root> <celicaA> <celicaB> [ucinek]   (OBE celici dobijta nagrado; poteza v verigi)\n       simulacija premik <root> <celica> <v> <s>   (premik na polje (v,s); vidno polje: Chebyshev<=3)\n       quest <seznam|ustvari|iz-canon|odgovori> <projectRoot> [...]   (seznam/iz-canon izpišeta JSON)",
+      "Usage: node build/src/atmaCli.js <capture|show|verify|leksikon|najdi|wreath|svc|igra|besede|celice|poisci|drevo|drevo-otroci|beri|materializiraj|kronika-izvoz|formula> <projectRoot> [...]\n       capture <root> <title> <body|@datoteka>   svc <projectRoot> <GET|POST|PATCH|PUT|DELETE> </api/...> [jsonBody|@datoteka] [extraLibraryRoot]\n       igra <stanje|poteza|simuliraj|preveri|met> <projectRoot> [pravilo] [celica1,celica2,...] [dokazHash1,...]\n       igra met <projectRoot> <NdK> <seed>   (verifiable met kocke, zapisano v verigo)\n       besede <projectRoot> [query] [limit]   celice <projectRoot>   poisci <projectRoot> <query>\n       drevo <projectRoot> [maxGlobina]   drevo-otroci <projectRoot> <potMape>   beri <projectRoot> <relPot>   (vsi izpišejo JSON)\n       materializiraj <projectRoot> <chapterPath>   kronika-izvoz <projectRoot> <chapterPath.md>   (izvoz zgodbe iz igra.jsonl v poglavje)   nastavitve <projectRoot> [kljuc=vrednost ...]   (nastavitve igre: nastavitve.json; brez argumentov izpiše)   formula <projectRoot> <relPot> [ime=vrednost ...]   (izpišeta JSON)\n       slovar <projectRoot> <beseda>   slovar-seznam <projectRoot>   slovar-shrani <projectRoot> <beseda> [opis]   (izpišejo JSON)\n       simulacija <stanje|korak|simuliraj|nahrani|pozri|vzdevek|interakcija|premik|scenarij> <projectRoot> [seed] [n] [celica] [vir]   (stanje izpiše JSON)\n       simulacija interakcija <root> <celicaA> <celicaB> [ucinek]   (OBE celici dobijta nagrado; poteza v verigi)\n       simulacija premik <root> <celica> <v> <s>   (premik na polje (v,s); vidno polje: Chebyshev<=3)\n       quest <seznam|ustvari|iz-canon|odgovori> <projectRoot> [...]   (seznam/iz-canon izpišeta JSON)",
     );
   }
 
@@ -163,6 +166,12 @@ export function parseAtmaCliArgs(argv: readonly string[]): AtmaCliCommand {
         name: "kronika-izvoz",
         projectRoot: requireCliValue("kronika-izvoz requires <projectRoot>.", rest[0]),
         chapterPath: requireCliValue("kronika-izvoz requires <chapterPath> (npr. knjiga/kronika.md).", rest[1]),
+      };
+    case "nastavitve":
+      return {
+        name: "nastavitve",
+        projectRoot: requireCliValue("nastavitve requires <projectRoot>.", rest[0]),
+        pari: rest.slice(1),
       };
     case "formula":
       return {
@@ -277,6 +286,19 @@ export async function runAtmaCliCommand(command: AtmaCliCommand): Promise<string
       return JSON.stringify(await materializirajPoglavje(command.projectRoot, command.chapterPath));
     case "kronika-izvoz":
       return JSON.stringify(await izvoziKroniko(command.projectRoot, command.chapterPath));
+    case "nastavitve": {
+      // brez argumentov: izpiši; s pari kljuc=vrednost: shrani in izpiši
+      if (command.pari.length === 0) {
+        return JSON.stringify(preberiNastavitveIgre(command.projectRoot));
+      }
+      const delno: Record<string, number> = {};
+      for (const par of command.pari) {
+        const m = /^([a-zA-Z]+)=(.*)$/.exec(par);
+        if (!m) throw new Error(`neveljaven par '${par}' (pričakovano: kljuc=vrednost)`);
+        delno[m[1]!] = Number(m[2]);
+      }
+      return JSON.stringify(shraniNastavitveIgre(command.projectRoot, delno));
+    }
     case "formula":
       return JSON.stringify(await formulaIzDatoteke(command.projectRoot, command.rel, command.spremenljivke));
     case "slovar":
@@ -502,7 +524,8 @@ async function runSvcCommand(command: Extract<AtmaCliCommand, { name: "svc" }>):
     }
     const fetchInit: RequestInit = { method: command.method, headers: { "content-type": "application/json" } };
     if (command.method !== "GET" && command.method !== "HEAD") {
-      fetchInit.body = command.body ?? "";
+      // @datoteka: jsonBody preberemo iz datoteke (dolgi vnosi)
+      fetchInit.body = command.body?.startsWith("@") ? readFileSync(command.body.slice(1), "utf8") : command.body ?? "";
     }
     const response = await fetch(`http://127.0.0.1:${port}${command.path}`, fetchInit);
     const text = await response.text();
@@ -574,12 +597,17 @@ function runWreathCommand(subcommand: "verify" | "drift" | "report", projectRoot
 
 function parseCaptureCommand(argv: readonly string[]): AtmaCliCommand {
   const [projectRoot, title, body] = argv;
+  let bodyText = requireCliValue("capture requires <projectRoot> <title> <body|@datoteka>.", body);
+  if (bodyText.startsWith("@")) {
+    // @datoteka: vsebino preberemo iz datoteke (dolgi vnosi, npr. transkripti)
+    bodyText = readFileSync(bodyText.slice(1), "utf8");
+  }
 
   return {
     name: "capture",
-    projectRoot: requireCliValue("capture requires <projectRoot> <title> <body>.", projectRoot),
-    title: requireCliValue("capture requires <projectRoot> <title> <body>.", title),
-    body: requireCliValue("capture requires <projectRoot> <title> <body>.", body),
+    projectRoot: requireCliValue("capture requires <projectRoot> <title> <body|@datoteka>.", projectRoot),
+    title: requireCliValue("capture requires <projectRoot> <title> <body|@datoteka>.", title),
+    body: bodyText,
   };
 }
 
