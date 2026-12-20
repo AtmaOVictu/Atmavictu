@@ -123,6 +123,22 @@ zato determinističen za isti seed). Vsak dogodek je poteza v verigi:
 **Scenarij** = pot skozi svet: `simulacija scenarij <root> <seed> <n>` požene n korakov in vrne
 `{koraki, poteze, dogodki, ugankeNaPolju, zgodba}` - berljivo kroniko poti, preverljivo v verigi.
 
+## Nastavitve igre (na projekt, `nastavitve.json`)
+
+Vsaka igra ima svoje nastavitve v `<root>/nastavitve.json` (CLI: `nastavitve <root> [kljuc=vrednost ...>`,
+brez argumentov izpiše; GUI: Nastavitve -> "Nastavitve igre"). Pravila jih berejo ob vsakem koraku:
+
+| Ključ | Privzeto | Pomen |
+|---|---|---|
+| pragZnanja | 5 | z, potreben za simbol |
+| vidnoPolje | 3 | Chebyshev vidno polje (interakcija/požri/senca) |
+| dogodekVerjetnost | 0.25 | verjetnost dogodka na polju na celico/korak |
+| hMax | 10 | osnovna zgornja meja h (+ konstitucija) |
+| maxCelic | 50 | omejitev rojevanja |
+| checkpointK | 25 | checkpoint vsakih K korak-potez |
+| autoIntervalMs | 400 | interval samodejnega koraka v GUI |
+| vrstic / stolpcev | 8 / 12 | velikost polja v GUI |
+
 **Izvoz zgodbe v poglavje**: `kronika-izvoz <root> <poglavje.md>` (npr. `knjiga/kronika.md`) renderira
 celotno verigo v markdown kroniko (poteze po vrsti s hash-i, stanje na koncu), jo zapiše skozi manifest
 (incoming -> fragment -> insertion na `targetChapterPath`) in materializira poglavje kot pravo datoteko.
@@ -134,6 +150,7 @@ za interakcijo/vzdevek.
 | Vnos vsebine | manifest + incoming/ | - | `capture <root> <naslov> <besedilo>` | Vnos kode: prilepi + Knjiži |
 | Izvedi lokalno | zažene kodo (30 s, brez omrežja) | python: AST-vrata | (brez CLI - varno izvajanje) | Vnos kode: Izvedi lokalno |
 | Beseda -> celica | značajni list v slovar/ | - | `slovar-shrani <root> <beseda> [opis]` | Slovar: Shrani kot celico |
+| Poveži besedi | dvosmerna povezava v obeh značajnih listih | besedi obstajata | `slovar-povezi <root> <beseda> <b1,b2,...>` | BesedaOkno: gumbi "povezane besede" |
 | Formula | varni eval enačbe celice | samo + - * / % ^ ( ) spremenljivke | `formula <root> <celica> [ime=vrednost]` | Celica/Beseda: Izračunaj formulo |
 | Poglavje -> datoteka | knjiga/<pot>.md | pot znotraj projekta | `materializiraj <root> <chapterPath>` | prek CLI |
 | Preveri (sprejmi) | verify: manifest + verige + pečat | - | `verify <root>` | katerikoli gumb Preveri verigo |

@@ -208,8 +208,21 @@ def main() -> int:
     bo.izracunaj_formulo()
     gui.update()
     assert "formula" in bo.formula_lbl.cget("text")
+    # eksplicitne povezave med besedami: slovar-povezi (dvosmerno) + gumbi v BesedaOkno
+    m.cli_json("slovar-shrani", tmp, "delo", "Sposobnost telesa za delo.")
+    r = m.cli_json("slovar-povezi", tmp, "energija", "delo")
+    assert "delo" in r["povezane"], r
+    bo2 = m.BesedaOkno(gui, tmp, "slovar/delo.md")
+    gui.update()
+    gumbi = [w for w in bo2.povezave_frame.winfo_children() if isinstance(w, ttk.Button)]
+    assert any(w.cget("text") == "energija" for w in gumbi), "povezava nazaj na energija manjka"
+    bo.osvezi()
+    gui.update()
+    gumbi_energija = [w for w in bo.povezave_frame.winfo_children() if isinstance(w, ttk.Button)]
+    assert any(w.cget("text") == "delo" for w in gumbi_energija), "gumb za povezavo energija->delo manjka"
+    print("slovar: značajni list + znak + shranjeno v slovar/energija.md + ločeno okno + povezave OK", flush=True)
     bo.destroy()
-    print("slovar: značajni list + znak + shranjeno v slovar/energija.md + ločeno okno OK", flush=True)
+
 
     # simulacija: ustvari še 2 celici naenkrat, nato 5 korakov -> vse celice prečkajo prag; veriga PASS
     sim = next(w for w in odprti if type(w).__name__ == "SimulacijaOkno")
@@ -343,6 +356,18 @@ def main() -> int:
     gui.update()
     assert "SPREJETO" in sim.sprejem_lbl.cget("text")
     print("karakter list (klik izbere celico A) + scenarij (pot skozi svet) OK", flush=True)
+
+    # nastavitve igre (projekt): shrani prek GUI in preveri prek CLI
+    nast = next(w for w in odprti if type(w).__name__ == "NastavitveOkno")
+    nast.igre_vars["pragZnanja"].set("2")
+    nast.igre_vars["vidnoPolje"].set("1")
+    nast.shrani_igre()
+    gui.update()
+    assert "Shranjeno" in nast.sporocilo_igre.cget("text"), nast.sporocilo_igre.cget("text")
+    ns = m.cli_json("nastavitve", tmp)
+    assert ns["pragZnanja"] == 2 and ns["vidnoPolje"] == 1, ns
+    assert os.path.exists(os.path.join(tmp, "nastavitve.json"))
+    print("nastavitve igre (projekt): shranjevanje prek GUI + CLI branje OK", flush=True)
 
     for w in odprti:
         w.destroy()

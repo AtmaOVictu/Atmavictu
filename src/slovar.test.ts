@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-import { normalizirajBesedo, slovarPregled, slovarSeznam, slovarShrani, znakIzImplikacij, značajniListMarkdown } from "./slovar.js";
+import { normalizirajBesedo, parsePovezane, slovarPregled, slovarPovezi, slovarSeznam, slovarShrani, znakIzImplikacij, značajniListMarkdown } from "./slovar.js";
 
 async function pripraviProjekt(): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), "atma-slovar-"));
@@ -90,6 +90,43 @@ test("slovarShrani: pot izven projekta je zavrnjena (prek neveljavne besede)", a
   const root = await pripraviProjekt();
   try {
     await assert.rejects(() => slovarShrani(root, "../ven", ""), /neveljavna beseda/);
+  } finally {
+    await rm(root, { force: true, recursive: true });
+  }
+});
+
+test("slovarPovezi: dvosmerne povezave, berljive nazaj, ohranijo se ob ponovnem shranjevanju", async () => {
+  const root = await pripraviProjekt();
+  try {
+    await slovarShrani(root, "plazma", "opis plazme");
+    await slovarShrani(root, "vajra", "opis vajre");
+    await slovarShrani(root, "petroglyph", "opis petroglypha");
+    const r = await slovarPovezi(root, "plazma", ["vajra", "petroglyph"]);
+    assert.deepEqual(r.povezane.sort(), ["petroglyph", "vajra"]);
+    assert.ok(r.posodobljene.includes("slovar/plazma.md"));
+    assert.ok(r.posodobljene.includes("slovar/vajra.md"));
+    // dvosmerno: vajra ima nazaj plazmo
+    const pVajra = await slovarPregled(root, "vajra");
+    assert.deepEqual(pVajra.povezane, ["plazma"]);
+    const pPlazma = await slovarPregled(root, "plazma");
+    assert.deepEqual(pPlazma.povezane.sort(), ["petroglyph", "vajra"]);
+    // ponovno shranjevanje ohrani povezave
+    await slovarShrani(root, "plazma", "nov opis");
+    const p2 = await slovarPregled(root, "plazma");
+    assert.deepEqual(p2.povezane.sort(), ["petroglyph", "vajra"]);
+    // parsePovezane iz surovega md
+    const raw = await readFile(join(root, "slovar", "vajra.md"), "utf8");
+    assert.deepEqual(parsePovezane(raw), ["plazma"]);
+    // značajni list vsebuje sekcijo
+    const md = značajniListMarkdown(p2, "x");
+    assert.ok(md.includes("## Povezane besede"));
+    assert.ok(md.includes("- vajra"));
+    // podvojena povezava se ne ponovi
+    await slovarPovezi(root, "plazma", ["vajra"]);
+    const p3 = await slovarPregled(root, "plazma");
+    assert.deepEqual(p3.povezane.sort(), ["petroglyph", "vajra"]);
+    // neveljavna beseda zavrnjena
+    await assert.rejects(() => slovarPovezi(root, "plazma", ["!!"]), /neveljavna/);
   } finally {
     await rm(root, { force: true, recursive: true });
   }
